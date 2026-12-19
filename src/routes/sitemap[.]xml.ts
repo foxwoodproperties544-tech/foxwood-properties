@@ -5,7 +5,7 @@ import { KENYA_COUNTIES, KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
 import { toSlug } from "@/lib/location-slug";
 import { allCombos } from "@/lib/programmatic-seo";
 
-const BASE_URL = "https://foxwoodproperties.co.ke";
+const BASE_URL = "https://www.foxwoodproperties.co.ke";
 
 interface SitemapEntry {
   path: string;

@@ -232,7 +232,7 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
       return { free: true };
     }
 
-    const site = process.env.SITE_URL ?? "https://foxwoodproperties.co.ke";
+    const site = process.env.SITE_URL ?? "https://www.foxwoodproperties.co.ke";
     const stk = await initiateStkPush({
       phone: data.phone, amount: Number(pkg.price),
       accountReference: `BLG${post.id.slice(0, 8)}`,

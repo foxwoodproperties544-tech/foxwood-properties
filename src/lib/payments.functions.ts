@@ -20,7 +20,7 @@ const verifySchema = z.object({
 });
 
 const callbackUrlDefault = () => {
-  const site = process.env.SITE_URL ?? "https://foxwoodproperties.co.ke";
+  const site = process.env.SITE_URL ?? "https://www.foxwoodproperties.co.ke";
   return `${site}/api/public/mpesa-callback`;
 };
 

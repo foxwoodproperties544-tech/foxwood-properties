@@ -6,7 +6,7 @@ Disallow: /auth
 Disallow: /favorites
 Disallow: /saved-searches
 
-Sitemap: https://foxwoodproperties.co.ke/sitemap.xml
-Sitemap: https://foxwoodproperties.co.ke/blog-sitemap.xml
-Sitemap: https://foxwoodproperties.co.ke/property-sitemap.xml
+Sitemap: https://www.foxwoodproperties.co.ke/sitemap.xml
+Sitemap: https://www.foxwoodproperties.co.ke/blog-sitemap.xml
+Sitemap: https://www.foxwoodproperties.co.ke/property-sitemap.xml
 

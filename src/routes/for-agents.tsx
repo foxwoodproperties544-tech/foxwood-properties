@@ -24,7 +24,7 @@ const TITLE = "Agents — Foxwood Properties";
 const DESC =
   "Meet verified real estate agents and developers on Foxwood Properties. Browse profiles, see subscription pricing, and join as an agent to grow your business across Kenya.";
 const OG = absoluteUrl(heroTools);
-const CANON = "https://foxwoodproperties.co.ke/for-agents";
+const CANON = "https://www.foxwoodproperties.co.ke/for-agents";
 
 export const Route = createFileRoute("/for-agents")({
   head: () => ({
