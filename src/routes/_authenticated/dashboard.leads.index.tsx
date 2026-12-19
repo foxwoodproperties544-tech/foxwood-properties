@@ -8,7 +8,7 @@ import { LeadStatusBadge } from "@/components/site/LeadStatusBadge";
 import { PlusCircle, Users, Mail, Phone as PhoneIcon, MessageCircle, ExternalLink, LayoutGrid, List as ListIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-export const Route = createFileRoute("/_authenticated/dashboard/leads")({
+export const Route = createFileRoute("/_authenticated/dashboard/leads/")({
   component: LeadsPage,
   head: () => ({ meta: [{ title: "Leads (CRM) — Foxwood Properties" }, { name: "robots", content: "noindex" }] }),
 });

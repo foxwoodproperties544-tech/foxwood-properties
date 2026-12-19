@@ -52,7 +52,6 @@ import { Route as DevMenusRouteImport } from './routes/dev.menus'
 import { Route as KenyaIndexRouteImport } from './routes/kenya.index'
 import { Route as KenyaSlugRouteImport } from './routes/kenya.$slug'
 import { Route as LocationsIndexRouteImport } from './routes/locations.index'
-import { Route as LocationsCountyRouteImport } from './routes/locations.$county'
 import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
 import { Route as PropertiesIdRouteImport } from './routes/properties.$id'
 import { Route as PropertyRequestsIndexRouteImport } from './routes/property-requests.index'
@@ -68,6 +67,7 @@ import { Route as ServicesSellRouteImport } from './routes/services.sell'
 import { Route as ServicesValuationRouteImport } from './routes/services.valuation'
 import { Route as TeamKennedyMutuaRouteImport } from './routes/team.kennedy-mutua'
 import { Route as TeamMaryNziokaRouteImport } from './routes/team.mary-nzioka'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAdCampaignsRouteImport } from './routes/_authenticated/admin.ad-campaigns'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 import { Route as AuthenticatedAdminAgentsRouteImport } from './routes/_authenticated/admin.agents'
@@ -82,7 +82,6 @@ import { Route as AuthenticatedAdminMarketplaceRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminMonitoringRouteImport } from './routes/_authenticated/admin.monitoring'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin.notifications'
 import { Route as AuthenticatedAdminOffersRouteImport } from './routes/_authenticated/admin.offers'
-import { Route as AuthenticatedAdminPackagesRouteImport } from './routes/_authenticated/admin.packages'
 import { Route as AuthenticatedAdminPriceHistoryRouteImport } from './routes/_authenticated/admin.price-history'
 import { Route as AuthenticatedAdminPwaAnalyticsRouteImport } from './routes/_authenticated/admin.pwa-analytics'
 import { Route as AuthenticatedAdminQueueRouteImport } from './routes/_authenticated/admin.queue'
@@ -115,7 +114,6 @@ import { Route as AuthenticatedDashboardCrmSettingsRouteImport } from './routes/
 import { Route as AuthenticatedDashboardInquiriesRouteImport } from './routes/_authenticated/dashboard.inquiries'
 import { Route as AuthenticatedDashboardInsightsRouteImport } from './routes/_authenticated/dashboard.insights'
 import { Route as AuthenticatedDashboardKycRouteImport } from './routes/_authenticated/dashboard.kyc'
-import { Route as AuthenticatedDashboardLeadsRouteImport } from './routes/_authenticated/dashboard.leads'
 import { Route as AuthenticatedDashboardMessagesRouteImport } from './routes/_authenticated/dashboard.messages'
 import { Route as AuthenticatedDashboardMyAdsRouteImport } from './routes/_authenticated/dashboard.my-ads'
 import { Route as AuthenticatedDashboardMyApplicationsRouteImport } from './routes/_authenticated/dashboard.my-applications'
@@ -137,7 +135,9 @@ import { Route as BlogAuthorIdRouteImport } from './routes/blog.author.$id'
 import { Route as BlogAuthorsIndexRouteImport } from './routes/blog.authors.index'
 import { Route as BlogCategoryCategoryRouteImport } from './routes/blog.category.$category'
 import { Route as BlogTagTagRouteImport } from './routes/blog.tag.$tag'
+import { Route as LocationsCountyIndexRouteImport } from './routes/locations.$county.index'
 import { Route as LocationsCountyTownRouteImport } from './routes/locations.$county.$town'
+import { Route as AuthenticatedAdminPackagesIndexRouteImport } from './routes/_authenticated/admin.packages.index'
 import { Route as AuthenticatedAdminPackagesPreviewRouteImport } from './routes/_authenticated/admin.packages.preview'
 import { Route as AuthenticatedAdminSettingsAboutRouteImport } from './routes/_authenticated/admin.settings.about'
 import { Route as AuthenticatedAdminSettingsAboutContentRouteImport } from './routes/_authenticated/admin.settings.about-content'
@@ -147,6 +147,7 @@ import { Route as AuthenticatedDashboardBlogNewRouteImport } from './routes/_aut
 import { Route as AuthenticatedDashboardEditIdRouteImport } from './routes/_authenticated/dashboard.edit.$id'
 import { Route as AuthenticatedDashboardFeatureIdRouteImport } from './routes/_authenticated/dashboard.feature.$id'
 import { Route as AuthenticatedDashboardInvoiceIdRouteImport } from './routes/_authenticated/dashboard.invoice.$id'
+import { Route as AuthenticatedDashboardLeadsIndexRouteImport } from './routes/_authenticated/dashboard.leads.index'
 import { Route as AuthenticatedDashboardLeadsIdRouteImport } from './routes/_authenticated/dashboard.leads.$id'
 import { Route as AuthenticatedDashboardLeadsNewRouteImport } from './routes/_authenticated/dashboard.leads.new'
 import { Route as AuthenticatedDashboardMessagesIndexRouteImport } from './routes/_authenticated/dashboard.messages.index'
@@ -381,11 +382,6 @@ const LocationsIndexRoute = LocationsIndexRouteImport.update({
   path: '/locations/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocationsCountyRoute = LocationsCountyRouteImport.update({
-  id: '/locations/$county',
-  path: '/locations/$county',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PropertiesIndexRoute = PropertiesIndexRouteImport.update({
   id: '/properties/',
   path: '/properties/',
@@ -460,6 +456,11 @@ const TeamMaryNziokaRoute = TeamMaryNziokaRouteImport.update({
   id: '/team/mary-nzioka',
   path: '/team/mary-nzioka',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
 const AuthenticatedAdminAdCampaignsRoute =
   AuthenticatedAdminAdCampaignsRouteImport.update({
@@ -539,12 +540,6 @@ const AuthenticatedAdminOffersRoute =
   AuthenticatedAdminOffersRouteImport.update({
     id: '/offers',
     path: '/offers',
-    getParentRoute: () => AuthenticatedAdminRoute,
-  } as any)
-const AuthenticatedAdminPackagesRoute =
-  AuthenticatedAdminPackagesRouteImport.update({
-    id: '/packages',
-    path: '/packages',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminPriceHistoryRoute =
@@ -737,12 +732,6 @@ const AuthenticatedDashboardKycRoute =
     path: '/dashboard/kyc',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedDashboardLeadsRoute =
-  AuthenticatedDashboardLeadsRouteImport.update({
-    id: '/dashboard/leads',
-    path: '/dashboard/leads',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
 const AuthenticatedDashboardMessagesRoute =
   AuthenticatedDashboardMessagesRouteImport.update({
     id: '/dashboard/messages',
@@ -863,16 +852,27 @@ const BlogTagTagRoute = BlogTagTagRouteImport.update({
   path: '/blog/tag/$tag',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LocationsCountyTownRoute = LocationsCountyTownRouteImport.update({
-  id: '/$town',
-  path: '/$town',
-  getParentRoute: () => LocationsCountyRoute,
+const LocationsCountyIndexRoute = LocationsCountyIndexRouteImport.update({
+  id: '/locations/$county/',
+  path: '/locations/$county/',
+  getParentRoute: () => rootRouteImport,
 } as any)
+const LocationsCountyTownRoute = LocationsCountyTownRouteImport.update({
+  id: '/locations/$county/$town',
+  path: '/locations/$county/$town',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAdminPackagesIndexRoute =
+  AuthenticatedAdminPackagesIndexRouteImport.update({
+    id: '/packages/',
+    path: '/packages/',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminPackagesPreviewRoute =
   AuthenticatedAdminPackagesPreviewRouteImport.update({
-    id: '/preview',
-    path: '/preview',
-    getParentRoute: () => AuthenticatedAdminPackagesRoute,
+    id: '/packages/preview',
+    path: '/packages/preview',
+    getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminSettingsAboutRoute =
   AuthenticatedAdminSettingsAboutRouteImport.update({
@@ -922,17 +922,23 @@ const AuthenticatedDashboardInvoiceIdRoute =
     path: '/dashboard/invoice/$id',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardLeadsIndexRoute =
+  AuthenticatedDashboardLeadsIndexRouteImport.update({
+    id: '/dashboard/leads/',
+    path: '/dashboard/leads/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardLeadsIdRoute =
   AuthenticatedDashboardLeadsIdRouteImport.update({
-    id: '/$id',
-    path: '/$id',
-    getParentRoute: () => AuthenticatedDashboardLeadsRoute,
+    id: '/dashboard/leads/$id',
+    path: '/dashboard/leads/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardLeadsNewRoute =
   AuthenticatedDashboardLeadsNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedDashboardLeadsRoute,
+    id: '/dashboard/leads/new',
+    path: '/dashboard/leads/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardMessagesIndexRoute =
   AuthenticatedDashboardMessagesIndexRouteImport.update({
@@ -1058,7 +1064,6 @@ export interface FileRoutesByFullPath {
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
   '/kenya/$slug': typeof KenyaSlugRoute
-  '/locations/$county': typeof LocationsCountyRouteWithChildren
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
   '/services/buy': typeof ServicesBuyRoute
@@ -1092,7 +1097,6 @@ export interface FileRoutesByFullPath {
   '/admin/monitoring': typeof AuthenticatedAdminMonitoringRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/offers': typeof AuthenticatedAdminOffersRoute
-  '/admin/packages': typeof AuthenticatedAdminPackagesRouteWithChildren
   '/admin/price-history': typeof AuthenticatedAdminPriceHistoryRoute
   '/admin/pwa-analytics': typeof AuthenticatedAdminPwaAnalyticsRoute
   '/admin/queue': typeof AuthenticatedAdminQueueRoute
@@ -1124,7 +1128,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
   '/dashboard/insights': typeof AuthenticatedDashboardInsightsRoute
   '/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
-  '/dashboard/leads': typeof AuthenticatedDashboardLeadsRouteWithChildren
   '/dashboard/messages': typeof AuthenticatedDashboardMessagesRouteWithChildren
   '/dashboard/my-ads': typeof AuthenticatedDashboardMyAdsRoute
   '/dashboard/my-applications': typeof AuthenticatedDashboardMyApplicationsRoute
@@ -1146,8 +1149,10 @@ export interface FileRoutesByFullPath {
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
   '/locations/$county/$town': typeof LocationsCountyTownRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/blog/authors/': typeof BlogAuthorsIndexRoute
+  '/locations/$county/': typeof LocationsCountyIndexRoute
   '/admin/packages/preview': typeof AuthenticatedAdminPackagesPreviewRoute
   '/admin/settings/about': typeof AuthenticatedAdminSettingsAboutRoute
   '/admin/settings/about-content': typeof AuthenticatedAdminSettingsAboutContentRoute
@@ -1166,7 +1171,9 @@ export interface FileRoutesByFullPath {
   '/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
   '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
+  '/admin/packages/': typeof AuthenticatedAdminPackagesIndexRoute
   '/dashboard/blog/': typeof AuthenticatedDashboardBlogIndexRoute
+  '/dashboard/leads/': typeof AuthenticatedDashboardLeadsIndexRoute
   '/dashboard/messages/': typeof AuthenticatedDashboardMessagesIndexRoute
   '/dashboard/offers/': typeof AuthenticatedDashboardOffersIndexRoute
   '/dashboard/requests/': typeof AuthenticatedDashboardRequestsIndexRoute
@@ -1203,7 +1210,6 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/favorites': typeof AuthenticatedFavoritesRoute
   '/saved-requests': typeof AuthenticatedSavedRequestsRoute
   '/saved-searches': typeof AuthenticatedSavedSearchesRoute
@@ -1213,7 +1219,6 @@ export interface FileRoutesByTo {
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
   '/kenya/$slug': typeof KenyaSlugRoute
-  '/locations/$county': typeof LocationsCountyRouteWithChildren
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
   '/services/buy': typeof ServicesBuyRoute
@@ -1247,7 +1252,6 @@ export interface FileRoutesByTo {
   '/admin/monitoring': typeof AuthenticatedAdminMonitoringRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/offers': typeof AuthenticatedAdminOffersRoute
-  '/admin/packages': typeof AuthenticatedAdminPackagesRouteWithChildren
   '/admin/price-history': typeof AuthenticatedAdminPriceHistoryRoute
   '/admin/pwa-analytics': typeof AuthenticatedAdminPwaAnalyticsRoute
   '/admin/queue': typeof AuthenticatedAdminQueueRoute
@@ -1278,7 +1282,6 @@ export interface FileRoutesByTo {
   '/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
   '/dashboard/insights': typeof AuthenticatedDashboardInsightsRoute
   '/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
-  '/dashboard/leads': typeof AuthenticatedDashboardLeadsRouteWithChildren
   '/dashboard/my-ads': typeof AuthenticatedDashboardMyAdsRoute
   '/dashboard/my-applications': typeof AuthenticatedDashboardMyApplicationsRoute
   '/dashboard/my-appointments': typeof AuthenticatedDashboardMyAppointmentsRoute
@@ -1296,8 +1299,10 @@ export interface FileRoutesByTo {
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
   '/locations/$county/$town': typeof LocationsCountyTownRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/blog/authors': typeof BlogAuthorsIndexRoute
+  '/locations/$county': typeof LocationsCountyIndexRoute
   '/admin/packages/preview': typeof AuthenticatedAdminPackagesPreviewRoute
   '/admin/settings/about': typeof AuthenticatedAdminSettingsAboutRoute
   '/admin/settings/about-content': typeof AuthenticatedAdminSettingsAboutContentRoute
@@ -1316,7 +1321,9 @@ export interface FileRoutesByTo {
   '/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
   '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
+  '/admin/packages': typeof AuthenticatedAdminPackagesIndexRoute
   '/dashboard/blog': typeof AuthenticatedDashboardBlogIndexRoute
+  '/dashboard/leads': typeof AuthenticatedDashboardLeadsIndexRoute
   '/dashboard/messages': typeof AuthenticatedDashboardMessagesIndexRoute
   '/dashboard/offers': typeof AuthenticatedDashboardOffersIndexRoute
   '/dashboard/requests': typeof AuthenticatedDashboardRequestsIndexRoute
@@ -1365,7 +1372,6 @@ export interface FileRoutesById {
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
   '/kenya/$slug': typeof KenyaSlugRoute
-  '/locations/$county': typeof LocationsCountyRouteWithChildren
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
   '/services/buy': typeof ServicesBuyRoute
@@ -1399,7 +1405,6 @@ export interface FileRoutesById {
   '/_authenticated/admin/monitoring': typeof AuthenticatedAdminMonitoringRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/offers': typeof AuthenticatedAdminOffersRoute
-  '/_authenticated/admin/packages': typeof AuthenticatedAdminPackagesRouteWithChildren
   '/_authenticated/admin/price-history': typeof AuthenticatedAdminPriceHistoryRoute
   '/_authenticated/admin/pwa-analytics': typeof AuthenticatedAdminPwaAnalyticsRoute
   '/_authenticated/admin/queue': typeof AuthenticatedAdminQueueRoute
@@ -1431,7 +1436,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
   '/_authenticated/dashboard/insights': typeof AuthenticatedDashboardInsightsRoute
   '/_authenticated/dashboard/kyc': typeof AuthenticatedDashboardKycRoute
-  '/_authenticated/dashboard/leads': typeof AuthenticatedDashboardLeadsRouteWithChildren
   '/_authenticated/dashboard/messages': typeof AuthenticatedDashboardMessagesRouteWithChildren
   '/_authenticated/dashboard/my-ads': typeof AuthenticatedDashboardMyAdsRoute
   '/_authenticated/dashboard/my-applications': typeof AuthenticatedDashboardMyApplicationsRoute
@@ -1453,8 +1457,10 @@ export interface FileRoutesById {
   '/blog/category/$category': typeof BlogCategoryCategoryRoute
   '/blog/tag/$tag': typeof BlogTagTagRoute
   '/locations/$county/$town': typeof LocationsCountyTownRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/blog/authors/': typeof BlogAuthorsIndexRoute
+  '/locations/$county/': typeof LocationsCountyIndexRoute
   '/_authenticated/admin/packages/preview': typeof AuthenticatedAdminPackagesPreviewRoute
   '/_authenticated/admin/settings/about': typeof AuthenticatedAdminSettingsAboutRoute
   '/_authenticated/admin/settings/about-content': typeof AuthenticatedAdminSettingsAboutContentRoute
@@ -1473,7 +1479,9 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
   '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
+  '/_authenticated/admin/packages/': typeof AuthenticatedAdminPackagesIndexRoute
   '/_authenticated/dashboard/blog/': typeof AuthenticatedDashboardBlogIndexRoute
+  '/_authenticated/dashboard/leads/': typeof AuthenticatedDashboardLeadsIndexRoute
   '/_authenticated/dashboard/messages/': typeof AuthenticatedDashboardMessagesIndexRoute
   '/_authenticated/dashboard/offers/': typeof AuthenticatedDashboardOffersIndexRoute
   '/_authenticated/dashboard/requests/': typeof AuthenticatedDashboardRequestsIndexRoute
@@ -1522,7 +1530,6 @@ export interface FileRouteTypes {
     | '/dev/buttons'
     | '/dev/menus'
     | '/kenya/$slug'
-    | '/locations/$county'
     | '/properties/$id'
     | '/property-requests/$slug'
     | '/services/buy'
@@ -1556,7 +1563,6 @@ export interface FileRouteTypes {
     | '/admin/monitoring'
     | '/admin/notifications'
     | '/admin/offers'
-    | '/admin/packages'
     | '/admin/price-history'
     | '/admin/pwa-analytics'
     | '/admin/queue'
@@ -1588,7 +1594,6 @@ export interface FileRouteTypes {
     | '/dashboard/inquiries'
     | '/dashboard/insights'
     | '/dashboard/kyc'
-    | '/dashboard/leads'
     | '/dashboard/messages'
     | '/dashboard/my-ads'
     | '/dashboard/my-applications'
@@ -1610,8 +1615,10 @@ export interface FileRouteTypes {
     | '/blog/category/$category'
     | '/blog/tag/$tag'
     | '/locations/$county/$town'
+    | '/admin/'
     | '/dashboard/'
     | '/blog/authors/'
+    | '/locations/$county/'
     | '/admin/packages/preview'
     | '/admin/settings/about'
     | '/admin/settings/about-content'
@@ -1630,7 +1637,9 @@ export interface FileRouteTypes {
     | '/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
     | '/api/public/hooks/subscription-scan'
+    | '/admin/packages/'
     | '/dashboard/blog/'
+    | '/dashboard/leads/'
     | '/dashboard/messages/'
     | '/dashboard/offers/'
     | '/dashboard/requests/'
@@ -1667,7 +1676,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/testimonials'
-    | '/admin'
     | '/favorites'
     | '/saved-requests'
     | '/saved-searches'
@@ -1677,7 +1685,6 @@ export interface FileRouteTypes {
     | '/dev/buttons'
     | '/dev/menus'
     | '/kenya/$slug'
-    | '/locations/$county'
     | '/properties/$id'
     | '/property-requests/$slug'
     | '/services/buy'
@@ -1711,7 +1718,6 @@ export interface FileRouteTypes {
     | '/admin/monitoring'
     | '/admin/notifications'
     | '/admin/offers'
-    | '/admin/packages'
     | '/admin/price-history'
     | '/admin/pwa-analytics'
     | '/admin/queue'
@@ -1742,7 +1748,6 @@ export interface FileRouteTypes {
     | '/dashboard/inquiries'
     | '/dashboard/insights'
     | '/dashboard/kyc'
-    | '/dashboard/leads'
     | '/dashboard/my-ads'
     | '/dashboard/my-applications'
     | '/dashboard/my-appointments'
@@ -1760,8 +1765,10 @@ export interface FileRouteTypes {
     | '/blog/category/$category'
     | '/blog/tag/$tag'
     | '/locations/$county/$town'
+    | '/admin'
     | '/dashboard'
     | '/blog/authors'
+    | '/locations/$county'
     | '/admin/packages/preview'
     | '/admin/settings/about'
     | '/admin/settings/about-content'
@@ -1780,7 +1787,9 @@ export interface FileRouteTypes {
     | '/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
     | '/api/public/hooks/subscription-scan'
+    | '/admin/packages'
     | '/dashboard/blog'
+    | '/dashboard/leads'
     | '/dashboard/messages'
     | '/dashboard/offers'
     | '/dashboard/requests'
@@ -1828,7 +1837,6 @@ export interface FileRouteTypes {
     | '/dev/buttons'
     | '/dev/menus'
     | '/kenya/$slug'
-    | '/locations/$county'
     | '/properties/$id'
     | '/property-requests/$slug'
     | '/services/buy'
@@ -1862,7 +1870,6 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/monitoring'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/offers'
-    | '/_authenticated/admin/packages'
     | '/_authenticated/admin/price-history'
     | '/_authenticated/admin/pwa-analytics'
     | '/_authenticated/admin/queue'
@@ -1894,7 +1901,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/inquiries'
     | '/_authenticated/dashboard/insights'
     | '/_authenticated/dashboard/kyc'
-    | '/_authenticated/dashboard/leads'
     | '/_authenticated/dashboard/messages'
     | '/_authenticated/dashboard/my-ads'
     | '/_authenticated/dashboard/my-applications'
@@ -1916,8 +1922,10 @@ export interface FileRouteTypes {
     | '/blog/category/$category'
     | '/blog/tag/$tag'
     | '/locations/$county/$town'
+    | '/_authenticated/admin/'
     | '/_authenticated/dashboard/'
     | '/blog/authors/'
+    | '/locations/$county/'
     | '/_authenticated/admin/packages/preview'
     | '/_authenticated/admin/settings/about'
     | '/_authenticated/admin/settings/about-content'
@@ -1936,7 +1944,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
     | '/api/public/hooks/subscription-scan'
+    | '/_authenticated/admin/packages/'
     | '/_authenticated/dashboard/blog/'
+    | '/_authenticated/dashboard/leads/'
     | '/_authenticated/dashboard/messages/'
     | '/_authenticated/dashboard/offers/'
     | '/_authenticated/dashboard/requests/'
@@ -1981,7 +1991,6 @@ export interface RootRouteChildren {
   DevButtonsRoute: typeof DevButtonsRoute
   DevMenusRoute: typeof DevMenusRoute
   KenyaSlugRoute: typeof KenyaSlugRoute
-  LocationsCountyRoute: typeof LocationsCountyRouteWithChildren
   PropertiesIdRoute: typeof PropertiesIdRoute
   PropertyRequestsSlugRoute: typeof PropertyRequestsSlugRoute
   ServicesBuyRoute: typeof ServicesBuyRoute
@@ -2006,7 +2015,9 @@ export interface RootRouteChildren {
   BlogAuthorIdRoute: typeof BlogAuthorIdRoute
   BlogCategoryCategoryRoute: typeof BlogCategoryCategoryRoute
   BlogTagTagRoute: typeof BlogTagTagRoute
+  LocationsCountyTownRoute: typeof LocationsCountyTownRoute
   BlogAuthorsIndexRoute: typeof BlogAuthorsIndexRoute
+  LocationsCountyIndexRoute: typeof LocationsCountyIndexRoute
   ApiPublicFeedsListingsDotxmlRoute: typeof ApiPublicFeedsListingsDotxmlRoute
   ApiPublicHooksSubscriptionScanRoute: typeof ApiPublicHooksSubscriptionScanRoute
 }
@@ -2314,13 +2325,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocationsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/locations/$county': {
-      id: '/locations/$county'
-      path: '/locations/$county'
-      fullPath: '/locations/$county'
-      preLoaderRoute: typeof LocationsCountyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/properties/': {
       id: '/properties/'
       path: '/properties'
@@ -2426,6 +2430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamMaryNziokaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/ad-campaigns': {
       id: '/_authenticated/admin/ad-campaigns'
       path: '/ad-campaigns'
@@ -2522,13 +2533,6 @@ declare module '@tanstack/react-router' {
       path: '/offers'
       fullPath: '/admin/offers'
       preLoaderRoute: typeof AuthenticatedAdminOffersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/admin/packages': {
-      id: '/_authenticated/admin/packages'
-      path: '/packages'
-      fullPath: '/admin/packages'
-      preLoaderRoute: typeof AuthenticatedAdminPackagesRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/price-history': {
@@ -2755,13 +2759,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardKycRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/dashboard/leads': {
-      id: '/_authenticated/dashboard/leads'
-      path: '/dashboard/leads'
-      fullPath: '/dashboard/leads'
-      preLoaderRoute: typeof AuthenticatedDashboardLeadsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/dashboard/messages': {
       id: '/_authenticated/dashboard/messages'
       path: '/dashboard/messages'
@@ -2909,19 +2906,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogTagTagRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/locations/$county/': {
+      id: '/locations/$county/'
+      path: '/locations/$county'
+      fullPath: '/locations/$county/'
+      preLoaderRoute: typeof LocationsCountyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/locations/$county/$town': {
       id: '/locations/$county/$town'
-      path: '/$town'
+      path: '/locations/$county/$town'
       fullPath: '/locations/$county/$town'
       preLoaderRoute: typeof LocationsCountyTownRouteImport
-      parentRoute: typeof LocationsCountyRoute
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin/packages/': {
+      id: '/_authenticated/admin/packages/'
+      path: '/packages'
+      fullPath: '/admin/packages/'
+      preLoaderRoute: typeof AuthenticatedAdminPackagesIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/packages/preview': {
       id: '/_authenticated/admin/packages/preview'
-      path: '/preview'
+      path: '/packages/preview'
       fullPath: '/admin/packages/preview'
       preLoaderRoute: typeof AuthenticatedAdminPackagesPreviewRouteImport
-      parentRoute: typeof AuthenticatedAdminPackagesRoute
+      parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/settings/about': {
       id: '/_authenticated/admin/settings/about'
@@ -2979,19 +2990,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardInvoiceIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/leads/': {
+      id: '/_authenticated/dashboard/leads/'
+      path: '/dashboard/leads'
+      fullPath: '/dashboard/leads/'
+      preLoaderRoute: typeof AuthenticatedDashboardLeadsIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/leads/$id': {
       id: '/_authenticated/dashboard/leads/$id'
-      path: '/$id'
+      path: '/dashboard/leads/$id'
       fullPath: '/dashboard/leads/$id'
       preLoaderRoute: typeof AuthenticatedDashboardLeadsIdRouteImport
-      parentRoute: typeof AuthenticatedDashboardLeadsRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/leads/new': {
       id: '/_authenticated/dashboard/leads/new'
-      path: '/new'
+      path: '/dashboard/leads/new'
       fullPath: '/dashboard/leads/new'
       preLoaderRoute: typeof AuthenticatedDashboardLeadsNewRouteImport
-      parentRoute: typeof AuthenticatedDashboardLeadsRoute
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/messages/': {
       id: '/_authenticated/dashboard/messages/'
@@ -3094,21 +3112,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedAdminPackagesRouteChildren {
-  AuthenticatedAdminPackagesPreviewRoute: typeof AuthenticatedAdminPackagesPreviewRoute
-}
-
-const AuthenticatedAdminPackagesRouteChildren: AuthenticatedAdminPackagesRouteChildren =
-  {
-    AuthenticatedAdminPackagesPreviewRoute:
-      AuthenticatedAdminPackagesPreviewRoute,
-  }
-
-const AuthenticatedAdminPackagesRouteWithChildren =
-  AuthenticatedAdminPackagesRoute._addFileChildren(
-    AuthenticatedAdminPackagesRouteChildren,
-  )
-
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAdCampaignsRoute: typeof AuthenticatedAdminAdCampaignsRoute
   AuthenticatedAdminAdsRoute: typeof AuthenticatedAdminAdsRoute
@@ -3124,7 +3127,6 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminMonitoringRoute: typeof AuthenticatedAdminMonitoringRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminOffersRoute: typeof AuthenticatedAdminOffersRoute
-  AuthenticatedAdminPackagesRoute: typeof AuthenticatedAdminPackagesRouteWithChildren
   AuthenticatedAdminPriceHistoryRoute: typeof AuthenticatedAdminPriceHistoryRoute
   AuthenticatedAdminPwaAnalyticsRoute: typeof AuthenticatedAdminPwaAnalyticsRoute
   AuthenticatedAdminQueueRoute: typeof AuthenticatedAdminQueueRoute
@@ -3140,9 +3142,12 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminVerificationsRoute: typeof AuthenticatedAdminVerificationsRoute
   AuthenticatedAdminViewingsRoute: typeof AuthenticatedAdminViewingsRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminPackagesPreviewRoute: typeof AuthenticatedAdminPackagesPreviewRoute
   AuthenticatedAdminSettingsAboutRoute: typeof AuthenticatedAdminSettingsAboutRoute
   AuthenticatedAdminSettingsAboutContentRoute: typeof AuthenticatedAdminSettingsAboutContentRoute
   AuthenticatedAdminSettingsSupportRoute: typeof AuthenticatedAdminSettingsSupportRoute
+  AuthenticatedAdminPackagesIndexRoute: typeof AuthenticatedAdminPackagesIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
@@ -3161,7 +3166,6 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminMonitoringRoute: AuthenticatedAdminMonitoringRoute,
   AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
   AuthenticatedAdminOffersRoute: AuthenticatedAdminOffersRoute,
-  AuthenticatedAdminPackagesRoute: AuthenticatedAdminPackagesRouteWithChildren,
   AuthenticatedAdminPriceHistoryRoute: AuthenticatedAdminPriceHistoryRoute,
   AuthenticatedAdminPwaAnalyticsRoute: AuthenticatedAdminPwaAnalyticsRoute,
   AuthenticatedAdminQueueRoute: AuthenticatedAdminQueueRoute,
@@ -3177,11 +3181,15 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminVerificationsRoute: AuthenticatedAdminVerificationsRoute,
   AuthenticatedAdminViewingsRoute: AuthenticatedAdminViewingsRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  AuthenticatedAdminPackagesPreviewRoute:
+    AuthenticatedAdminPackagesPreviewRoute,
   AuthenticatedAdminSettingsAboutRoute: AuthenticatedAdminSettingsAboutRoute,
   AuthenticatedAdminSettingsAboutContentRoute:
     AuthenticatedAdminSettingsAboutContentRoute,
   AuthenticatedAdminSettingsSupportRoute:
     AuthenticatedAdminSettingsSupportRoute,
+  AuthenticatedAdminPackagesIndexRoute: AuthenticatedAdminPackagesIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
@@ -3206,22 +3214,6 @@ const AuthenticatedDashboardBlogRouteChildren: AuthenticatedDashboardBlogRouteCh
 const AuthenticatedDashboardBlogRouteWithChildren =
   AuthenticatedDashboardBlogRoute._addFileChildren(
     AuthenticatedDashboardBlogRouteChildren,
-  )
-
-interface AuthenticatedDashboardLeadsRouteChildren {
-  AuthenticatedDashboardLeadsIdRoute: typeof AuthenticatedDashboardLeadsIdRoute
-  AuthenticatedDashboardLeadsNewRoute: typeof AuthenticatedDashboardLeadsNewRoute
-}
-
-const AuthenticatedDashboardLeadsRouteChildren: AuthenticatedDashboardLeadsRouteChildren =
-  {
-    AuthenticatedDashboardLeadsIdRoute: AuthenticatedDashboardLeadsIdRoute,
-    AuthenticatedDashboardLeadsNewRoute: AuthenticatedDashboardLeadsNewRoute,
-  }
-
-const AuthenticatedDashboardLeadsRouteWithChildren =
-  AuthenticatedDashboardLeadsRoute._addFileChildren(
-    AuthenticatedDashboardLeadsRouteChildren,
   )
 
 interface AuthenticatedDashboardMessagesRouteChildren {
@@ -3316,7 +3308,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardInquiriesRoute: typeof AuthenticatedDashboardInquiriesRoute
   AuthenticatedDashboardInsightsRoute: typeof AuthenticatedDashboardInsightsRoute
   AuthenticatedDashboardKycRoute: typeof AuthenticatedDashboardKycRoute
-  AuthenticatedDashboardLeadsRoute: typeof AuthenticatedDashboardLeadsRouteWithChildren
   AuthenticatedDashboardMessagesRoute: typeof AuthenticatedDashboardMessagesRouteWithChildren
   AuthenticatedDashboardMyAdsRoute: typeof AuthenticatedDashboardMyAdsRoute
   AuthenticatedDashboardMyApplicationsRoute: typeof AuthenticatedDashboardMyApplicationsRoute
@@ -3336,8 +3327,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardEditIdRoute: typeof AuthenticatedDashboardEditIdRoute
   AuthenticatedDashboardFeatureIdRoute: typeof AuthenticatedDashboardFeatureIdRoute
   AuthenticatedDashboardInvoiceIdRoute: typeof AuthenticatedDashboardInvoiceIdRoute
+  AuthenticatedDashboardLeadsIdRoute: typeof AuthenticatedDashboardLeadsIdRoute
+  AuthenticatedDashboardLeadsNewRoute: typeof AuthenticatedDashboardLeadsNewRoute
   AuthenticatedDashboardPayIdRoute: typeof AuthenticatedDashboardPayIdRoute
   AuthenticatedDashboardVerifyIdRoute: typeof AuthenticatedDashboardVerifyIdRoute
+  AuthenticatedDashboardLeadsIndexRoute: typeof AuthenticatedDashboardLeadsIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -3366,8 +3360,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardInquiriesRoute: AuthenticatedDashboardInquiriesRoute,
   AuthenticatedDashboardInsightsRoute: AuthenticatedDashboardInsightsRoute,
   AuthenticatedDashboardKycRoute: AuthenticatedDashboardKycRoute,
-  AuthenticatedDashboardLeadsRoute:
-    AuthenticatedDashboardLeadsRouteWithChildren,
   AuthenticatedDashboardMessagesRoute:
     AuthenticatedDashboardMessagesRouteWithChildren,
   AuthenticatedDashboardMyAdsRoute: AuthenticatedDashboardMyAdsRoute,
@@ -3396,24 +3388,15 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardEditIdRoute: AuthenticatedDashboardEditIdRoute,
   AuthenticatedDashboardFeatureIdRoute: AuthenticatedDashboardFeatureIdRoute,
   AuthenticatedDashboardInvoiceIdRoute: AuthenticatedDashboardInvoiceIdRoute,
+  AuthenticatedDashboardLeadsIdRoute: AuthenticatedDashboardLeadsIdRoute,
+  AuthenticatedDashboardLeadsNewRoute: AuthenticatedDashboardLeadsNewRoute,
   AuthenticatedDashboardPayIdRoute: AuthenticatedDashboardPayIdRoute,
   AuthenticatedDashboardVerifyIdRoute: AuthenticatedDashboardVerifyIdRoute,
+  AuthenticatedDashboardLeadsIndexRoute: AuthenticatedDashboardLeadsIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
-
-interface LocationsCountyRouteChildren {
-  LocationsCountyTownRoute: typeof LocationsCountyTownRoute
-}
-
-const LocationsCountyRouteChildren: LocationsCountyRouteChildren = {
-  LocationsCountyTownRoute: LocationsCountyTownRoute,
-}
-
-const LocationsCountyRouteWithChildren = LocationsCountyRoute._addFileChildren(
-  LocationsCountyRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -3451,7 +3434,6 @@ const rootRouteChildren: RootRouteChildren = {
   DevButtonsRoute: DevButtonsRoute,
   DevMenusRoute: DevMenusRoute,
   KenyaSlugRoute: KenyaSlugRoute,
-  LocationsCountyRoute: LocationsCountyRouteWithChildren,
   PropertiesIdRoute: PropertiesIdRoute,
   PropertyRequestsSlugRoute: PropertyRequestsSlugRoute,
   ServicesBuyRoute: ServicesBuyRoute,
@@ -3476,7 +3458,9 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAuthorIdRoute: BlogAuthorIdRoute,
   BlogCategoryCategoryRoute: BlogCategoryCategoryRoute,
   BlogTagTagRoute: BlogTagTagRoute,
+  LocationsCountyTownRoute: LocationsCountyTownRoute,
   BlogAuthorsIndexRoute: BlogAuthorsIndexRoute,
+  LocationsCountyIndexRoute: LocationsCountyIndexRoute,
   ApiPublicFeedsListingsDotxmlRoute: ApiPublicFeedsListingsDotxmlRoute,
   ApiPublicHooksSubscriptionScanRoute: ApiPublicHooksSubscriptionScanRoute,
 }

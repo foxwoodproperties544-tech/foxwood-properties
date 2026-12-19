@@ -11,7 +11,7 @@ import {
 import { toast } from "sonner";
 import { ShieldCheck, Plus, Copy, Trash2, Pencil, Power, X, Package, CheckCircle2 } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/admin/packages")({
+export const Route = createFileRoute("/_authenticated/admin/packages/")({
   component: AdminPackages,
   head: () => ({ meta: [{ title: "Listing packages — Foxwood Admin" }, { name: "robots", content: "noindex" }] }),
 });

@@ -45,8 +45,12 @@ const POPULAR_TOWNS: { county: string; town: string }[] = [
   { county: "Machakos", town: "Athi River" },
   { county: "Mombasa", town: "Nyali" },
   { county: "Mombasa", town: "Bamburi" },
-  { county: "Mombasa", town: "Diani" },
+  { county: "Kwale", town: "Diani" },
 ].filter((p) => (KENYA_SUBLOCATIONS[p.county] ?? []).includes(p.town));
+
+const ALL_TOWNS = KENYA_COUNTIES.flatMap((county) =>
+  (KENYA_SUBLOCATIONS[county] ?? []).map((town) => ({ county, town })),
+);
 
 export const Route = createFileRoute("/locations/")({
   head: () => ({
@@ -118,6 +122,17 @@ function LocationsHub() {
     return KENYA_COUNTIES.filter((c) => c.toLowerCase().includes(needle));
   }, [q]);
 
+  // Areas matching the search, best matches (name starts with the term) first.
+  const matchingTowns = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (needle.length < 2) return [];
+    return ALL_TOWNS.filter((t) => t.town.toLowerCase().includes(needle))
+      .sort((a, b) =>
+        Number(b.town.toLowerCase().startsWith(needle)) - Number(a.town.toLowerCase().startsWith(needle)) ||
+        a.town.localeCompare(b.town))
+      .slice(0, 40);
+  }, [q]);
+
   return (
     <>
       <PageHero
@@ -137,8 +152,8 @@ function LocationsHub() {
         <div className="relative max-w-xl mx-auto">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            aria-label="Search counties"
-            placeholder="Search a county (e.g. Nairobi, Mombasa, Kajiado)"
+            aria-label="Search counties and areas"
+            placeholder="Search a county or area (e.g. Nairobi, Karen, Diani)"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="pl-9 h-11"
@@ -202,15 +217,35 @@ function LocationsHub() {
         </section>
       )}
 
+      {/* Matching areas */}
+      {matchingTowns.length > 0 && (
+        <section className="container-page py-10">
+          <h2 className="text-lg font-semibold mb-4">Areas matching "{q.trim()}"</h2>
+          <div className="flex flex-wrap gap-2">
+            {matchingTowns.map((p) => (
+              <Link
+                key={`${p.county}-${p.town}`}
+                to="/locations/$county/$town"
+                params={{ county: toSlug(p.county), town: toSlug(p.town) }}
+                className="text-sm rounded-full border border-border px-3 py-1.5 bg-card hover:border-primary/50 hover:text-primary transition-colors"
+              >
+                {p.town} <span className="text-muted-foreground">· {p.county}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* All counties */}
+      {!(q && filteredCounties.length === 0 && matchingTowns.length > 0) && (
       <section className="container-page py-10">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold">
-            {q ? `Results (${filteredCounties.length})` : "All 47 counties"}
+            {q ? `Counties (${filteredCounties.length})` : "All 47 counties"}
           </h2>
         </div>
         {filteredCounties.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No counties match "{q}".</p>
+          <p className="text-sm text-muted-foreground">No counties or areas match "{q}".</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
             {filteredCounties.map((c) => {
@@ -234,6 +269,7 @@ function LocationsHub() {
           </div>
         )}
       </section>
+      )}
 
       {/* CTA */}
       <section className="container-page pb-16">
