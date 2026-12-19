@@ -248,7 +248,7 @@ function Index() {
       <DirectoryPreview
         className="py-16 md:py-20"
         title="Property companies in Kenya"
-        subtitle="Find estate agencies, land surveyors, valuers, property managers and property lawyers."
+        subtitle="Homes, land, hotels, short stays, estate agencies, surveyors and property lawyers."
       />
 
       {/* SPONSORED */}

@@ -19,7 +19,7 @@ import {
 
 const TITLE = "Property Services Directory Kenya | Foxwood Properties";
 const DESC =
-  "Find estate agencies, land surveyors, valuers, property managers and property lawyers in Nairobi, Kiambu and Kajiado.";
+  "Find homes, land, hotels, short stays, estate agencies, surveyors, valuers and property lawyers in Kenya.";
 const OG = absoluteUrl(heroAbout);
 const CANON = "https://www.foxwoodproperties.co.ke/directory";
 const EMAIL = "info@foxwoodproperties.co.ke";
@@ -78,15 +78,15 @@ function Directory() {
         size="sm"
         eyebrow="Directory"
         title="Property services directory"
-        subtitle="Estate agencies, land surveyors, valuers, property managers and property lawyers in Nairobi, Kiambu and Kajiado."
+        subtitle="Homes, land, hotels, short stays, estate agencies, surveyors, valuers and property lawyers in Kenya."
       />
 
       <section className="container-page pt-8">
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-primary-soft p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p>
-            These companies are not Foxwood partners and we do not recommend one over another. We have not checked their
-            licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
+            These companies are not Foxwood partners. Well-known companies are shown first, and nobody has paid for a
+            position. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
             checked on {DIRECTORY_CHECKED_ON}.
           </p>
         </div>

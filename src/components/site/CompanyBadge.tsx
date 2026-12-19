@@ -2,7 +2,7 @@ import type { DirectoryCompany } from "@/lib/business-directory";
 
 // Dark enough for white text.
 const COLORS = ["#0f766e", "#b45309", "#1d4ed8", "#9d174d", "#4d7c0f", "#6d28d9", "#b91c1c", "#0e7490", "#374151", "#a21caf"];
-const SKIP = new Set(["limited", "ltd", "co", "and", "the", "ea", "advocates"]);
+const SKIP = new Set(["limited", "ltd", "co", "and", "the", "ea", "plc", "kenya", "advocates", "hotels", "resorts", "camps", "homes"]);
 
 export function companyInitials(name: string): string {
   const words = name

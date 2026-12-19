@@ -4,6 +4,10 @@
 // licences have not been checked. To remove a company, delete its entry.
 
 export const DIRECTORY_CATEGORIES = [
+  "Homes",
+  "Land",
+  "Hotels",
+  "Short stays",
   "Estate agency",
   "Valuation",
   "Property management",
@@ -17,7 +21,7 @@ export interface DirectoryCompany {
   categories: DirectoryCategory[];
   services: string;
   address: string;
-  county: "Nairobi" | "Kiambu" | "Kajiado";
+  county: "Nairobi" | "Kiambu" | "Kajiado" | "Machakos" | "Mombasa";
   phone?: string;
   email?: string;
   website?: string;
@@ -49,7 +53,134 @@ const gazetted = (
   source: GAZETTE,
 });
 
+// Shown in this order everywhere. Well-known companies come first; nobody has paid
+// for a position. If that changes, paid entries must be labelled as sponsored.
 export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
+  {
+    name: "HassConsult Real Estate",
+    categories: ["Estate agency", "Land"],
+    services: "Houses, apartments, land and commercial property for sale and to let",
+    address: "ABC Place, Waiyaki Way, Nairobi",
+    county: "Nairobi",
+    phone: "+254 709 479 000",
+    email: "hello@hassconsult.com",
+    website: "https://www.hassconsult.com",
+    source: own("https://www.hassconsult.com"),
+  },
+  {
+    name: "Sarova Hotels & Resorts",
+    categories: ["Hotels"],
+    services: "Hotels, beach resort and safari lodges across Kenya",
+    address: "Central Reservations, Valley Road, Nairobi",
+    county: "Nairobi",
+    phone: "+254 709 111 000",
+    email: "centralreservations@sarovahotels.com",
+    website: "https://www.sarovahotels.com",
+    source: own("https://www.sarovahotels.com"),
+  },
+  {
+    name: "Mi Vida Homes",
+    categories: ["Homes"],
+    services: "Apartments, duplexes, villas and townhouses in and around Nairobi",
+    address: "1st Floor, Business Park, Garden City, Thika Superhighway, Nairobi",
+    county: "Nairobi",
+    phone: "+254 722 123 000",
+    email: "info@mividahomes.com",
+    website: "https://mividahomes.com",
+    source: own("https://mividahomes.com"),
+  },
+  {
+    name: "Tatu City",
+    categories: ["Land", "Homes"],
+    services: "Residential plots, apartments and business space",
+    address: "Tatu House, off Ruiru-Kiambu Road, Tatu City",
+    county: "Kiambu",
+    phone: "+254 20 513 1000",
+    website: "https://www.tatucity.com",
+    source: own("https://www.tatucity.com"),
+  },
+  {
+    name: "Knight Frank Kenya",
+    categories: ["Estate agency", "Valuation", "Property management"],
+    services: "Residential and commercial sales, lettings, valuation and property management",
+    address: "Nairobi",
+    county: "Nairobi",
+    website: "https://www.knightfrank.co.ke",
+    source: own("https://www.knightfrank.co.ke"),
+  },
+  {
+    name: "Serena Hotels",
+    categories: ["Hotels"],
+    services: "Hotels, beach resort, safari lodges and camps",
+    address: "Williamson House, 4th Floor, 4th Ngong Avenue, Nairobi",
+    county: "Nairobi",
+    phone: "+254 709 998 333",
+    email: "marketing.kenya@serenahotels.com",
+    website: "https://www.serenahotels.com",
+    source: own("https://www.serenahotels.com/contact-us"),
+  },
+  {
+    name: "Unity Homes",
+    categories: ["Homes"],
+    services: "Apartments and townhouses in Tatu City",
+    address: "Tatu City, Ruiru",
+    county: "Kiambu",
+    phone: "+254 701 550 550",
+    email: "sales@unityhomes.co.ke",
+    website: "https://unityhomes.co.ke",
+    source: own("https://unityhomes.co.ke"),
+  },
+  {
+    name: "Haven Suites",
+    categories: ["Short stays"],
+    services: "Furnished short-stay apartments in Mombasa, Diani and Nairobi",
+    address: "Mombasa and Nairobi",
+    county: "Mombasa",
+    phone: "+254 702 898 694",
+    website: "https://havensuitesbnb.com",
+    source: own("https://havensuitesbnb.com"),
+  },
+  {
+    name: "Superior Homes Kenya PLC",
+    categories: ["Homes", "Land"],
+    services: "Homes in gated communities, holiday homes and plots",
+    address: "Greenpark Estate, Athi River",
+    county: "Machakos",
+    phone: "+254 713 888 333",
+    email: "info@superiorhomes.co.ke",
+    website: "https://superiorhomes.co.ke",
+    source: own("https://superiorhomes.co.ke"),
+  },
+  {
+    name: "PrideInn Hotels, Resorts & Camps",
+    categories: ["Hotels"],
+    services: "Hotels and resorts in Nairobi, Mombasa, Diani and Masai Mara",
+    address: "Lantana Road, Westlands, Nairobi",
+    county: "Nairobi",
+    phone: "+254 709 532 000",
+    email: "website@prideinn.co.ke",
+    website: "https://www.prideinnhotels.com",
+    source: own("https://www.prideinnhotels.com"),
+  },
+  {
+    name: "Tilisi Developments PLC",
+    categories: ["Land", "Homes"],
+    services: "Serviced land for developers, villas and homes",
+    address: "Ngecha Chunga Mali Road, off Nairobi-Nakuru Highway",
+    county: "Kiambu",
+    phone: "+254 734 244 713",
+    website: "https://www.tilisi.co.ke",
+    source: own("https://www.tilisi.co.ke"),
+  },
+  {
+    name: "Pam Golding Properties Kenya",
+    categories: ["Estate agency", "Property management"],
+    services: "Residential and commercial sales, lettings and property management",
+    address: "10th Floor, Fortis Tower, Woodvale Grove, Westlands, Nairobi",
+    county: "Nairobi",
+    website: "https://www.pamgolding.co.ke",
+    source: own("https://www.pamgolding.co.ke"),
+  },
   {
     name: "Landmark Realtors Ltd",
     categories: ["Valuation", "Property management", "Estate agency"],
@@ -118,7 +249,6 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   gazetted("Milligan Valuers Limited", "P.O. Box 21789-00100, Nairobi"),
   gazetted("Morgan Wright Limited", "P.O. Box 51743-00100, Nairobi"),
   gazetted("Nile Real Appraisers EA Limited", "P.O. Box 10724-00400, Nairobi"),
-  gazetted("Pam Golding Properties (Sandton International Limited)", "P.O. Box 66563-00800, Nairobi"),
   gazetted("Paragon Property Consultants Limited", "P.O. Box 43499-00100, Nairobi"),
   gazetted("Transcountry Valuers Limited", "P.O. Box 8712-00300, Nairobi"),
   gazetted("Tysons Limited", "P.O. Box 40228, Nairobi"),

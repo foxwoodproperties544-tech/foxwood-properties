@@ -11,11 +11,13 @@ interface DirectoryPreviewProps {
   categories?: DirectoryCategory[];
   /** Companies shown before the "Show all" button. */
   initial?: number;
+  /** Set when shown inside another column, so it uses that column's width. */
+  embedded?: boolean;
   className?: string;
 }
 
 /** Short company cards linking to the full directory. */
-export function DirectoryPreview({ title, subtitle, categories, initial = 12, className = "" }: DirectoryPreviewProps) {
+export function DirectoryPreview({ title, subtitle, categories, initial = 12, embedded = false, className = "" }: DirectoryPreviewProps) {
   const [all, setAll] = useState(false);
   const companies = categories
     ? DIRECTORY_COMPANIES.filter((c) => c.categories.some((x) => categories.includes(x)))
@@ -25,7 +27,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, cl
   const service = categories?.length === 1 ? categories[0] : undefined;
 
   return (
-    <section className={`container-page ${className}`} data-testid="directory-preview">
+    <section className={`${embedded ? "" : "container-page"} ${className}`} data-testid="directory-preview">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Services directory</span>
@@ -37,7 +39,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, cl
         </Link>
       </div>
 
-      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className={`mt-6 grid gap-3 sm:grid-cols-2 ${embedded ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
         {shown.map((c) => (
           <li key={c.name}>
             <Link
@@ -64,7 +66,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, cl
         </button>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        These companies are not Foxwood partners. We have not checked their licences.
+        These companies are not Foxwood partners and nobody has paid for a position. We have not checked their licences.
       </p>
     </section>
   );

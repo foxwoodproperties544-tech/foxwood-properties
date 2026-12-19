@@ -10,6 +10,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useFavorites } from "@/hooks/use-favorites";
 import { toast } from "sonner";
+import { DirectoryPreview } from "@/components/site/DirectoryPreview";
+import type { DirectoryCategory } from "@/lib/business-directory";
 import { PageHero } from "@/components/site/PageHero";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
@@ -68,6 +70,14 @@ const PAGE_SIZE = 12;
 const OG_IMAGE = absoluteUrl(heroAbout);
 const TITLE = "Properties — Foxwood Properties";
 const DESC = "Browse verified properties for sale, rent, and lease across Kenya.";
+
+/** Directory companies that match the property type being browsed. */
+function directoryFor(type: string): { title: string; categories: DirectoryCategory[] } {
+  if (type === "Hotels") return { title: "Hotels in Kenya", categories: ["Hotels"] };
+  if (type === "Airbnbs" || type === "Holiday Homes") return { title: "Short-stay companies", categories: ["Short stays"] };
+  if (/land|plot|farm|ranch/i.test(type)) return { title: "Companies selling land and plots", categories: ["Land"] };
+  return { title: "Companies offering homes and land", categories: ["Homes", "Land", "Estate agency"] };
+}
 
 export const Route = createFileRoute("/properties/")({
   head: () => ({
@@ -501,6 +511,7 @@ function List() {
                 </p>
               </>
             )}
+            <DirectoryPreview key={state.type} embedded className="mt-12" initial={6} {...directoryFor(state.type)} />
           </div>
         </div>
       </section>

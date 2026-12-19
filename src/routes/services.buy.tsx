@@ -25,7 +25,7 @@ function Page() {
       title="Buy your next property with confidence"
       subtitle="From first-time homes to investment portfolios — we help you find, verify and close the right deal."
       heroImage={hero}
-      directory={{ title: "Estate agency companies", categories: ["Estate agency"] }}
+      directory={{ title: "Companies selling homes and land", categories: ["Homes", "Land", "Estate agency"] }}
       benefits={[
         { title: "Verified listings", text: "Every property we recommend is title-checked and inspected." },
         { title: "Local expertise", text: "Advisors who know Nairobi, coast and upcountry markets." },
