@@ -1,6 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Headphones, Wallet, ArrowRight, Star, Quote, CheckCircle2 } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchPublishedProperties } from "@/lib/properties";
+import { KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
 import hero from "@/assets/hero.jpg";
 import p1 from "@/assets/p1.jpg";
 import p2 from "@/assets/p2.jpg";
@@ -29,6 +32,8 @@ const HERO_MODE: "video" | "slider" = "slider";
 const HERO_VIDEO_URL = "";
 const HERO_POSTER_URL = hero;
 
+const AREA_COUNT = Object.values(KENYA_SUBLOCATIONS).reduce((n, towns) => n + towns.length, 0);
+
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
@@ -48,6 +53,13 @@ export const Route = createFileRoute("/")({
 function Index() {
   const navigate = useNavigate();
   const [q, setQ] = useState({ category: "For Sale", type: "", county: "" });
+  // Real, published listings only. Counts are hidden while there are none.
+  const { data: live = [] } = useQuery({
+    queryKey: ["published-properties"],
+    queryFn: fetchPublishedProperties,
+    staleTime: 60_000,
+  });
+  const liveIn = (place: string) => live.filter((p) => p.county === place || p.town === place).length;
   const [slide, setSlide] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -190,7 +202,7 @@ function Index() {
           </div>
 
           <div className="mt-8 grid grid-cols-3 gap-4 max-w-xl">
-            {[["12K+","Listings"],["800+","Trusted Agents"],["47","Counties"]].map(([n,l]) => (
+            {[live.length > 0 ? [live.length.toLocaleString(), live.length === 1 ? "Listing" : "Listings"] : [AREA_COUNT.toLocaleString(), "Areas covered"],["800+","Trusted Agents"],["47","Counties"]].map(([n,l]) => (
               <div key={l} className="rounded-2xl bg-white/10 backdrop-blur ring-1 ring-white/20 px-4 py-3 hover:bg-white/15 transition-colors">
                 <div className="text-2xl md:text-3xl font-bold">{n}</div>
                 <div className="text-xs text-white/80 mt-0.5">{l}</div>
@@ -302,7 +314,9 @@ function Index() {
                 <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 to-foreground/10" />
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <div className="font-semibold">{l.name}</div>
-                  <div className="text-xs text-white/80">{l.count} properties</div>
+                  {liveIn(l.name) > 0 && (
+                    <div className="text-xs text-white/80">{liveIn(l.name)} {liveIn(l.name) === 1 ? "property" : "properties"}</div>
+                  )}
                 </div>
               </Link>
             ))}

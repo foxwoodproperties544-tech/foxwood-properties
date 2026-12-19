@@ -1,4 +1,4 @@
-// Auto-generated from kenya-locations dataset. Do not edit manually.
+// Generated from the kenya-locations dataset, with extra market areas added by hand.
 export const KENYA_COUNTIES: string[] = ["Nairobi", "Kajiado", "Kiambu", "Mombasa", "Nakuru", "Baringo", "Bomet", "Bungoma", "Busia", "Elgeyo-Marakwet", "Embu", "Garissa", "Homa Bay", "Isiolo", "Kakamega", "Kericho", "Kilifi", "Kirinyaga", "Kisii", "Kisumu", "Kitui", "Kwale", "Laikipia", "Lamu", "Machakos", "Makueni", "Mandera", "Marsabit", "Meru", "Migori", "Murang'a", "Nandi", "Narok", "Nyamira", "Nyandarua", "Nyeri", "Samburu", "Siaya", "Taita Taveta", "Tana River", "Tharaka Nithi", "Trans Nzoia", "Turkana", "Uasin Gishu", "Vihiga", "Wajir", "West Pokot"];
 
 export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
@@ -75,7 +75,9 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Westlands",
     "Woodley/Kenyatta Golf Course",
     "Zimmerman",
-    "Ziwani/Kariokor"
+    "Ziwani/Kariokor",
+    "Gigiri",
+    "Milimani",
   ],
   "Kajiado": [
     "Kitengela",
@@ -135,7 +137,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Rosslyn",
     "Ruaka",
     "Turitu",
-    "Witeithie"
+    "Witeithie",
+    "Tatu City",
   ],
   "Mombasa": [
     "Kisauni",
@@ -178,7 +181,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Olkaria",
     "Rongai",
     "Salgaa",
-    "Subukia"
+    "Subukia",
+    "Milimani",
   ],
   "Baringo": [
     "Kabarnet",
@@ -476,7 +480,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Kilifi South",
     "Kilifi Town",
     "Magarini",
-    "Rabai"
+    "Rabai",
+    "Watamu",
   ],
   "Kirinyaga": [
     "Kerugoya",
@@ -529,7 +534,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Nyakach",
     "Nyando",
     "Seme",
-    "South West Kisumu"
+    "South West Kisumu",
+    "Milimani",
   ],
   "Kitui": [
     "Central Mwingi",
@@ -617,7 +623,9 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Mua",
     "Mwala",
     "Upper Kaewa/Iveti",
-    "Yatta"
+    "Yatta",
+    "Joska",
+    "Konza",
   ],
   "Makueni": [
     "Emali/Mulala",
@@ -985,7 +993,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Kesses",
     "Moiben",
     "Soy",
-    "Turbo"
+    "Turbo",
+    "Eldoret",
   ],
   "Vihiga": [
     "Central Bunyore",
