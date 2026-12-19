@@ -270,7 +270,7 @@ function Detail() {
     town: p.town,
     county: p.county,
     agentName: ownerProfile?.full_name ?? null,
-    companyName: ownerProfile?.company ?? null,
+    companyName: ownerProfile?.company_name ?? null,
   };
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
@@ -835,7 +835,7 @@ function MobileCta({ price, priceSuffix, town, area, waContext, waDetails, conta
 }
 
 function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone, contactWhatsapp }:
-  { ownerId: string | null; profile: { full_name: string | null; avatar_url: string | null; phone: string | null; whatsapp?: string | null; company: string | null } | null; title: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null }) {
+  { ownerId: string | null; profile: { full_name: string | null; avatar_url: string | null; phone: string | null; whatsapp?: string | null; company_name: string | null } | null; title: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null }) {
   const name = profile?.full_name ?? "Foxwood Agent";
   const initials = name.split(" ").map((s: string) => s[0]).slice(0, 2).join("").toUpperCase();
   const phone = normalizePhone(contactPhone) ?? normalizePhone(profile?.phone ?? null);
@@ -857,7 +857,7 @@ function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone
           : <div className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground font-bold">{initials || "FA"}</div>}
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-sm truncate">{name}</div>
-          <div className="text-xs text-muted-foreground truncate">{profile?.company ?? "Verified · Kenya"}</div>
+          <div className="text-xs text-muted-foreground truncate">{profile?.company_name ?? "Kenya"}</div>
         </div>
       </div>
       {(phone || wa) && (

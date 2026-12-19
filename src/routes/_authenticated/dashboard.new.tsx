@@ -80,15 +80,19 @@ function NewListing() {
   } | null>(null);
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
+  // Listings without their own number show the owner's profile number to visitors.
+  const [profileContact, setProfileContact] = useState<{ phone: string; whatsapp: string }>({ phone: "", whatsapp: "" });
 
   useEffect(() => {
     if (!user) return;
     (async () => {
       const { data: prof } = await supabase
         .from("profiles")
-        .select(`tier, tier_expires_at, listing_quota, ${PROFILE_COMPLETENESS_COLUMNS}`)
+        .select(`tier, tier_expires_at, listing_quota, whatsapp, ${PROFILE_COMPLETENESS_COLUMNS}`)
         .eq("id", user.id)
         .maybeSingle();
+      const phone = (prof as any)?.phone ?? "";
+      setProfileContact({ phone, whatsapp: (prof as any)?.whatsapp || phone });
       const missing = missingProfileFields(prof as any);
       setMissingFields(missing);
       // Trust the stored flag when set; otherwise fall back to the same rules
@@ -502,10 +506,12 @@ function NewListing() {
           <div>
             <label className={label}>Contact phone</label>
             <input value={form.contact_phone} onChange={(e) => upd("contact_phone", e.target.value)} className={input} placeholder="+254 700 000 000" />
+            {profileContact.phone && !form.contact_phone && <p className="mt-1 text-xs text-muted-foreground">Leave empty to show {profileContact.phone}</p>}
           </div>
           <div>
             <label className={label}>WhatsApp number</label>
             <input value={form.contact_whatsapp} onChange={(e) => upd("contact_whatsapp", e.target.value)} className={input} placeholder="+254 700 000 000" />
+            {profileContact.whatsapp && !form.contact_whatsapp && <p className="mt-1 text-xs text-muted-foreground">Leave empty to show {profileContact.whatsapp}</p>}
           </div>
         </div>
 

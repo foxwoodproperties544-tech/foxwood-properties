@@ -64,7 +64,7 @@ function AgentPage() {
     county: p.county,
   });
   const since = new Date(p.created_at).toLocaleDateString("en-KE", { year: "numeric", month: "long" });
-  const roleLabel = p.role_primary === "developer" ? "Verified Developer" : p.role_primary === "owner" ? "Property Owner" : "Verified Agent";
+  const roleLabel = p.role_primary === "developer" ? "Developer" : p.role_primary === "owner" ? "Property Owner" : "Property Agent";
   const location = [p.town, p.county].filter(Boolean).join(", ") || "Kenya";
   const services: string[] = p.services ?? [];
   const specialties: string[] = p.specialties ?? [];
