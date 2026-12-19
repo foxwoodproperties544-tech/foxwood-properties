@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
+/** Payment records can only be written by the server. */
+const paymentsDb = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
 /** Monthly agent verification subscription. */
 export const VERIFICATION_SUB_PRICE = 1000;
 export const VERIFICATION_SUB_DAYS = 30;
@@ -86,7 +90,7 @@ export const startVerificationSubscription = createServerFn({ method: "POST" })
       callbackUrl: `${process.env.SITE_URL ?? "https://www.foxwoodproperties.co.ke"}/api/public/mpesa-callback`,
     });
 
-    const { error } = await context.supabase.from("mpesa_transactions").insert({
+    const { error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: VERIFICATION_SUB_PRICE,

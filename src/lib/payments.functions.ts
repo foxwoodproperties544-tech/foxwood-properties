@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
+/** Payment records can only be written by the server. */
+const paymentsDb = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
 const featureSchema = z.object({
   propertyId: z.string().uuid(),
   planId: z.enum(["featured_week", "featured_month"]),
@@ -47,7 +51,7 @@ export const startFeaturedPayment = createServerFn({ method: "POST" })
       callbackUrl: callbackUrlDefault(),
     });
 
-    const { error } = await context.supabase.from("mpesa_transactions").insert({
+    const { error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: plan.price,
@@ -73,6 +77,8 @@ export const startTierUpgrade = createServerFn({ method: "POST" })
 
     // Free tier — activate immediately, no STK.
     if (Number(plan.price) === 0) {
+      // Complimentary plans such as Founding Agent are granted by an admin only.
+      if (plan.slug !== "free") throw new Error("This plan is by invitation only");
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const expires = new Date(Date.now() + (plan.duration_days ?? 30) * 86400_000).toISOString();
       await supabaseAdmin.from("profiles").update({
@@ -96,7 +102,7 @@ export const startTierUpgrade = createServerFn({ method: "POST" })
       callbackUrl: callbackUrlDefault(),
     });
 
-    const { error } = await context.supabase.from("mpesa_transactions").insert({
+    const { error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(plan.price),
@@ -131,7 +137,7 @@ export const startVerificationPayment = createServerFn({ method: "POST" })
       callbackUrl: callbackUrlDefault(),
     });
 
-    await context.supabase.from("mpesa_transactions").insert({
+    const { error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: VERIFICATION_FEE,
@@ -141,6 +147,7 @@ export const startVerificationPayment = createServerFn({ method: "POST" })
       checkout_request_id: stk.CheckoutRequestID,
       status: "pending",
     });
+    if (error) throw error;
     return { checkoutRequestId: stk.CheckoutRequestID, customerMessage: stk.CustomerMessage };
   });
 
@@ -149,10 +156,18 @@ export const getPaymentStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ checkoutRequestId: z.string() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { data: row } = await context.supabase
+    const read = () => context.supabase
       .from("mpesa_transactions")
-      .select("status,result_desc,mpesa_receipt,purpose,property_id,tier")
+      .select("status,result_desc,mpesa_receipt,purpose,property_id,tier,created_at")
       .eq("checkout_request_id", data.checkoutRequestId)
+      .eq("user_id", context.userId)
       .maybeSingle();
+    const { data: row } = await read();
+    // If Safaricom's callback is late, ask directly, but not on every 3-second poll.
+    const age = row ? Math.floor((Date.now() - new Date(row.created_at).getTime()) / 1000) : 0;
+    if (row?.status === "pending" && age >= 20 && age % 12 < 3) {
+      const { settlePayment } = await import("./payment-settlement.server");
+      if ((await settlePayment(data.checkoutRequestId)) !== "pending") return (await read()).data;
+    }
     return row;
   });

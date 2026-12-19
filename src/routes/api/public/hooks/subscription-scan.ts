@@ -59,6 +59,20 @@ export const Route = createFileRoute("/api/public/hooks/subscription-scan")({
           extras[s.key] = error ? `error: ${error.message}` : ((n as number) ?? 0);
         }
 
+        // Payments whose callback never arrived: ask Safaricom once more.
+        const { data: stale } = await supabaseAdmin
+          .from("mpesa_transactions").select("checkout_request_id")
+          .eq("status", "pending").not("checkout_request_id", "is", null)
+          .gte("created_at", new Date(Date.now() - 3 * 86400_000).toISOString())
+          .lte("created_at", new Date(Date.now() - 5 * 60_000).toISOString())
+          .order("created_at", { ascending: false }).limit(10);
+        const { settlePayment } = await import("@/lib/payment-settlement.server");
+        let settled = 0;
+        for (const t of stale ?? []) {
+          if ((await settlePayment(t.checkout_request_id!)) !== "pending") settled++;
+        }
+        extras.paymentsSettled = settled;
+
         await log({ ok: true, reminders_sent: reminded ?? 0 });
         return Response.json({ ok: true, remindersSent: reminded ?? 0, ...extras, durationMs: Date.now() - started });
 

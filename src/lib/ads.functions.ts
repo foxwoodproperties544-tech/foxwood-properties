@@ -3,6 +3,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 
+/** Payment records can only be written by the server. */
+const paymentsDb = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
 const PLACEMENTS = [
   "homepage_hero",
   "homepage_banner",
@@ -138,7 +142,7 @@ export const startAdPayment = createServerFn({ method: "POST" })
     if (!pkg) throw new Error("Ad package unavailable");
 
     // Insert pending campaign
-    const { data: campaign, error: cErr } = await context.supabase.from("ad_campaigns").insert({
+    const { data: campaign, error: cErr } = await (await paymentsDb()).from("ad_campaigns").insert({
       owner_id: context.userId,
       package_id: pkg.id,
       placement: pkg.placement,
@@ -163,7 +167,7 @@ export const startAdPayment = createServerFn({ method: "POST" })
       callbackUrl: `${site}/api/public/mpesa-callback`,
     });
 
-    const { data: txn, error: tErr } = await context.supabase.from("mpesa_transactions").insert({
+    const { data: txn, error: tErr } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(pkg.price),
@@ -176,7 +180,7 @@ export const startAdPayment = createServerFn({ method: "POST" })
     } as any).select().single();
     if (tErr) throw tErr;
 
-    await context.supabase.from("ad_campaigns")
+    await (await paymentsDb()).from("ad_campaigns")
       .update({ mpesa_transaction_id: txn.id })
       .eq("id", campaign.id);
 

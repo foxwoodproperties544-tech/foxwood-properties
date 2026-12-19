@@ -1809,6 +1809,7 @@ export type Database = {
           duration_days: number | null
           id: string
           merchant_request_id: string | null
+          metadata: Json | null
           mpesa_receipt: string | null
           package_id: string | null
           phone_number: string
@@ -1832,6 +1833,7 @@ export type Database = {
           duration_days?: number | null
           id?: string
           merchant_request_id?: string | null
+          metadata?: Json | null
           mpesa_receipt?: string | null
           package_id?: string | null
           phone_number: string
@@ -1854,6 +1856,7 @@ export type Database = {
           duration_days?: number | null
           id?: string
           merchant_request_id?: string | null
+          metadata?: Json | null
           mpesa_receipt?: string | null
           package_id?: string | null
           phone_number?: string

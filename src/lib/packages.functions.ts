@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
+/** Payment records can only be written by the server. */
+const paymentsDb = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
 const packageSchema = z.object({
   name: z.string().min(2).max(80),
   slug: z.string().min(2).max(60).regex(/^[a-z0-9-]+$/, "lowercase letters, numbers and dashes only"),
@@ -153,7 +157,7 @@ export const startPackagePayment = createServerFn({ method: "POST" })
     // Free package shortcut
     if (Number(pkg.price) === 0) {
       const expires = new Date(Date.now() + pkg.duration_days * 86400_000).toISOString();
-      await context.supabase.from("property_package_purchases").insert({
+      await (await paymentsDb()).from("property_package_purchases").insert({
         property_id: prop.id,
         package_id: pkg.id,
         owner_id: context.userId,
@@ -162,7 +166,7 @@ export const startPackagePayment = createServerFn({ method: "POST" })
         activated_at: new Date().toISOString(),
         expires_at: expires,
       });
-      await context.supabase.from("properties").update({
+      await (await paymentsDb()).from("properties").update({
         status: "pending",
         featured: pkg.is_featured,
         is_featured: pkg.is_featured,
@@ -180,7 +184,7 @@ export const startPackagePayment = createServerFn({ method: "POST" })
       callbackUrl: `${site}/api/public/mpesa-callback`,
     });
 
-    const { data: txn, error } = await context.supabase.from("mpesa_transactions").insert({
+    const { data: txn, error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(pkg.price),
@@ -195,7 +199,7 @@ export const startPackagePayment = createServerFn({ method: "POST" })
     if (error) throw error;
 
     // Create a pending purchase row (activated in the M-Pesa callback)
-    await context.supabase.from("property_package_purchases").insert({
+    await (await paymentsDb()).from("property_package_purchases").insert({
       property_id: prop.id,
       package_id: pkg.id,
       owner_id: context.userId,

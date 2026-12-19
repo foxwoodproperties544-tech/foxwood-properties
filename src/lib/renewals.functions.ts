@@ -2,6 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
+/** Payment records can only be written by the server. */
+const paymentsDb = async () =>
+  (await import("@/integrations/supabase/client.server")).supabaseAdmin;
+
 /**
  * Unified package renewal / upgrade / downgrade for property listings,
  * blog posts, and ad campaigns.
@@ -62,7 +66,7 @@ export const renewOrUpgradeListing = createServerFn({ method: "POST" })
       description: `${data.mode === "renew" ? "Renew" : "Upgrade"}: ${pkg.name}`.slice(0, 40),
       callbackUrl: `${site()}/api/public/mpesa-callback`,
     });
-    const { data: txn, error } = await context.supabase.from("mpesa_transactions").insert({
+    const { data: txn, error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(pkg.price),
@@ -173,7 +177,7 @@ export const renewOrUpgradeBlog = createServerFn({ method: "POST" })
       description: `${data.mode === "renew" ? "Renew" : "Upgrade"} blog: ${pkg.name}`.slice(0, 40),
       callbackUrl: `${site()}/api/public/mpesa-callback`,
     });
-    const { data: txn, error } = await context.supabase.from("mpesa_transactions").insert({
+    const { data: txn, error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(pkg.price),
@@ -183,7 +187,7 @@ export const renewOrUpgradeBlog = createServerFn({ method: "POST" })
       status: "pending", metadata: { mode: data.mode, renewal: true } as any,
     } as any).select().single();
     if (error) throw error;
-    await context.supabase.from("blog_post_purchases").insert({
+    await (await paymentsDb()).from("blog_post_purchases").insert({
       post_id: post.id, package_id: pkg.id, user_id: context.userId,
       mpesa_transaction_id: txn.id, amount_paid: Number(pkg.price), status: "pending",
     });
@@ -269,7 +273,7 @@ export const renewOrUpgradeAd = createServerFn({ method: "POST" })
       description: `${data.mode === "renew" ? "Renew" : "Upgrade"} ad: ${pkg.name}`.slice(0, 40),
       callbackUrl: `${site()}/api/public/mpesa-callback`,
     });
-    const { error } = await context.supabase.from("mpesa_transactions").insert({
+    const { error } = await (await paymentsDb()).from("mpesa_transactions").insert({
       user_id: context.userId,
       phone_number: normalizeKePhone(data.phone),
       amount: Number(pkg.price),
