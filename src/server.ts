@@ -44,8 +44,20 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/** One public address: foxwoodproperties.co.ke goes to www.foxwoodproperties.co.ke. */
+function redirectToWww(request: Request): Response | null {
+  const url = new URL(request.url);
+  if (url.hostname !== "foxwoodproperties.co.ke") return null;
+  url.protocol = "https:";
+  url.hostname = "www.foxwoodproperties.co.ke";
+  url.port = "";
+  return new Response(null, { status: 308, headers: { location: url.toString() } });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    const redirect = redirectToWww(request);
+    if (redirect) return redirect;
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);

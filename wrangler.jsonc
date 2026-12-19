@@ -4,7 +4,11 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "keep_vars": true,
-  // Keep the temporary workers.dev address on until the real domain is connected.
+  "routes": [
+    { "pattern": "www.foxwoodproperties.co.ke", "custom_domain": true },
+    // Without www: src/server.ts redirects to the www address. Uses the existing proxied DNS record.
+    { "pattern": "foxwoodproperties.co.ke/*", "zone_name": "foxwoodproperties.co.ke" }
+  ],
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
