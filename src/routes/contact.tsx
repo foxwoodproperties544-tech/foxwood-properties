@@ -6,6 +6,10 @@ import heroContact from "@/assets/hero-contact.jpg";
 import { absoluteUrl } from "@/lib/site-url";
 import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_TEL, trackSupportClick, whatsappUrl } from "@/lib/support";
 
+// Second line: Mary Nzioka, Director.
+const SECOND_PHONE_DISPLAY = "+254 798 606 899";
+const SECOND_PHONE_TEL = "+254798606899";
+
 const OG_IMAGE = absoluteUrl(heroContact);
 const TITLE = "Contact — Foxwood Properties";
 const DESC = "Get in touch with Foxwood Properties. Call, email, or WhatsApp us on +254 759 556 026.";
@@ -89,11 +93,11 @@ function Contact() {
           </div>
           {[
             {i: MapPin, t: "Office", v: "Westlands, Nairobi, Kenya"},
-            {i: Phone, t: "Phone", v: SUPPORT_PHONE_DISPLAY, href: `tel:${SUPPORT_PHONE_TEL}`},
+            {i: Phone, t: "Phone", v: SUPPORT_PHONE_DISPLAY, href: `tel:${SUPPORT_PHONE_TEL}`, v2: SECOND_PHONE_DISPLAY, href2: `tel:${SECOND_PHONE_TEL}`},
             {i: MessageCircle, t: "WhatsApp", v: SUPPORT_PHONE_DISPLAY, href: whatsappUrl()},
             {i: Mail, t: "Email", v: "info@foxwoodproperties.co.ke", href: "mailto:info@foxwoodproperties.co.ke"},
             {i: Clock, t: "Business hours", v: "Mon–Sat, 8:00 AM – 6:00 PM EAT"},
-          ].map(({i:Icon,t,v,href}: any) => (
+          ].map(({i:Icon,t,v,href,v2,href2}: any) => (
             <div key={t} className="flex items-start gap-4 rounded-2xl border border-border p-5 bg-card">
               <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="h-5 w-5" /></div>
               <div>
@@ -103,6 +107,7 @@ function Contact() {
                 ) : (
                   <div className="font-semibold mt-0.5">{v}</div>
                 )}
+                {v2 && <a href={href2} className="block font-semibold mt-1 hover:text-primary">{v2}</a>}
               </div>
             </div>
           ))}
