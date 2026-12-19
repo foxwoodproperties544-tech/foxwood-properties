@@ -21,6 +21,7 @@ import { Route as BlogSubmissionPackagesRouteImport } from './routes/blog-submis
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as DueDiligenceRouteImport } from './routes/due-diligence'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -223,6 +224,11 @@ const ContactRoute = ContactRouteImport.update({
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryRoute = DirectoryRouteImport.update({
+  id: '/directory',
+  path: '/directory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DisclaimerRoute = DisclaimerRouteImport.update({
@@ -1037,6 +1043,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1193,6 +1200,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1345,6 +1353,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1503,6 +1512,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
+    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1659,6 +1669,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
+    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1810,6 +1821,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
+    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1968,6 +1980,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
+  DirectoryRoute: typeof DirectoryRoute
   DisclaimerRoute: typeof DisclaimerRoute
   DueDiligenceRoute: typeof DueDiligenceRoute
   FaqRoute: typeof FaqRoute
@@ -2106,6 +2119,13 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory': {
+      id: '/directory'
+      path: '/directory'
+      fullPath: '/directory'
+      preLoaderRoute: typeof DirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disclaimer': {
@@ -3411,6 +3431,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
+  DirectoryRoute: DirectoryRoute,
   DisclaimerRoute: DisclaimerRoute,
   DueDiligenceRoute: DueDiligenceRoute,
   FaqRoute: FaqRoute,

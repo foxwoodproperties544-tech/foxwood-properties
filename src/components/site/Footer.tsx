@@ -92,6 +92,7 @@ export function Footer() {
             <li><Link to="/services/marketing" className="hover:text-secondary">Property Marketing</Link></li>
             <li><Link to="/services/management" className="hover:text-secondary">Property Management</Link></li>
             <li><Link to="/services/investment" className="hover:text-secondary">Investment Advice</Link></li>
+            <li><Link to="/directory" className="hover:text-secondary">Services Directory</Link></li>
           </ul>
         </div>
 

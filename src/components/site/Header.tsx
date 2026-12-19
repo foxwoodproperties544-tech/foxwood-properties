@@ -33,6 +33,7 @@ const agentsItems = [
 
 const moreItems = [
   { to: "/about-us", label: "About Us", icon: Info, desc: "Learn more about Foxwood Properties" },
+  { to: "/directory", label: "Services Directory", icon: Building2, desc: "Surveyors, valuers, agencies and property lawyers" },
   { to: "/market-reports", label: "Market Reports", icon: TrendingUp, desc: "Median prices and trends across Kenya" },
 
   { to: "/listing-packages", label: "Listing Packages", icon: Home, desc: "Post a property with the right visibility" },
