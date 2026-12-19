@@ -79,6 +79,7 @@ import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBlogPackagesRouteImport } from './routes/_authenticated/admin.blog-packages'
 import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
+import { Route as AuthenticatedAdminCompanyClicksRouteImport } from './routes/_authenticated/admin.company-clicks'
 import { Route as AuthenticatedAdminDeletionRequestsRouteImport } from './routes/_authenticated/admin.deletion-requests'
 import { Route as AuthenticatedAdminKycRouteImport } from './routes/_authenticated/admin.kyc'
 import { Route as AuthenticatedAdminMarketplaceRouteImport } from './routes/_authenticated/admin.marketplace'
@@ -524,6 +525,12 @@ const AuthenticatedAdminBrandingRoute =
   AuthenticatedAdminBrandingRouteImport.update({
     id: '/branding',
     path: '/branding',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCompanyClicksRoute =
+  AuthenticatedAdminCompanyClicksRouteImport.update({
+    id: '/company-clicks',
+    path: '/company-clicks',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminDeletionRequestsRoute =
@@ -1119,6 +1126,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/admin/marketplace': typeof AuthenticatedAdminMarketplaceRoute
@@ -1278,6 +1286,7 @@ export interface FileRoutesByTo {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/admin/marketplace': typeof AuthenticatedAdminMarketplaceRoute
@@ -1435,6 +1444,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/_authenticated/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/_authenticated/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/_authenticated/admin/kyc': typeof AuthenticatedAdminKycRoute
   '/_authenticated/admin/marketplace': typeof AuthenticatedAdminMarketplaceRoute
@@ -1597,6 +1607,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/company-clicks'
     | '/admin/deletion-requests'
     | '/admin/kyc'
     | '/admin/marketplace'
@@ -1756,6 +1767,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/company-clicks'
     | '/admin/deletion-requests'
     | '/admin/kyc'
     | '/admin/marketplace'
@@ -1912,6 +1924,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/blog-packages'
     | '/_authenticated/admin/branding'
+    | '/_authenticated/admin/company-clicks'
     | '/_authenticated/admin/deletion-requests'
     | '/_authenticated/admin/kyc'
     | '/_authenticated/admin/marketplace'
@@ -2566,6 +2579,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/company-clicks': {
+      id: '/_authenticated/admin/company-clicks'
+      path: '/company-clicks'
+      fullPath: '/admin/company-clicks'
+      preLoaderRoute: typeof AuthenticatedAdminCompanyClicksRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/deletion-requests': {
       id: '/_authenticated/admin/deletion-requests'
       path: '/deletion-requests'
@@ -3201,6 +3221,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminBlogPackagesRoute: typeof AuthenticatedAdminBlogPackagesRoute
   AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
+  AuthenticatedAdminCompanyClicksRoute: typeof AuthenticatedAdminCompanyClicksRoute
   AuthenticatedAdminDeletionRequestsRoute: typeof AuthenticatedAdminDeletionRequestsRoute
   AuthenticatedAdminKycRoute: typeof AuthenticatedAdminKycRoute
   AuthenticatedAdminMarketplaceRoute: typeof AuthenticatedAdminMarketplaceRoute
@@ -3239,6 +3260,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminBlogPackagesRoute: AuthenticatedAdminBlogPackagesRoute,
   AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
+  AuthenticatedAdminCompanyClicksRoute: AuthenticatedAdminCompanyClicksRoute,
   AuthenticatedAdminDeletionRequestsRoute:
     AuthenticatedAdminDeletionRequestsRoute,
   AuthenticatedAdminKycRoute: AuthenticatedAdminKycRoute,

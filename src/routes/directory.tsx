@@ -8,6 +8,7 @@ import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
+import { trackCompanyClick } from "@/lib/company-clicks";
 import { trackSupportClick, whatsappUrl } from "@/lib/support";
 import {
   DIRECTORY_CATEGORIES,
@@ -173,19 +174,19 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
         {c.phone && (
           <li className="flex items-center gap-2">
             <Phone className="h-4 w-4 shrink-0 text-primary" />
-            <a href={`tel:${c.phone.replace(/\s/g, "")}`} className="hover:text-primary">{c.phone}</a>
+            <a href={`tel:${c.phone.replace(/\s/g, "")}`} onClick={() => trackCompanyClick(c.name, "call")} className="hover:text-primary">{c.phone}</a>
           </li>
         )}
         {c.email && (
           <li className="flex items-center gap-2">
             <Mail className="h-4 w-4 shrink-0 text-primary" />
-            <a href={`mailto:${c.email}`} className="min-w-0 break-all hover:text-primary">{c.email}</a>
+            <a href={`mailto:${c.email}`} onClick={() => trackCompanyClick(c.name, "email")} className="min-w-0 break-all hover:text-primary">{c.email}</a>
           </li>
         )}
         {c.website && (
           <li className="flex items-center gap-2">
             <Globe className="h-4 w-4 shrink-0 text-primary" />
-            <a href={c.website} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-primary">
+            <a href={c.website} onClick={() => trackCompanyClick(c.name, "website")} target="_blank" rel="noopener noreferrer nofollow" className="hover:text-primary">
               Visit website
             </a>
           </li>

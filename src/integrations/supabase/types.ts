@@ -959,6 +959,12 @@ export type Database = {
         }
         Relationships: []
       }
+      company_clicks: {
+        Row: { action: string; clicks: number; company: string; day: string }
+        Insert: { action: string; clicks?: number; company: string; day: string }
+        Update: { action?: string; clicks?: number; company?: string; day?: string }
+        Relationships: []
+      }
       conversation_messages: {
         Row: {
           attachments: string[]
@@ -4422,6 +4428,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      track_company_click: { Args: { _action: string; _company: string }; Returns: undefined }
       become_agent: { Args: { _company?: string }; Returns: undefined }
       admin_list_users: {
         Args: never
