@@ -18,7 +18,7 @@ const staticEntries: SitemapEntry[] = [
   { path: "/", changefreq: "daily", priority: "1.0" },
   { path: "/properties", changefreq: "hourly", priority: "0.9" },
   { path: "/about-us", changefreq: "monthly", priority: "0.6" },
-  { path: "/team/kennedy-mutua", changefreq: "yearly", priority: "0.4" },
+  { path: "/team/kennedy-mutuku", changefreq: "yearly", priority: "0.4" },
   { path: "/team/mary-nzioka", changefreq: "yearly", priority: "0.4" },
   { path: "/contact", changefreq: "monthly", priority: "0.6" },
   { path: "/blog", changefreq: "weekly", priority: "0.7" },

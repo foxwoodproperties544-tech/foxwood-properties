@@ -101,8 +101,8 @@ function DirectorPage() {
           <h2 className="text-2xl font-extrabold tracking-tight">About Mary</h2>
           <p className="text-muted-foreground">
             Mary Nzioka is a Director of Foxwood Properties Ltd. She works alongside Founder &amp; CEO{" "}
-            <Link to="/team/kennedy-mutua" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
-              Kennedy Mutua
+            <Link to="/team/kennedy-mutuku" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
+              Kennedy Mutuku
             </Link>{" "}
             in leading the company.
           </p>

@@ -9,8 +9,8 @@ import heroAbout from "@/assets/hero-about.jpg";
 export const ORG_NAME = "Foxwood Properties Ltd";
 export const SUPPORT_EMAIL = "foxwoodproperties544@gmail.com";
 export const ABOUT_URL = `${SITE_URL}/about-us`;
-export const CEO_URL = `${SITE_URL}/team/kennedy-mutua`;
-export const CEO_NAME = "Kennedy Mutua";
+export const CEO_URL = `${SITE_URL}/team/kennedy-mutuku`;
+export const CEO_NAME = "Kennedy Mutuku";
 export const ABOUT_IMAGE = absoluteUrl(heroAbout);
 
 export type Json = Record<string, unknown>;
@@ -56,7 +56,7 @@ export function buildPerson(): Json {
     url: CEO_URL,
     image: ABOUT_IMAGE,
     description:
-      "Kennedy Mutua is the Founder and CEO of Foxwood Properties Ltd, building Kenya's most trusted digital property marketplace.",
+      "Kennedy Mutuku is the Founder and CEO of Foxwood Properties Ltd, building Kenya's most trusted digital property marketplace.",
     nationality: { "@type": "Country", name: "Kenya" },
     worksFor: { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: ORG_NAME, url: SITE_URL },
   };
@@ -183,6 +183,6 @@ export function auditStructuredData() {
   return [
     { key: "organization", label: "Organization (RealEstateAgent)", page: "/about-us", data: org, result: validateOrganization(org) },
     { key: "aboutpage", label: "AboutPage", page: "/about-us", data: about, result: validateAboutPage(about) },
-    { key: "person", label: "Person (Kennedy Mutua)", page: "/team/kennedy-mutua", data: person, result: validatePerson(person) },
+    { key: "person", label: "Person (Kennedy Mutuku)", page: "/team/kennedy-mutuku", data: person, result: validatePerson(person) },
   ];
 }

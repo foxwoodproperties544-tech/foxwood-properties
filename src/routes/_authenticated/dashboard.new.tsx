@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
 import { X, UploadCloud, Loader2, ImageIcon, Info, FileText, MapPin, Crown, AlertTriangle } from "lucide-react";
 import { z } from "zod";
@@ -52,6 +53,8 @@ type DocEntry = { name: string; url: string };
 
 function NewListing() {
   const { user } = useAuth();
+  // Admins run the site, so they skip the package payment and agent-profile steps.
+  const { isAdmin, loading: rolesLoading } = useRoles();
   const navigate = useNavigate();
   const [saving, setSaving] = useState<false | "draft" | "submit">(false);
   const [uploading, setUploading] = useState(0);
@@ -264,7 +267,7 @@ function NewListing() {
         documents: docs,
         lat: latNum,
         lng: lngNum,
-        status: mode === "draft" ? "draft" : "pending_payment",
+        status: mode === "draft" ? "draft" : isAdmin ? "pending" : "pending_payment",
       }).select("id").single();
       if (error) throw error;
       if (inserted?.id && imageHashes.length) {
@@ -278,6 +281,9 @@ function NewListing() {
       if (mode === "draft") {
         toast.success("Draft saved");
         navigate({ to: "/dashboard" });
+      } else if (isAdmin) {
+        toast.success("Listing submitted. Approve it here to put it on the website.");
+        navigate({ to: "/admin" });
       } else {
         // Founding-tier agents get their first N listings free (quota from plan).
         // Beyond quota, they must choose a paid package like anyone else.
@@ -350,7 +356,7 @@ function NewListing() {
         <SupportBanner context="dashboard" whatsappMessage="Hello Foxwood Properties, I need help posting a listing." />
       </div>
 
-      {profileComplete === false && (
+      {!rolesLoading && !isAdmin && profileComplete === false && (
         <div className="mt-4 rounded-2xl border border-secondary/40 bg-secondary/10 p-4 flex items-start gap-3">
           <AlertTriangle className="h-5 w-5 text-secondary mt-0.5 shrink-0" />
           <div className="flex-1">
@@ -630,7 +636,7 @@ function NewListing() {
           <button type="button" disabled={!!saving || uploading > 0} onClick={() => save("draft")} className="btn-ghost border border-border">
             {saving === "draft" ? "Saving draft…" : "Save as draft"}
           </button>
-          <button type="submit" disabled={!!saving || uploading > 0} className="btn-primary btn-primary-hover">
+          <button type="submit" disabled={!!saving || uploading > 0 || rolesLoading} className="btn-primary btn-primary-hover">
             {saving === "submit" ? "Submitting..." : uploading > 0 ? "Uploading photos..." : "Submit for review"}
           </button>
         </div>

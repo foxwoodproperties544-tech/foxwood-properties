@@ -68,6 +68,7 @@ import { Route as ServicesRentRouteImport } from './routes/services.rent'
 import { Route as ServicesSellRouteImport } from './routes/services.sell'
 import { Route as ServicesValuationRouteImport } from './routes/services.valuation'
 import { Route as TeamKennedyMutuaRouteImport } from './routes/team.kennedy-mutua'
+import { Route as TeamKennedyMutukuRouteImport } from './routes/team.kennedy-mutuku'
 import { Route as TeamMaryNziokaRouteImport } from './routes/team.mary-nzioka'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAdCampaignsRouteImport } from './routes/_authenticated/admin.ad-campaigns'
@@ -462,6 +463,11 @@ const ServicesValuationRoute = ServicesValuationRouteImport.update({
 const TeamKennedyMutuaRoute = TeamKennedyMutuaRouteImport.update({
   id: '/team/kennedy-mutua',
   path: '/team/kennedy-mutua',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamKennedyMutukuRoute = TeamKennedyMutukuRouteImport.update({
+  id: '/team/kennedy-mutuku',
+  path: '/team/kennedy-mutuku',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TeamMaryNziokaRoute = TeamMaryNziokaRouteImport.update({
@@ -1090,6 +1096,7 @@ export interface FileRoutesByFullPath {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/kennedy-mutuku': typeof TeamKennedyMutukuRoute
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
@@ -1247,6 +1254,7 @@ export interface FileRoutesByTo {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/kennedy-mutuku': typeof TeamKennedyMutukuRoute
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents': typeof AgentsIndexRoute
   '/blog': typeof BlogIndexRoute
@@ -1402,6 +1410,7 @@ export interface FileRoutesById {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/kennedy-mutuku': typeof TeamKennedyMutukuRoute
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
@@ -1562,6 +1571,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/kennedy-mutuku'
     | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
@@ -1719,6 +1729,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/kennedy-mutuku'
     | '/team/mary-nzioka'
     | '/agents'
     | '/blog'
@@ -1873,6 +1884,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/kennedy-mutuku'
     | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
@@ -2029,6 +2041,7 @@ export interface RootRouteChildren {
   ServicesSellRoute: typeof ServicesSellRoute
   ServicesValuationRoute: typeof ServicesValuationRoute
   TeamKennedyMutuaRoute: typeof TeamKennedyMutuaRoute
+  TeamKennedyMutukuRoute: typeof TeamKennedyMutukuRoute
   TeamMaryNziokaRoute: typeof TeamMaryNziokaRoute
   AgentsIndexRoute: typeof AgentsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -2461,6 +2474,13 @@ declare module '@tanstack/react-router' {
       path: '/team/kennedy-mutua'
       fullPath: '/team/kennedy-mutua'
       preLoaderRoute: typeof TeamKennedyMutuaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/kennedy-mutuku': {
+      id: '/team/kennedy-mutuku'
+      path: '/team/kennedy-mutuku'
+      fullPath: '/team/kennedy-mutuku'
+      preLoaderRoute: typeof TeamKennedyMutukuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/team/mary-nzioka': {
@@ -3488,6 +3508,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesSellRoute: ServicesSellRoute,
   ServicesValuationRoute: ServicesValuationRoute,
   TeamKennedyMutuaRoute: TeamKennedyMutuaRoute,
+  TeamKennedyMutukuRoute: TeamKennedyMutukuRoute,
   TeamMaryNziokaRoute: TeamMaryNziokaRoute,
   AgentsIndexRoute: AgentsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,

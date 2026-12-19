@@ -138,7 +138,7 @@ function Admin() {
                   <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} className="btn-ghost !px-3 !py-2" title="Preview"><ExternalLink className="h-4 w-4" /></Link>
                   {p.status !== "published" && (
                     <button onClick={() => setStatus.mutate({ id: p.id, status: "published" })}
-                      className="btn-ghost !px-3 !py-2 text-primary" title="Approve"><CheckCircle2 className="h-4 w-4" /></button>
+                      className="btn-ghost !px-3 !py-2 text-primary" title="Approve"><CheckCircle2 className="h-4 w-4" /> Approve</button>
                   )}
                   {p.status !== "rejected" && (
                     <button onClick={() => setStatus.mutate({ id: p.id, status: "rejected" })}

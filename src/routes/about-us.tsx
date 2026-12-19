@@ -394,15 +394,15 @@ function AboutUs() {
             </p>
             <p className="mt-3 text-muted-foreground">
               Leading that team is{" "}
-              <Link to="/team/kennedy-mutua" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
-                Kennedy Mutua
+              <Link to="/team/kennedy-mutuku" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
+                Kennedy Mutuku
               </Link>
               , Founder &amp; CEO of Foxwood Properties Ltd, whose vision built the marketplace you are using today. He works alongside{" "}
               <Link to="/team/mary-nzioka" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
                 Mary Nzioka
               </Link>, Director.
             </p>
-            <Link to="/team/kennedy-mutua" className="mt-6 inline-flex btn-primary btn-primary-hover">
+            <Link to="/team/kennedy-mutuku" className="mt-6 inline-flex btn-primary btn-primary-hover">
               Meet the CEO <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>
@@ -410,7 +410,7 @@ function AboutUs() {
             <div className="grid gap-5">
               <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
                 <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-primary to-secondary grid place-items-center text-primary-foreground text-3xl font-bold">KM</div>
-                <div className="mt-4 text-lg font-bold">Kennedy Mutua</div>
+                <div className="mt-4 text-lg font-bold">Kennedy Mutuku</div>
                 <div className="text-xs text-muted-foreground">Founder &amp; CEO, Foxwood Properties Ltd</div>
                 <p className="mt-4 text-sm text-muted-foreground">"Property should be the easiest big decision you ever make — not the scariest."</p>
               </div>
