@@ -613,6 +613,7 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Athi River",
     "Machakos Town",
     "Syokimau",
+    "Katani",
     "Kangundo",
     "Kathiani",
     "Lower Kaewa/Kaani",
