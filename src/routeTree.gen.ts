@@ -108,6 +108,7 @@ import { Route as AuthenticatedDashboardAppealRouteImport } from './routes/_auth
 import { Route as AuthenticatedDashboardApplicationsRouteImport } from './routes/_authenticated/dashboard.applications'
 import { Route as AuthenticatedDashboardAppointmentsRouteImport } from './routes/_authenticated/dashboard.appointments'
 import { Route as AuthenticatedDashboardAvailabilityRouteImport } from './routes/_authenticated/dashboard.availability'
+import { Route as AuthenticatedDashboardBecomeAgentRouteImport } from './routes/_authenticated/dashboard.become-agent'
 import { Route as AuthenticatedDashboardBlogRouteImport } from './routes/_authenticated/dashboard.blog'
 import { Route as AuthenticatedDashboardBookingsRouteImport } from './routes/_authenticated/dashboard.bookings'
 import { Route as AuthenticatedDashboardBulkImportRouteImport } from './routes/_authenticated/dashboard.bulk-import'
@@ -696,6 +697,12 @@ const AuthenticatedDashboardAvailabilityRoute =
     path: '/dashboard/availability',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedDashboardBecomeAgentRoute =
+  AuthenticatedDashboardBecomeAgentRouteImport.update({
+    id: '/dashboard/become-agent',
+    path: '/dashboard/become-agent',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardBlogRoute =
   AuthenticatedDashboardBlogRouteImport.update({
     id: '/dashboard/blog',
@@ -1140,6 +1147,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/applications': typeof AuthenticatedDashboardApplicationsRoute
   '/dashboard/appointments': typeof AuthenticatedDashboardAppointmentsRoute
   '/dashboard/availability': typeof AuthenticatedDashboardAvailabilityRoute
+  '/dashboard/become-agent': typeof AuthenticatedDashboardBecomeAgentRoute
   '/dashboard/blog': typeof AuthenticatedDashboardBlogRouteWithChildren
   '/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
@@ -1298,6 +1306,7 @@ export interface FileRoutesByTo {
   '/dashboard/applications': typeof AuthenticatedDashboardApplicationsRoute
   '/dashboard/appointments': typeof AuthenticatedDashboardAppointmentsRoute
   '/dashboard/availability': typeof AuthenticatedDashboardAvailabilityRoute
+  '/dashboard/become-agent': typeof AuthenticatedDashboardBecomeAgentRoute
   '/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
   '/dashboard/buyer': typeof AuthenticatedDashboardBuyerRoute
@@ -1454,6 +1463,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/applications': typeof AuthenticatedDashboardApplicationsRoute
   '/_authenticated/dashboard/appointments': typeof AuthenticatedDashboardAppointmentsRoute
   '/_authenticated/dashboard/availability': typeof AuthenticatedDashboardAvailabilityRoute
+  '/_authenticated/dashboard/become-agent': typeof AuthenticatedDashboardBecomeAgentRoute
   '/_authenticated/dashboard/blog': typeof AuthenticatedDashboardBlogRouteWithChildren
   '/_authenticated/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/_authenticated/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
@@ -1615,6 +1625,7 @@ export interface FileRouteTypes {
     | '/dashboard/applications'
     | '/dashboard/appointments'
     | '/dashboard/availability'
+    | '/dashboard/become-agent'
     | '/dashboard/blog'
     | '/dashboard/bookings'
     | '/dashboard/bulk-import'
@@ -1773,6 +1784,7 @@ export interface FileRouteTypes {
     | '/dashboard/applications'
     | '/dashboard/appointments'
     | '/dashboard/availability'
+    | '/dashboard/become-agent'
     | '/dashboard/bookings'
     | '/dashboard/bulk-import'
     | '/dashboard/buyer'
@@ -1928,6 +1940,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/applications'
     | '/_authenticated/dashboard/appointments'
     | '/_authenticated/dashboard/availability'
+    | '/_authenticated/dashboard/become-agent'
     | '/_authenticated/dashboard/blog'
     | '/_authenticated/dashboard/bookings'
     | '/_authenticated/dashboard/bulk-import'
@@ -2756,6 +2769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardAvailabilityRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dashboard/become-agent': {
+      id: '/_authenticated/dashboard/become-agent'
+      path: '/dashboard/become-agent'
+      fullPath: '/dashboard/become-agent'
+      preLoaderRoute: typeof AuthenticatedDashboardBecomeAgentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard/blog': {
       id: '/_authenticated/dashboard/blog'
       path: '/dashboard/blog'
@@ -3359,6 +3379,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardApplicationsRoute: typeof AuthenticatedDashboardApplicationsRoute
   AuthenticatedDashboardAppointmentsRoute: typeof AuthenticatedDashboardAppointmentsRoute
   AuthenticatedDashboardAvailabilityRoute: typeof AuthenticatedDashboardAvailabilityRoute
+  AuthenticatedDashboardBecomeAgentRoute: typeof AuthenticatedDashboardBecomeAgentRoute
   AuthenticatedDashboardBlogRoute: typeof AuthenticatedDashboardBlogRouteWithChildren
   AuthenticatedDashboardBookingsRoute: typeof AuthenticatedDashboardBookingsRoute
   AuthenticatedDashboardBulkImportRoute: typeof AuthenticatedDashboardBulkImportRoute
@@ -3410,6 +3431,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedDashboardAppointmentsRoute,
   AuthenticatedDashboardAvailabilityRoute:
     AuthenticatedDashboardAvailabilityRoute,
+  AuthenticatedDashboardBecomeAgentRoute:
+    AuthenticatedDashboardBecomeAgentRoute,
   AuthenticatedDashboardBlogRoute: AuthenticatedDashboardBlogRouteWithChildren,
   AuthenticatedDashboardBookingsRoute: AuthenticatedDashboardBookingsRoute,
   AuthenticatedDashboardBulkImportRoute: AuthenticatedDashboardBulkImportRoute,

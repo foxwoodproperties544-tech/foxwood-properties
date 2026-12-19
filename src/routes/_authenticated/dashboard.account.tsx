@@ -162,11 +162,12 @@ function Account() {
           <Home className="h-6 w-6 text-primary mt-1" />
           <div className="flex-1 min-w-[240px]">
             <h3 className="font-semibold">List your own property</h3>
-            <p className="text-sm text-muted-foreground mt-1">Pick a listing package, add your property details, and reach thousands of buyers and renters on Foxwood.</p>
+            <p className="text-sm text-muted-foreground mt-1">Switch to an Agent / Company account to add and manage properties on Foxwood.</p>
           </div>
           <div className="flex gap-2 flex-wrap">
-            <Link to="/listing-packages" className="btn-primary btn-primary-hover">Get started</Link>
-            <Link to="/dashboard/upgrade" className="btn-ghost">Become an agent</Link>
+            <Link to="/dashboard/become-agent" className="btn-primary btn-primary-hover">Switch to Agent / Company</Link>
+            <Link to="/listing-packages" className="btn-ghost">See packages</Link>
+            
           </div>
         </section>
       )}

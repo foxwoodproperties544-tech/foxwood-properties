@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link, Navigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -54,7 +54,7 @@ type DocEntry = { name: string; url: string };
 function NewListing() {
   const { user } = useAuth();
   // Admins run the site, so they skip the package payment and agent-profile steps.
-  const { isAdmin, loading: rolesLoading } = useRoles();
+  const { isAdmin, isAgent, loading: rolesLoading } = useRoles();
   const navigate = useNavigate();
   const [saving, setSaving] = useState<false | "draft" | "submit">(false);
   const [uploading, setUploading] = useState(0);
@@ -345,6 +345,9 @@ function NewListing() {
   const label = "text-xs font-semibold text-foreground/80";
   const errCls = (k: keyof Errors) => errors[k] ? "border-destructive focus:border-destructive" : "";
   const errText = (k: keyof Errors) => errors[k] ? <div data-error="true" className="mt-1 text-xs text-destructive">{errors[k]}</div> : null;
+
+  // Customers switch to an Agent / Company account before adding a property.
+  if (!rolesLoading && !isAdmin && !isAgent) return <Navigate to="/dashboard/become-agent" replace />;
 
   return (
     <div className="container-page py-10 max-w-3xl">

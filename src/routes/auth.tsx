@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { friendlyAuthError, useGoogleSignInEnabled } from "@/lib/auth-helpers";
+import { Building2, User } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
 
 export const Route = createFileRoute("/auth")({
@@ -10,7 +11,16 @@ export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in — Foxwood Properties" }] }),
 });
 
+type AccountType = "customer" | "agent";
+
+const ACCOUNT_TYPES = [
+  { value: "customer", label: "Customer", hint: "I want to buy, rent or book", icon: User },
+  { value: "agent", label: "Agent / Company", hint: "I want to list properties", icon: Building2 },
+] as const;
+
 function AuthPage() {
+  const [accountType, setAccountType] = useState<AccountType | null>(null);
+  const [company, setCompany] = useState("");
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +34,18 @@ function AuthPage() {
   const navigate = useNavigate();
   const router = useRouter();
 
+  function chooseType(next: AccountType) {
+    setAccountType(next);
+    setFormError(null);
+    try { localStorage.setItem("foxwood_account_type", next); } catch {}
+  }
+
   useEffect(() => {
+    // Returning visitors keep the choice they made last time on this device.
+    try {
+      const saved = localStorage.getItem("foxwood_account_type");
+      if (saved === "customer" || saved === "agent") setAccountType(saved);
+    } catch {}
     // A used or expired email link comes back with the reason in the address.
     const hash = new URLSearchParams(window.location.hash.slice(1));
     if (hash.get("error_code") || hash.get("error")) {
@@ -61,6 +82,10 @@ function AuthPage() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mode !== "forgot" && !accountType) {
+      setFormError("First choose Customer or Agent / Company above.");
+      return;
+    }
     setLoading(true);
     setFormError(null);
     try {
@@ -77,7 +102,12 @@ function AuthPage() {
           email, password,
           options: {
             emailRedirectTo: `${window.location.origin}/auth`,
-            data: { full_name: fullName, referred_by_code: refCode || undefined },
+            data: {
+              full_name: fullName,
+              referred_by_code: refCode || undefined,
+              account_type: accountType,
+              company_name: accountType === "agent" ? company.trim() || undefined : undefined,
+            },
           },
         });
         if (error) throw error;
@@ -89,7 +119,7 @@ function AuthPage() {
         }
         toast.success("Account created! You are signed in.");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         // Attempt post-hoc referral attribution
         try {
@@ -100,9 +130,18 @@ function AuthPage() {
           }
         } catch {}
         toast.success("Welcome back!");
+        if (accountType === "agent") {
+          // A customer account is offered the switch before the agent dashboard opens.
+          const { data: roles, error: rolesError } = await supabase
+            .from("user_roles").select("role").eq("user_id", signedIn.user.id);
+          const canList = !!rolesError || (roles ?? []).some((r) => r.role === "agent" || r.role === "admin");
+          router.invalidate();
+          navigate({ to: canList ? "/dashboard" : "/dashboard/become-agent" });
+          return;
+        }
       }
       router.invalidate();
-      navigate({ to: "/dashboard" });
+      navigate({ to: accountType === "customer" ? "/dashboard/account" : "/dashboard" });
     } catch (err: any) {
       setFormError(friendlyAuthError(err));
     } finally {
@@ -161,13 +200,30 @@ function AuthPage() {
     <div className="container-page py-16 max-w-md mx-auto">
       <h1 className="text-3xl font-bold text-center">{mode === "signin" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset your password"}</h1>
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        {mode === "signin" ? "Sign in to save favorites & list properties." : mode === "signup" ? "Join Foxwood to list properties & save favorites." : "Enter your email and we will send you a link to set a new password."}
+        {mode === "signin" ? "Choose how you want to sign in." : mode === "signup" ? "Choose the kind of account you want." : "Enter your email and we will send you a link to set a new password."}
       </p>
 
       {refCode && (
         <div className="mt-4 rounded-lg border border-primary/30 bg-primary-soft text-primary text-xs px-3 py-2 text-center">
           🎁 You were referred with code <span className="font-mono font-bold">{refCode}</span> — sign up to credit your friend.
         </div>
+      )}
+
+      {mode !== "forgot" && (
+        <fieldset className="mt-6">
+          <legend className="sr-only">{mode === "signup" ? "Account type" : "Sign in as"}</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {ACCOUNT_TYPES.map((t) => (
+              <label key={t.value}
+                className={`cursor-pointer rounded-xl border-2 p-4 text-center transition-colors focus-within:ring-2 focus-within:ring-primary/40 ${accountType === t.value ? "border-primary bg-primary-soft" : "border-border bg-card hover:border-primary/50"}`}>
+                <input type="radio" name="account-type" value={t.value} checked={accountType === t.value} onChange={() => chooseType(t.value)} className="sr-only" />
+                <t.icon className="mx-auto h-6 w-6 text-primary" />
+                <span className="mt-2 block text-sm font-bold">{t.label}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{t.hint}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
       )}
 
       {googleEnabled && mode !== "forgot" && (
@@ -189,6 +245,10 @@ function AuthPage() {
         )}
         {mode === "signup" && (
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} required autoComplete="name" aria-label="Full name" placeholder="Full name"
+            className="w-full rounded-lg border border-border bg-field px-4 py-3 text-sm" />
+        )}
+        {mode === "signup" && accountType === "agent" && (
+          <input value={company} onChange={(e) => setCompany(e.target.value)} maxLength={120} autoComplete="organization" aria-label="Company name (optional)" placeholder="Company name (optional)"
             className="w-full rounded-lg border border-border bg-field px-4 py-3 text-sm" />
         )}
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" aria-label="Email" placeholder="Email"

@@ -4422,6 +4422,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      become_agent: { Args: { _company?: string }; Returns: undefined }
       admin_list_users: {
         Args: never
         Returns: {
