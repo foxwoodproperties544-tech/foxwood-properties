@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, Building2, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { CompanyBadge } from "./CompanyBadge";
 import { DIRECTORY_COMPANIES, type DirectoryCategory } from "@/lib/business-directory";
 
 interface DirectoryPreviewProps {
@@ -44,9 +45,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, cl
               search={{ q: c.name }}
               className="flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/50 hover:shadow-soft"
             >
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                <Building2 className="h-4 w-4" />
-              </span>
+              <CompanyBadge company={c} className="h-12 w-12 text-base" />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold leading-snug">{c.name}</span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">{c.services}</span>

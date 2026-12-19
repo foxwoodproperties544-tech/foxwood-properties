@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { BadgeCheck, Building2, Globe, Info, Mail, MapPin, Phone, Search, Trash2 } from "lucide-react";
+import { BadgeCheck, Globe, Info, Mail, MapPin, Phone, Search, Trash2 } from "lucide-react";
+import { CompanyBadge } from "@/components/site/CompanyBadge";
 import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
@@ -140,7 +141,7 @@ function Directory() {
         <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">Is your company listed here?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            You can claim your listing for free, correct it or ask us to remove it. Use the buttons on your listing to
+            You can claim your listing for free, add your logo, correct your details or ask us to remove it. Use the buttons on your listing to
             message us on WhatsApp, or email{" "}
             <a href={`mailto:${EMAIL}`} className="font-semibold text-primary hover:underline">
               {EMAIL}
@@ -157,9 +158,7 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
   return (
     <li className="flex flex-col rounded-2xl border border-border bg-card p-5">
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-          <Building2 className="h-5 w-5" />
-        </span>
+        <CompanyBadge company={c} />
         <div className="min-w-0">
           <h2 className="font-semibold leading-snug">{c.name}</h2>
           <p className="mt-0.5 text-sm text-muted-foreground">{c.services}</p>

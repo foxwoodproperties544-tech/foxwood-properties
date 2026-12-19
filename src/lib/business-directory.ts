@@ -21,6 +21,8 @@ export interface DirectoryCompany {
   phone?: string;
   email?: string;
   website?: string;
+  /** Only add a logo the company has sent us or agreed to. */
+  logo?: string;
   source: { label: string; url: string };
 }
 
