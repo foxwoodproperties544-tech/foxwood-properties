@@ -397,18 +397,26 @@ function AboutUs() {
               <Link to="/team/kennedy-mutua" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
                 Kennedy Mutua
               </Link>
-              , Founder &amp; CEO of Foxwood Properties Ltd, whose vision built the marketplace you are using today.
+              , Founder &amp; CEO of Foxwood Properties Ltd, whose vision built the marketplace you are using today. He works alongside{" "}
+              <strong className="font-semibold text-foreground">Mary Nzioka</strong>, Director.
             </p>
             <Link to="/team/kennedy-mutua" className="mt-6 inline-flex btn-primary btn-primary-hover">
               Meet the CEO <ArrowRight className="h-4 w-4" />
             </Link>
           </Reveal>
           <Reveal delay={120}>
-            <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
-              <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-primary to-secondary grid place-items-center text-primary-foreground text-3xl font-bold">KM</div>
-              <div className="mt-4 text-lg font-bold">Kennedy Mutua</div>
-              <div className="text-xs text-muted-foreground">Founder &amp; CEO, Foxwood Properties Ltd</div>
-              <p className="mt-4 text-sm text-muted-foreground">"Property should be the easiest big decision you ever make — not the scariest."</p>
+            <div className="grid gap-5">
+              <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
+                <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-primary to-secondary grid place-items-center text-primary-foreground text-3xl font-bold">KM</div>
+                <div className="mt-4 text-lg font-bold">Kennedy Mutua</div>
+                <div className="text-xs text-muted-foreground">Founder &amp; CEO, Foxwood Properties Ltd</div>
+                <p className="mt-4 text-sm text-muted-foreground">"Property should be the easiest big decision you ever make — not the scariest."</p>
+              </div>
+              <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
+                <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-secondary to-primary grid place-items-center text-primary-foreground text-3xl font-bold">MN</div>
+                <div className="mt-4 text-lg font-bold">Mary Nzioka</div>
+                <div className="text-xs text-muted-foreground">Director, Foxwood Properties Ltd</div>
+              </div>
             </div>
           </Reveal>
         </div>
