@@ -9,7 +9,6 @@ import p4 from "@/assets/p4.jpg";
 import p5 from "@/assets/p5.jpg";
 import p6 from "@/assets/p6.jpg";
 import { properties, testimonials, categoryCards, locations, counties } from "@/lib/mock-data";
-import heroVideoAsset from "@/assets/hero-video.mp4.asset.json";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { RecentlyViewedRail } from "@/components/site/RecentlyViewedRail";
 import { AdSlot } from "@/components/site/AdSlot";
@@ -25,8 +24,9 @@ const HERO_SLIDES = [
 ];
 
 // Toggle: "video" plays the premium animated hero, "slider" uses the image slider.
-const HERO_MODE: "video" | "slider" = "video";
-const HERO_VIDEO_URL = heroVideoAsset.url;
+const HERO_MODE: "video" | "slider" = "slider";
+// Add a video file to public/ and set its path here, then switch HERO_MODE to "video".
+const HERO_VIDEO_URL = "";
 const HERO_POSTER_URL = hero;
 
 export const Route = createFileRoute("/")({
@@ -37,7 +37,6 @@ export const Route = createFileRoute("/")({
       { rel: "preload", as: "image", href: HERO_POSTER_URL, fetchpriority: "high" },
     ],
     meta: [
-      { property: "og:video", content: HERO_VIDEO_URL },
       { property: "og:video:type", content: "video/mp4" },
       { property: "og:image", content: HERO_POSTER_URL },
       { name: "twitter:card", content: "summary_large_image" },

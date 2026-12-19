@@ -1,0 +1,16 @@
+{
+  // Cloudflare settings. Public values only: secrets go in the Cloudflare dashboard.
+  "name": "foxwood-properties",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  // Keep the temporary workers.dev address on until the real domain is connected.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    "SUPABASE_URL": "https://gtmcxqdasrntpwxiamis.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_CA5Od-mF2W8jPqtmbmRZXA_TZQds_gJ",
+    "SITE_URL": "https://foxwoodproperties.co.ke"
+  }
+}
