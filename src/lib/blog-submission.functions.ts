@@ -228,7 +228,7 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
         amount_paid: 0, status: "active",
         activated_at: new Date().toISOString(), expires_at: expires,
       });
-      await context.supabase.from("blog_posts").update({
+      await (await paymentsDb()).from("blog_posts").update({
         status: "pending_review", package_id: pkg.id,
         submitted_at: new Date().toISOString(), expires_at: expires,
         is_sponsored: pkg.is_sponsored ?? false,
@@ -263,7 +263,7 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
       mpesa_transaction_id: txn.id, amount_paid: Number(pkg.price), status: "pending",
     });
 
-    await context.supabase.from("blog_posts").update({
+    await (await paymentsDb()).from("blog_posts").update({
       status: "pending_payment", package_id: pkg.id,
     }).eq("id", post.id);
 

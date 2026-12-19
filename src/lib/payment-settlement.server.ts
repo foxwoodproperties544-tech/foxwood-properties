@@ -190,7 +190,7 @@ async function applyPurchase(
           status: "active", activated_at: new Date().toISOString(), expires_at: expires,
         }).eq("mpesa_transaction_id", txn.id);
         await supabaseAdmin.from("blog_posts").update({
-          status: "pending_review", submitted_at: new Date().toISOString(), expires_at: expires,
+          package_id: txn.package_id, status: "pending_review", submitted_at: new Date().toISOString(), expires_at: expires,
           is_sponsored: pkg?.is_sponsored ?? false,
         }).eq("id", postId);
       }
