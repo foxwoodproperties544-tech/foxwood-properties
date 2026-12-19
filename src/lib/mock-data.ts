@@ -65,12 +65,6 @@ export const locations = [
   { name: "Ruiru", img: p1 },
 ];
 
-export const testimonials = [
-  { name: "Mercy W.", role: "Homeowner, Kitengela", quote: "Foxwood made buying my first home effortless. The agent was patient and honest — I felt guided every step." },
-  { name: "James O.", role: "Investor, Nairobi", quote: "I've bought two plots through Foxwood. Verified titles, no games. This is how real estate should feel." },
-  { name: "Aisha K.", role: "Tenant, Westlands", quote: "Found my apartment in a weekend. The listings are accurate and the team responds fast." },
-];
-
 export const categoryCards = [
   { title: "Land & Plots", img: p3, type: "Land / Plots" },
   { title: "Apartments", img: p2, type: "Apartments" },

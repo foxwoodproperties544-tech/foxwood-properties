@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Headphones, Wallet, ArrowRight, Star, Quote, CheckCircle2 } from "lucide-react";
+import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Headphones, Wallet, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
@@ -11,10 +11,11 @@ import p3 from "@/assets/p3.jpg";
 import p4 from "@/assets/p4.jpg";
 import p5 from "@/assets/p5.jpg";
 import p6 from "@/assets/p6.jpg";
-import { testimonials, categoryCards, locations, counties } from "@/lib/mock-data";
+import { categoryCards, locations, counties } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { RecentlyViewedRail } from "@/components/site/RecentlyViewedRail";
 import { AdSlot } from "@/components/site/AdSlot";
+import { DIRECTORY_COMPANIES } from "@/lib/business-directory";
 import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 
 const HERO_SLIDES = [
@@ -203,7 +204,7 @@ function Index() {
           </div>
 
           <div className="mt-8 grid grid-cols-3 gap-4 max-w-xl">
-            {[live.length > 0 ? [live.length.toLocaleString(), live.length === 1 ? "Listing" : "Listings"] : [AREA_COUNT.toLocaleString(), "Areas covered"],["800+","Trusted Agents"],["47","Counties"]].map(([n,l]) => (
+            {[live.length > 0 ? [live.length.toLocaleString(), live.length === 1 ? "Listing" : "Listings"] : [AREA_COUNT.toLocaleString(), "Areas covered"],[String(DIRECTORY_COMPANIES.length), "Companies in directory"],["47","Counties"]].map(([n,l]) => (
               <div key={l} className="rounded-2xl bg-white/10 backdrop-blur ring-1 ring-white/20 px-4 py-3 hover:bg-white/15 transition-colors">
                 <div className="text-2xl md:text-3xl font-bold">{n}</div>
                 <div className="text-xs text-white/80 mt-0.5">{l}</div>
@@ -221,7 +222,6 @@ function Index() {
             <span className="flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-primary" /> Verified listings</span>
             <span className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /> Secure inquiries</span>
             <span className="flex items-center gap-2"><Users className="h-4 w-4 text-primary" /> Vetted agents</span>
-            <span className="flex items-center gap-2"><Star className="h-4 w-4 text-secondary fill-current" /> 4.9 client rating</span>
           </div>
         </div>
       </section>
@@ -335,31 +335,6 @@ function Index() {
       </section>
 
       <RecentlyViewedRail />
-
-
-
-      {/* TESTIMONIALS */}
-      <section className="container-page py-16 md:py-24">
-        <div className="text-center max-w-2xl mx-auto">
-          <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Testimonials</span>
-          <h2 className="text-3xl md:text-4xl font-bold mt-1">Loved by clients across Kenya</h2>
-        </div>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {testimonials.map(t => (
-            <div key={t.name} className="rounded-2xl border border-border bg-card p-6 shadow-soft relative">
-              <Quote className="absolute -top-3 left-6 h-8 w-8 text-secondary" />
-              <div className="flex gap-0.5 text-secondary">
-                {[...Array(5)].map((_,i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-              </div>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/85">"{t.quote}"</p>
-              <div className="mt-4 pt-4 border-t border-border">
-                <div className="font-semibold text-sm">{t.name}</div>
-                <div className="text-xs text-muted-foreground">{t.role}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
 
 
 
