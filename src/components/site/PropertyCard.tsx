@@ -45,7 +45,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
         <div className="p-5">
           <h3 className="font-semibold text-[15px] leading-snug line-clamp-1">{p.title}</h3>
           <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" /> {p.area}, {p.town}
+            <MapPin className="h-3.5 w-3.5" /> {p.area ? `${p.area}, ` : ""}{p.town}
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-lg font-bold text-primary">

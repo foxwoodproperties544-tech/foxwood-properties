@@ -77,7 +77,7 @@ export function SearchCommand({ open, onOpenChange }: { open: boolean; onOpenCha
                 <HomeIcon className="mr-2 h-4 w-4 text-primary" />
                 <div className="flex-1 min-w-0">
                   <div className="truncate font-medium">{p.title}</div>
-                  <div className="truncate text-xs text-muted-foreground">{p.area}, {p.town} · {formatKsh(p.price)}</div>
+                  <div className="truncate text-xs text-muted-foreground">{p.area ? `${p.area}, ` : ""}{p.town} · {formatKsh(p.price)}</div>
                 </div>
                 <ArrowRight className="ml-2 h-3.5 w-3.5 text-muted-foreground" />
               </CommandItem>

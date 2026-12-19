@@ -138,7 +138,7 @@ function Compare() {
                         </div>
                         <div className="p-4">
                           <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} className="font-semibold text-sm line-clamp-1 hover:text-primary">{p.title}</Link>
-                          <div className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {p.area}, {p.town}</div>
+                          <div className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {p.area ? `${p.area}, ` : ""}{p.town}</div>
                           <div className="mt-2 text-lg font-bold text-primary">{formatKsh(p.price)}<span className="text-xs font-medium text-muted-foreground">{p.priceSuffix ?? ""}</span></div>
                         </div>
                       </div>
