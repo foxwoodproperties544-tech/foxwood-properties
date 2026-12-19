@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { listAuditLogs } from "@/lib/audit.functions";
-import { listUsers } from "@/lib/users.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { useRoles } from "@/hooks/use-role";
 import { ShieldCheck, Search, Filter } from "lucide-react";
 
@@ -31,7 +31,6 @@ const PRESETS = [
 function AuditPage() {
   const { isAdmin, loading } = useRoles();
   const listFn = useServerFn(listAuditLogs);
-  const usersFn = useServerFn(listUsers);
   const [q, setQ] = useState("");
   const [preset, setPreset] = useState<(typeof PRESETS)[number]["key"]>("agent");
   const [action, setAction] = useState("");
@@ -63,7 +62,11 @@ function AuditPage() {
   const { data: users } = useQuery({
     queryKey: ["admin-users-min"],
     enabled: isAdmin,
-    queryFn: () => usersFn({ data: {} }),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_list_users");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   if (loading) return <div className="p-6">Loading…</div>;

@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useRoles } from "@/hooks/use-role";
-import { listUsers, setUserRole } from "@/lib/users.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { setUserRole } from "@/lib/users.functions";
 import { decideAccountVerification } from "@/lib/admin.functions";
 import { ShieldCheck, Search, BadgeCheck, X, ThumbsUp, ThumbsDown, Download } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +14,14 @@ export const Route = createFileRoute("/_authenticated/admin/users")({
   head: () => ({ meta: [{ title: "Users & roles — Foxwood Admin" }, { name: "robots", content: "noindex" }] }),
 });
 
+/** Dates are shown in Kenyan time, e.g. "19 Dec 2026, 20:51". */
+function when(iso: string | null) {
+  if (!iso) return "Never";
+  return new Date(iso).toLocaleString("en-GB", {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi",
+  });
+}
+
 const ROLES = ["admin", "agent", "developer", "owner", "user"] as const;
 
 function AdminUsers() {
@@ -20,17 +29,24 @@ function AdminUsers() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
-  const listFn = useServerFn(listUsers);
   const roleFn = useServerFn(setUserRole);
   const decideFn = useServerFn(decideAccountVerification);
   const [rejectFor, setRejectFor] = useState<string | null>(null);
   const [reason, setReason] = useState("");
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["admin-users", q],
+  const { data: all, isLoading, isError } = useQuery({
+    queryKey: ["admin-users"],
     enabled: isAdmin,
-    queryFn: () => listFn({ data: { q } }),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("admin_list_users");
+      if (error) throw error;
+      return data ?? [];
+    },
   });
+  const term = q.trim().toLowerCase();
+  const data = term
+    ? all?.filter((u) => [u.full_name, u.email, u.company_name, u.phone].some((v) => v?.toLowerCase().includes(term)))
+    : all;
 
   const roleMut = useMutation({
     mutationFn: (v: { userId: string; role: (typeof ROLES)[number]; action: "add" | "remove" }) =>
@@ -68,16 +84,16 @@ function AdminUsers() {
             <ShieldCheck className="h-3.5 w-3.5" /> Admin
           </div>
           <h1 className="text-3xl font-bold mt-2">Users &amp; roles</h1>
-          <p className="text-sm text-muted-foreground mt-1">Grant or revoke roles and manage profile verification.</p>
+          <p className="text-sm text-muted-foreground mt-1">Everyone with an account{all ? ` (${all.length})` : ""}, newest first.</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => {
               const rows = (data ?? []) as any[];
-              const header = ["id", "full_name", "email", "company_name", "phone", "tier", "verified", "roles"];
+              const header = ["id", "full_name", "email", "company_name", "phone", "tier", "verified", "joined", "last_sign_in", "listings", "roles"];
               const lines = [header.join(",")].concat(
                 rows.map((r) =>
-                  [r.id, r.full_name, r.email, r.company_name, r.phone, r.tier, r.verified, (r.roles ?? []).join("|")]
+                  [r.id, r.full_name, r.email, r.company_name, r.phone, r.tier, r.verified, r.created_at, r.last_sign_in_at, r.listings, (r.roles ?? []).join("|")]
                     .map((v) => JSON.stringify(v ?? ""))
                     .join(","),
                 ),
@@ -110,6 +126,9 @@ function AdminUsers() {
             <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="text-left px-4 py-3">User</th>
+                <th className="text-left px-4 py-3">Joined</th>
+                <th className="text-left px-4 py-3">Last sign-in</th>
+                <th className="text-left px-4 py-3">Listings</th>
                 <th className="text-left px-4 py-3">Roles</th>
                 <th className="text-left px-4 py-3">Tier</th>
                 <th className="text-left px-4 py-3">Verified</th>
@@ -118,18 +137,26 @@ function AdminUsers() {
             </thead>
             <tbody className="divide-y divide-border">
               {isLoading && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">Loading users…</td></tr>
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">Loading users…</td></tr>
               )}
-              {!isLoading && (data?.length ?? 0) === 0 && (
-                <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No users match.</td></tr>
+              {isError && (
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-destructive">The accounts could not be loaded. Refresh the page to try again.</td></tr>
+              )}
+              {!isLoading && !isError && (data?.length ?? 0) === 0 && (
+                <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">No users match.</td></tr>
               )}
               {data?.map((u: any) => (
                 <tr key={u.id} className="hover:bg-muted/30">
                   <td className="px-4 py-3">
                     <div className="font-semibold">{u.full_name || "—"}</div>
                     <div className="text-xs text-muted-foreground">{u.email ?? u.id.slice(0, 8)}</div>
+                    {u.phone && <div className="text-xs text-muted-foreground">{u.phone}</div>}
                     {u.company_name && <div className="text-xs text-muted-foreground">{u.company_name}</div>}
+                    {!u.email_confirmed_at && <div className="text-xs font-semibold text-secondary">Email not confirmed</div>}
                   </td>
+                  <td className="px-4 py-3 whitespace-nowrap">{when(u.created_at)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap">{when(u.last_sign_in_at)}</td>
+                  <td className="px-4 py-3">{u.listings}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {u.roles.length === 0 && <span className="text-xs text-muted-foreground">user</span>}

@@ -144,53 +144,6 @@ async function assertAdmin(context: any) {
   if (!ok) throw new Error("Forbidden");
 }
 
-export const listUsers = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ q: z.string().optional() }).parse(d ?? {}))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: profiles, error } = await supabaseAdmin
-      .from("profiles")
-      .select("id, full_name, phone, company_name, verified, tier, created_at")
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error) throw error;
-
-    const ids = (profiles ?? []).map((p) => p.id);
-    const { data: roles } = ids.length
-      ? await supabaseAdmin.from("user_roles").select("user_id, role").in("user_id", ids)
-      : { data: [] as { user_id: string; role: string }[] };
-
-    const rolesByUser = new Map<string, string[]>();
-    for (const r of roles ?? []) {
-      const arr = rolesByUser.get(r.user_id) ?? [];
-      arr.push(r.role);
-      rolesByUser.set(r.user_id, arr);
-    }
-
-    // fetch emails via admin auth API (paged)
-    const emailById = new Map<string, string>();
-    try {
-      const { data: page } = await supabaseAdmin.auth.admin.listUsers({ perPage: 200, page: 1 });
-      for (const u of page?.users ?? []) if (u.email) emailById.set(u.id, u.email);
-    } catch { /* ignore */ }
-
-    const rows = (profiles ?? []).map((p) => ({
-      ...p,
-      email: emailById.get(p.id) ?? null,
-      roles: rolesByUser.get(p.id) ?? [],
-    }));
-
-    const q = data.q?.trim().toLowerCase();
-    return q
-      ? rows.filter((r) =>
-          [r.full_name, r.email, r.company_name, r.phone].some((v) => v?.toLowerCase().includes(q)),
-        )
-      : rows;
-  });
-
 const roleMutation = z.object({
   userId: z.string().uuid(),
   role: z.enum(ROLES),

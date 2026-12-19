@@ -4422,6 +4422,23 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          company_name: string | null
+          created_at: string
+          email: string | null
+          email_confirmed_at: string | null
+          full_name: string | null
+          id: string
+          last_sign_in_at: string | null
+          listings: number
+          phone: string | null
+          roles: string[]
+          tier: string | null
+          verified: boolean
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
