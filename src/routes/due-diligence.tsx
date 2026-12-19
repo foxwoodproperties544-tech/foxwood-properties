@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { submitDueDiligenceRequest } from "@/lib/due-diligence.functions";
 import { KENYA_COUNTIES } from "@/lib/kenya-locations-data";
+import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 import { PageHero } from "@/components/site/PageHero";
 import heroTools from "@/assets/hero-tools.jpg";
 import { FileSearch, Landmark, Ruler, ScrollText, ShieldAlert, Check } from "lucide-react";
@@ -164,6 +165,11 @@ function DueDiligence() {
           </aside>
         </div>
       </section>
+      <DirectoryPreview
+        className="pb-16"
+        title="Surveyors, valuers and property lawyers"
+        categories={["Land surveying", "Valuation", "Property law"]}
+      />
     </div>
   );
 }

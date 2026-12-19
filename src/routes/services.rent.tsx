@@ -25,6 +25,7 @@ function Page() {
       title="Rent a home that fits your life"
       subtitle="Curated rentals with transparent pricing, honest photos and quick move-in support."
       heroImage={hero}
+      directory={{ title: "Estate agency companies", categories: ["Estate agency"] }}
       benefits={[
         { title: "Verified landlords", text: "No fake listings — we vet every rental." },
         { title: "Match by lifestyle", text: "Filter by commute, schools, amenities and more." },

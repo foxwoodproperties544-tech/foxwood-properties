@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCompare } from "@/hooks/use-compare";
-import { properties as mockProps, formatKsh, type Property } from "@/lib/mock-data";
+import { formatKsh, type Property } from "@/lib/mock-data";
 import { fetchPublishedProperties } from "@/lib/properties";
 import { GitCompare, X, Bed, Bath, Maximize, MapPin, Check, Minus, Share2, Printer } from "lucide-react";
 import { z } from "zod";
@@ -56,7 +56,7 @@ function Compare() {
   const isShared = !!sharedIds;
 
   const { data: dbProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
-  const all = [...(dbProps ?? []), ...mockProps];
+  const all = dbProps ?? [];
   const items = ids.map((id: string) => all.find((p) => p.id === id)).filter(Boolean) as Property[];
 
   const allFeatures = Array.from(new Set(items.flatMap((p) => p.features)));

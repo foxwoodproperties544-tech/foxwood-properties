@@ -25,6 +25,7 @@ function Page() {
       title="Hands-off property management"
       subtitle="Tenant sourcing, rent collection, maintenance and reporting — we run your property while you focus on life."
       heroImage={hero}
+      directory={{ title: "Companies offering property management", categories: ["Property management"] }}
       benefits={[
         { title: "Tenant screening", text: "Reference checks, ID verification and lease drafting." },
         { title: "Rent collection", text: "Automated invoicing and follow-up on your behalf." },

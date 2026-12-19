@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { PropertyCard } from "@/components/site/PropertyCard";
-import { properties as mockProps } from "@/lib/mock-data";
 import { fetchPublishedProperties } from "@/lib/properties";
 import { formatKsh } from "@/lib/mock-data";
 import { fetchLatestChanges, formatDate, formatDelta, type PriceHistoryRow } from "@/lib/price-history";
@@ -49,7 +48,7 @@ function FavoritesPage() {
   });
   const dbProps = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
 
-  const all = [...mockProps, ...(dbProps.data ?? [])];
+  const all = dbProps.data ?? [];
   const saved = all.filter((p) => favs.data?.has(p.id));
 
   const changes = useQuery({

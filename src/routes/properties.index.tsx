@@ -1,7 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { properties as mockProps } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { Search, SlidersHorizontal, BookmarkPlus, X, Heart, ChevronLeft, ChevronRight, Filter, Map as MapIcon, List as ListIcon } from "lucide-react";
 import { useMemo, useState, useEffect, lazy, Suspense } from "react";
@@ -166,7 +165,7 @@ function List() {
   }
 
   const { data: dbProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
-  const all = useMemo(() => [...(dbProps ?? []), ...mockProps], [dbProps]);
+  const all = useMemo(() => dbProps ?? [], [dbProps]);
 
   const townOptions = useMemo(() => {
     const pool = state.county ? all.filter((p) => p.county === state.county) : all;
@@ -467,9 +466,15 @@ function List() {
             {sorted.length === 0 ? (
               <div className="text-center py-24 border border-dashed border-border rounded-2xl bg-muted/30">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">{favsOnly ? <Heart className="h-6 w-6" /> : <Search className="h-6 w-6" />}</div>
-                <p className="mt-4 font-semibold">{favsOnly ? "No favorites match these filters" : "No properties match your filters"}</p>
-                <p className="text-sm text-muted-foreground mt-1">Try widening your search or clearing a filter.</p>
-                {activeCount > 0 && <button onClick={clearAll} className="btn-primary btn-primary-hover mt-5">Clear filters</button>}
+                <p className="mt-4 font-semibold">{all.length === 0 ? "No properties listed yet" : favsOnly ? "No favorites match these filters" : "No properties match your filters"}</p>
+                <p className="text-sm text-muted-foreground mt-1">{all.length === 0 ? "New listings appear here as soon as they are approved. You can list a property or tell us what you need." : "Try widening your search or clearing a filter."}</p>
+                {all.length === 0 && (
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    <Link to="/dashboard/new" className="btn-primary btn-primary-hover">List a property</Link>
+                    <Link to="/dashboard/requests/new" className="btn-ghost">Submit a request</Link>
+                  </div>
+                )}
+                {all.length > 0 && activeCount > 0 && <button onClick={clearAll} className="btn-primary btn-primary-hover mt-5">Clear filters</button>}
               </div>
             ) : (
               <>

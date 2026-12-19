@@ -25,6 +25,7 @@ function Page() {
       title="Lease commercial space with clarity"
       subtitle="Office, retail, warehouse and industrial leases — matched to your business needs."
       heroImage={hero}
+      directory={{ title: "Estate agency companies", categories: ["Estate agency"] }}
       benefits={[
         { title: "Business-first fit", text: "Options aligned to your operations and headcount." },
         { title: "Lease structuring", text: "Guidance on terms, escalations and fit-outs." },

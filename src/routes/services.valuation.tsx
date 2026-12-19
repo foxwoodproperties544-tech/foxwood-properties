@@ -25,6 +25,7 @@ function Page() {
       title="Know exactly what your property is worth"
       subtitle="Independent, market-aligned valuations for sales, financing, insurance and estate planning."
       heroImage={hero}
+      directory={{ title: "Companies offering valuation", categories: ["Valuation"] }}
       benefits={[
         { title: "Market comparables", text: "Latest transaction data across neighborhoods." },
         { title: "Certified reports", text: "Reports accepted by banks and legal partners." },

@@ -3,6 +3,8 @@ import { ServiceLeadForm } from "./ServiceLeadForm";
 import { Sparkles, Check, ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { DirectoryPreview } from "./DirectoryPreview";
+import type { DirectoryCategory } from "@/lib/business-directory";
 
 export interface ServicePageProps {
   title: string;
@@ -13,9 +15,11 @@ export interface ServicePageProps {
   process: string[];
   service: string;
   cta?: ReactNode;
+  /** Directory companies to show at the bottom of the page. */
+  directory?: { title: string; categories: DirectoryCategory[] };
 }
 
-export function ServicePage({ title, eyebrow, subtitle, heroImage, benefits, process, service, cta }: ServicePageProps) {
+export function ServicePage({ title, eyebrow, subtitle, heroImage, benefits, process, service, cta, directory }: ServicePageProps) {
   return (
     <>
       <PageHero
@@ -60,6 +64,9 @@ export function ServicePage({ title, eyebrow, subtitle, heroImage, benefits, pro
           <ServiceLeadForm service={service} />
         </div>
       </section>
+      {directory && (
+        <DirectoryPreview className="pb-16" title={directory.title} categories={directory.categories} initial={8} />
+      )}
     </>
   );
 }

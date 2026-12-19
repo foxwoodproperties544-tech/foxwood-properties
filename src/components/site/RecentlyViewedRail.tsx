@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Clock } from "lucide-react";
 import { useRecentlyViewed } from "@/hooks/use-recently-viewed";
 import { fetchPublishedProperties } from "@/lib/properties";
-import { properties as mockProps } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
 
 export function RecentlyViewedRail({
@@ -19,7 +18,7 @@ export function RecentlyViewedRail({
   const { data: dbProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
 
   const items = useMemo(() => {
-    const pool = [...(dbProps ?? []), ...mockProps];
+    const pool = dbProps ?? [];
     const byId = new Map(pool.map((p) => [p.id, p]));
     const filtered = ids
       .filter((id) => id !== excludeId)

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { properties as mockProps, formatKsh } from "@/lib/mock-data";
+import { formatKsh } from "@/lib/mock-data";
 import { fetchPropertyRowById, toProperty } from "@/lib/properties";
 import { coordsFor, osmEmbedUrl, osmLinkUrl } from "@/lib/kenya-locations";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,16 +39,6 @@ import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/properties/$id")({
   loader: async ({ params }) => {
-    const mock = mockProps.find(x => x.id === params.id);
-    if (mock) return {
-      p: mock, ownerId: null as string | null, propertyKey: params.id,
-      ownerProfile: null as null | { full_name: string | null; avatar_url: string | null; phone: string | null; whatsapp: string | null; company: string | null },
-      videoUrl: null as string | null, tourUrl: null as string | null, documents: [] as Array<{ name: string; url: string }>,
-      verificationScore: null as number | null, investmentScore: null as number | null,
-      latOverride: null as number | null, lngOverride: null as number | null,
-      contactPhone: null as string | null, contactWhatsapp: null as string | null,
-      createdAt: null as string | null, verified: !!mock.verified, featured: !!mock.featured,
-    };
     const row = await fetchPropertyRowById(params.id);
     if (!row) throw notFound();
     const { data: profile } = await supabase
@@ -286,7 +276,6 @@ function Detail() {
   const [lightbox, setLightbox] = useState(false);
   const { isFavorite, toggle: toggleFav } = useFavorites();
   const compare = useCompare();
-  const related = mockProps.filter(x => x.id !== p.id && (x.type === p.type || x.county === p.county)).slice(0, 3);
   const fallback = coordsFor(p.town, p.county);
   const lat = loaderData.latOverride ?? fallback.lat;
   const lng = loaderData.lngOverride ?? fallback.lng;

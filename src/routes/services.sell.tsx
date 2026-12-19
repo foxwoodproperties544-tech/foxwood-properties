@@ -25,6 +25,7 @@ function Page() {
       title="Sell your property at the right price"
       subtitle="Accurate pricing, professional marketing and qualified buyers — all managed for you."
       heroImage={hero}
+      directory={{ title: "Estate agency companies", categories: ["Estate agency"] }}
       benefits={[
         { title: "Accurate valuation", text: "Data-backed pricing that attracts serious buyers." },
         { title: "Wide reach", text: "Featured across Foxwood and partner channels." },

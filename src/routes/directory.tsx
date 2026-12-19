@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { z } from "zod";
+import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { BadgeCheck, Building2, Globe, Info, Mail, MapPin, Phone, Search, Trash2 } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
@@ -21,7 +23,13 @@ const OG = absoluteUrl(heroAbout);
 const CANON = "https://www.foxwoodproperties.co.ke/directory";
 const EMAIL = "info@foxwoodproperties.co.ke";
 
+const searchSchema = z.object({
+  q: fallback(z.string().max(120).optional(), undefined),
+  service: fallback(z.enum(DIRECTORY_CATEGORIES).optional(), undefined),
+});
+
 export const Route = createFileRoute("/directory")({
+  validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -45,8 +53,13 @@ const removeText = (name: string) =>
   `Hello Foxwood Properties. Please remove ${name} from your directory: ${CANON}`;
 
 function Directory() {
-  const [q, setQ] = useState("");
-  const [category, setCategory] = useState<DirectoryCategory | "All">("All");
+  const search = Route.useSearch();
+  const [q, setQ] = useState(search.q ?? "");
+  const [category, setCategory] = useState<DirectoryCategory | "All">(search.service ?? "All");
+  useEffect(() => {
+    setQ(search.q ?? "");
+    setCategory(search.service ?? "All");
+  }, [search.q, search.service]);
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();

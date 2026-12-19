@@ -11,10 +11,11 @@ import p3 from "@/assets/p3.jpg";
 import p4 from "@/assets/p4.jpg";
 import p5 from "@/assets/p5.jpg";
 import p6 from "@/assets/p6.jpg";
-import { properties, testimonials, categoryCards, locations, counties } from "@/lib/mock-data";
+import { testimonials, categoryCards, locations, counties } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { RecentlyViewedRail } from "@/components/site/RecentlyViewedRail";
 import { AdSlot } from "@/components/site/AdSlot";
+import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 
 const HERO_SLIDES = [
   { src: hero, alt: "Modern Kenyan homes at golden hour" },
@@ -64,7 +65,7 @@ function Index() {
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const featured = properties.filter(p => p.featured).slice(0, 6);
+  const featured = (live.some((p) => p.featured) ? live.filter((p) => p.featured) : live).slice(0, 6);
 
   // Respect reduced-motion preference — fall back to static/slider hero.
   useEffect(() => {
@@ -226,7 +227,8 @@ function Index() {
       </section>
 
 
-      {/* FEATURED */}
+      {/* FEATURED: real published listings only, hidden while there are none */}
+      {featured.length > 0 && (
       <section className="container-page py-16 md:py-24">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
@@ -240,6 +242,14 @@ function Index() {
           {featured.map(p => <PropertyCard key={p.id} p={p} />)}
         </div>
       </section>
+      )}
+
+      {/* SERVICES DIRECTORY */}
+      <DirectoryPreview
+        className="py-16 md:py-20"
+        title="Property companies in Kenya"
+        subtitle="Find estate agencies, land surveyors, valuers, property managers and property lawyers."
+      />
 
       {/* SPONSORED */}
       <section className="container-page">

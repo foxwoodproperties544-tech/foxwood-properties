@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, MessageCircle, Clock } from "lucide-react";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { PageHero } from "@/components/site/PageHero";
 import heroContact from "@/assets/hero-contact.jpg";
 import { absoluteUrl } from "@/lib/site-url";
@@ -29,7 +29,30 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
-  const [sent, setSent] = useState(false);
+  // Set after submit: the WhatsApp link holding the visitor's message.
+  const [waHref, setWaHref] = useState<string | null>(null);
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => String(f.get(k) ?? "").trim();
+    const phone = get("phone");
+    const href = whatsappUrl(
+      [
+        "Hello Foxwood Properties,",
+        "",
+        get("message"),
+        "",
+        `Name: ${get("name")}`,
+        `Email: ${get("email")}`,
+        ...(phone ? [`Phone: ${phone}`] : []),
+      ].join("\n"),
+    );
+    setWaHref(href);
+    trackSupportClick("whatsapp", "contact");
+    window.open(href, "_blank", "noopener,noreferrer");
+  }
+
   return (
     <>
       <PageHero
@@ -89,18 +112,24 @@ function Contact() {
         </div>
 
         <form
-          onSubmit={(e) => { e.preventDefault(); setSent(true); }}
+          onSubmit={onSubmit}
           className="rounded-2xl border border-border bg-card p-6 shadow-soft"
         >
           <h2 className="text-xl font-bold">Send us a message</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Your message opens in WhatsApp, ready to send.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <input required placeholder="Full name" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
-            <input required type="email" placeholder="Email" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
-            <input placeholder="Phone" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary sm:col-span-2" />
-            <textarea required rows={5} placeholder="How can we help?" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary sm:col-span-2" />
+            <input required name="name" maxLength={100} autoComplete="name" aria-label="Full name" placeholder="Full name" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+            <input required name="email" type="email" maxLength={255} autoComplete="email" aria-label="Email" placeholder="Email" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary" />
+            <input name="phone" type="tel" maxLength={30} autoComplete="tel" aria-label="Phone (optional)" placeholder="Phone (optional)" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary sm:col-span-2" />
+            <textarea required name="message" maxLength={1500} aria-label="How can we help?" rows={5} placeholder="How can we help?" className="rounded-xl border border-border px-4 py-3 text-sm outline-none focus:border-primary sm:col-span-2" />
           </div>
-          <button className="btn-primary btn-primary-hover mt-4">Send message</button>
-          {sent && <p className="mt-3 text-sm text-primary">Thanks — we'll get back to you shortly.</p>}
+          <button className="btn-primary btn-primary-hover mt-4"><MessageCircle className="h-4 w-4" /> Send on WhatsApp</button>
+          {waHref && (
+            <p className="mt-3 text-sm text-primary" role="status">
+              Your message is ready. Press send in WhatsApp so it reaches us. If WhatsApp did not open,{" "}
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className="font-semibold underline">open it here</a>.
+            </p>
+          )}
         </form>
       </section>
     </>
