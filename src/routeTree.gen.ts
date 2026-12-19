@@ -67,6 +67,7 @@ import { Route as ServicesRentRouteImport } from './routes/services.rent'
 import { Route as ServicesSellRouteImport } from './routes/services.sell'
 import { Route as ServicesValuationRouteImport } from './routes/services.valuation'
 import { Route as TeamKennedyMutuaRouteImport } from './routes/team.kennedy-mutua'
+import { Route as TeamMaryNziokaRouteImport } from './routes/team.mary-nzioka'
 import { Route as AuthenticatedAdminAdCampaignsRouteImport } from './routes/_authenticated/admin.ad-campaigns'
 import { Route as AuthenticatedAdminAdsRouteImport } from './routes/_authenticated/admin.ads'
 import { Route as AuthenticatedAdminAgentsRouteImport } from './routes/_authenticated/admin.agents'
@@ -453,6 +454,11 @@ const ServicesValuationRoute = ServicesValuationRouteImport.update({
 const TeamKennedyMutuaRoute = TeamKennedyMutuaRouteImport.update({
   id: '/team/kennedy-mutua',
   path: '/team/kennedy-mutua',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamMaryNziokaRoute = TeamMaryNziokaRouteImport.update({
+  id: '/team/mary-nzioka',
+  path: '/team/mary-nzioka',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminAdCampaignsRoute =
@@ -1065,6 +1071,7 @@ export interface FileRoutesByFullPath {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/kenya/': typeof KenyaIndexRoute
@@ -1219,6 +1226,7 @@ export interface FileRoutesByTo {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents': typeof AgentsIndexRoute
   '/blog': typeof BlogIndexRoute
   '/kenya': typeof KenyaIndexRoute
@@ -1370,6 +1378,7 @@ export interface FileRoutesById {
   '/services/sell': typeof ServicesSellRoute
   '/services/valuation': typeof ServicesValuationRoute
   '/team/kennedy-mutua': typeof TeamKennedyMutuaRoute
+  '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/kenya/': typeof KenyaIndexRoute
@@ -1526,6 +1535,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
     | '/kenya/'
@@ -1680,6 +1690,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/mary-nzioka'
     | '/agents'
     | '/blog'
     | '/kenya'
@@ -1830,6 +1841,7 @@ export interface FileRouteTypes {
     | '/services/sell'
     | '/services/valuation'
     | '/team/kennedy-mutua'
+    | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
     | '/kenya/'
@@ -1982,6 +1994,7 @@ export interface RootRouteChildren {
   ServicesSellRoute: typeof ServicesSellRoute
   ServicesValuationRoute: typeof ServicesValuationRoute
   TeamKennedyMutuaRoute: typeof TeamKennedyMutuaRoute
+  TeamMaryNziokaRoute: typeof TeamMaryNziokaRoute
   AgentsIndexRoute: typeof AgentsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
   KenyaIndexRoute: typeof KenyaIndexRoute
@@ -2404,6 +2417,13 @@ declare module '@tanstack/react-router' {
       path: '/team/kennedy-mutua'
       fullPath: '/team/kennedy-mutua'
       preLoaderRoute: typeof TeamKennedyMutuaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/mary-nzioka': {
+      id: '/team/mary-nzioka'
+      path: '/team/mary-nzioka'
+      fullPath: '/team/mary-nzioka'
+      preLoaderRoute: typeof TeamMaryNziokaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/ad-campaigns': {
@@ -3444,6 +3464,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesSellRoute: ServicesSellRoute,
   ServicesValuationRoute: ServicesValuationRoute,
   TeamKennedyMutuaRoute: TeamKennedyMutuaRoute,
+  TeamMaryNziokaRoute: TeamMaryNziokaRoute,
   AgentsIndexRoute: AgentsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
   KenyaIndexRoute: KenyaIndexRoute,

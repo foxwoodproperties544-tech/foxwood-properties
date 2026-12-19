@@ -398,7 +398,9 @@ function AboutUs() {
                 Kennedy Mutua
               </Link>
               , Founder &amp; CEO of Foxwood Properties Ltd, whose vision built the marketplace you are using today. He works alongside{" "}
-              <strong className="font-semibold text-foreground">Mary Nzioka</strong>, Director.
+              <Link to="/team/mary-nzioka" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
+                Mary Nzioka
+              </Link>, Director.
             </p>
             <Link to="/team/kennedy-mutua" className="mt-6 inline-flex btn-primary btn-primary-hover">
               Meet the CEO <ArrowRight className="h-4 w-4" />
@@ -416,6 +418,9 @@ function AboutUs() {
                 <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-secondary to-primary grid place-items-center text-primary-foreground text-3xl font-bold">MN</div>
                 <div className="mt-4 text-lg font-bold">Mary Nzioka</div>
                 <div className="text-xs text-muted-foreground">Director, Foxwood Properties Ltd</div>
+                <Link to="/team/mary-nzioka" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:text-secondary">
+                  Meet the Director <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
           </Reveal>
