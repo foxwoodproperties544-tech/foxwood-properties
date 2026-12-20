@@ -6,6 +6,14 @@ import { SUPPORT_PHONE_DISPLAY, SUPPORT_PHONE_TEL, trackSupportClick, whatsappUr
 import { NewsletterSignup } from "./NewsletterSignup";
 
 
+/** Foxwood's own pages. Add the link when a page exists; an icon without a link is not shown. */
+const SOCIALS = [
+  { label: "Facebook", href: "", icon: Facebook },
+  { label: "Instagram", href: "", icon: Instagram },
+  { label: "X", href: "", icon: Twitter },
+  { label: "LinkedIn", href: "", icon: Linkedin },
+].filter((s) => s.href);
+
 export function Footer() {
   return (
     <footer className="mt-24 relative isolate overflow-hidden text-primary-foreground">
@@ -34,13 +42,15 @@ export function Footer() {
           <p className="mt-4 text-sm text-primary-foreground/85 max-w-xs">
             Your gateway to prime deals. Trusted properties for sale, rent and lease across Kenya.
           </p>
-          <div className="mt-4 flex gap-2">
-            {[Facebook, Instagram, Twitter, Linkedin].map((I, i) => (
-              <a key={i} href="#" aria-label="social" className="grid h-9 w-9 place-items-center rounded-full border border-primary-foreground/30 hover:bg-secondary hover:border-transparent transition">
-                <I className="h-4 w-4" />
-              </a>
-            ))}
-          </div>
+          {SOCIALS.length > 0 && (
+            <div className="mt-4 flex gap-2">
+              {SOCIALS.map(({ label, href, icon: I }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Foxwood Properties on ${label}`} className="grid h-9 w-9 place-items-center rounded-full border border-primary-foreground/30 hover:bg-secondary hover:border-transparent transition">
+                  <I className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          )}
           <div className="mt-6">
             <h4 className="font-semibold mb-3 text-sm">Contact Us</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/85">

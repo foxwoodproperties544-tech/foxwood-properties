@@ -34,7 +34,7 @@ You are responsible for the security of your account and for all activity under 
 - You may only list properties you own or are authorised to market.
 - Listings must be accurate, current and lawful.
 - Foxwood may edit, hide, or remove listings that violate these Terms, applicable law, or our content standards.
-- Featured listings and verification are subject to separate pricing published on the [Pricing page](/pricing).
+- Featured listings and verification are subject to separate pricing published on the [Listing Packages page](/listing-packages).
 
 ## 4. Payments
 Fees for featured listings, subscriptions and services are payable via M-Pesa or other supported methods. Fees are non-refundable except where required by law.

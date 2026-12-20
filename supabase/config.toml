@@ -1,1 +1,5 @@
 project_id = "gtmcxqdasrntpwxiamis"
+
+# Takes no input and only sends what is already queued.
+[functions.send-alerts]
+verify_jwt = false

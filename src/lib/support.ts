@@ -76,7 +76,8 @@ export function trackSupportClick(action: "call" | "whatsapp", context: SupportC
       typeof window !== "undefined" ? window.location.pathname + window.location.search : null;
     void supabase
       .from("support_click_events")
-      .insert({ action, context, page_path: pagePath?.slice(0, 512) ?? null });
+      .insert({ action, context, page_path: pagePath?.slice(0, 512) ?? null })
+      .then(() => {}); // the request is only sent once .then is called
   } catch {
     /* noop */
   }
@@ -100,7 +101,7 @@ export function trackFaqEvent(evt: FaqEvent) {
       link_href: evt.link_href?.slice(0, 512) ?? null,
       search_term: evt.search_term?.slice(0, 200) ?? null,
       path,
-    });
+    }).then(() => {});
   } catch {
     /* noop */
   }
