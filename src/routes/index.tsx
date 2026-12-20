@@ -1,16 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Headphones, Wallet, ArrowRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Building2, Headphones, KeyRound, Wallet, ArrowRight, type LucideIcon } from "lucide-react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
-import { KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
 import hero from "@/assets/hero.jpg";
 import p1 from "@/assets/p1.jpg";
-import p2 from "@/assets/p2.jpg";
-import p3 from "@/assets/p3.jpg";
-import p4 from "@/assets/p4.jpg";
-import p5 from "@/assets/p5.jpg";
-import p6 from "@/assets/p6.jpg";
 import { categoryCards, locations, counties } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { RecentlyViewedRail } from "@/components/site/RecentlyViewedRail";
@@ -18,43 +12,48 @@ import { AdSlot } from "@/components/site/AdSlot";
 import { DIRECTORY_COMPANIES } from "@/lib/business-directory";
 import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 
-const HERO_SLIDES = [
-  { src: hero, alt: "Modern Kenyan homes at golden hour" },
-  { src: p1, alt: "Prime land and plots in Kenya" },
-  { src: p2, alt: "Contemporary houses in Nairobi" },
-  { src: p3, alt: "Stylish apartments for rent" },
-  { src: p4, alt: "Airbnb getaways across Kenya" },
-  { src: p5, alt: "Commercial properties and office spaces" },
-  { src: p6, alt: "Coastal holiday homes in Mombasa" },
-];
+const HERO_IMAGE = p1;
 
-// Toggle: "video" plays the premium animated hero, "slider" uses the image slider.
-const HERO_MODE: "video" | "slider" = "slider";
-// Add a video file to public/ and set its path here, then switch HERO_MODE to "video".
-const HERO_VIDEO_URL = "";
-const HERO_POSTER_URL = hero;
-
-const AREA_COUNT = Object.values(KENYA_SUBLOCATIONS).reduce((n, towns) => n + towns.length, 0);
+/** Price choices for the search box, as [label, min, max] in shillings. */
+const PRICES = {
+  sale: [["Under 5M", "", "5000000"], ["5M – 20M", "5000000", "20000000"], ["20M – 50M", "20000000", "50000000"], ["Over 50M", "50000000", ""]],
+  rent: [["Under 30K", "", "30000"], ["30K – 80K", "30000", "80000"], ["80K – 200K", "80000", "200000"], ["Over 200K", "200000", ""]],
+} as const;
 
 export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     links: [
-      // Warm up the poster so the first hero frame paints immediately.
-      { rel: "preload", as: "image", href: HERO_POSTER_URL, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: HERO_IMAGE, fetchpriority: "high" },
     ],
     meta: [
-      { property: "og:video:type", content: "video/mp4" },
-      { property: "og:image", content: HERO_POSTER_URL },
+      { property: "og:image", content: hero },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: HERO_POSTER_URL },
+      { name: "twitter:image", content: hero },
     ],
   }),
 });
 
+/** One labelled drop-down in the search bar. */
+function HeroSelect({ icon: Icon, label, value, onChange, options }: {
+  icon: LucideIcon; label: string; value: string; onChange: (v: string) => void; options: [string, string][];
+}) {
+  return (
+    <label className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-2xl px-2 py-1.5 hover:bg-muted/60 lg:px-4 lg:py-2">
+      <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary sm:grid md:hidden lg:grid"><Icon className="h-4 w-4" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs text-muted-foreground">{label}</span>
+        <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full cursor-pointer truncate bg-transparent text-sm font-semibold text-foreground outline-none">
+          {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+        </select>
+      </span>
+    </label>
+  );
+}
+
 function Index() {
   const navigate = useNavigate();
-  const [q, setQ] = useState({ category: "For Sale", type: "", county: "" });
+  const [q, setQ] = useState({ category: "For Sale", type: "", county: "", price: "" });
   // Real, published listings only. Counts are hidden while there are none.
   const { data: live = [] } = useQuery({
     queryKey: ["published-properties"],
@@ -62,156 +61,70 @@ function Index() {
     staleTime: 60_000,
   });
   const liveIn = (place: string) => live.filter((p) => p.county === place || p.town === place).length;
-  const [slide, setSlide] = useState(0);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const featured = (live.some((p) => p.featured) ? live.filter((p) => p.featured) : live).slice(0, 6);
 
-  // Respect reduced-motion preference — fall back to static/slider hero.
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.matchMedia) return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-    mq.addEventListener?.("change", onChange);
-    return () => mq.removeEventListener?.("change", onChange);
-  }, []);
-
-  const useVideo = HERO_MODE === "video" && !prefersReducedMotion && !videoFailed;
-  const useSlider = !useVideo && !prefersReducedMotion;
-
-  useEffect(() => {
-    if (!useSlider) return;
-    const id = setInterval(() => setSlide(s => (s + 1) % HERO_SLIDES.length), 5000);
-    return () => clearInterval(id);
-  }, [useSlider]);
+  const prices = q.category === "For Sale" ? PRICES.sale : PRICES.rent;
+  function search() {
+    const [, minPrice, maxPrice] = prices.find(([label]) => label === q.price) ?? ["", "", ""];
+    navigate({ to: "/properties", search: { category: q.category, type: q.type, county: q.county, minPrice, maxPrice } as any });
+  }
 
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          {useVideo ? (
-            <>
-              {/* Poster paints instantly; video fades in once it can play. */}
-              <img
-                src={HERO_POSTER_URL}
-                alt="Premium Kenyan properties"
-                width={1920}
-                height={1200}
-                fetchPriority="high"
-                decoding="async"
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${videoReady ? "opacity-0" : "opacity-100"}`}
-              />
-              <video
-                src={HERO_VIDEO_URL}
-                poster={HERO_POSTER_URL}
-                autoPlay
-                muted
-                loop
-                playsInline
-                {...({ "webkit-playsinline": "true", "x5-playsinline": "true" } as Record<string, string>)}
-                preload="auto"
-                aria-label="Premium showcase of Kenyan properties"
-                onCanPlay={() => setVideoReady(true)}
-                onError={() => setVideoFailed(true)}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${videoReady ? "opacity-100" : "opacity-0"}`}
-              />
-            </>
-          ) : prefersReducedMotion ? (
-            <img
-              src={HERO_POSTER_URL}
-              alt="Premium Kenyan properties"
-              width={1920}
-              height={1200}
-              fetchPriority="high"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          ) : (
-            HERO_SLIDES.map((s, i) => (
-              <img
-                key={s.src}
-                src={s.src}
-                alt={s.alt}
-                width={1920}
-                height={1200}
-                loading={i === 0 ? "eager" : "lazy"}
-                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ease-in-out ${i === slide ? "opacity-100" : "opacity-0"}`}
-              />
-            ))
-          )}
-          <div className="absolute inset-0" style={{ background: "var(--gradient-hero)", opacity: 0.82 }} />
-          <div className="absolute inset-0 hero-grid-bg opacity-40" />
-        </div>
-        <div className="relative container-page py-20 md:py-32 text-white">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur px-3 py-1 text-xs font-medium ring-1 ring-white/25 animate-fade-in">
-            <span className="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse" /> Your gateway to prime deals
-          </span>
-          <h1 className="mt-5 max-w-3xl text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.02] tracking-tight animate-fade-in" style={{ animationDuration: "900ms" }}>
-            Find your perfect <br className="hidden sm:block" />property in <span className="relative inline-block">
-              <span className="relative z-10 text-secondary">Kenya</span>
-              <span className="absolute inset-x-0 bottom-1 h-3 bg-secondary/25 -skew-x-6 z-0" />
-            </span>
-          </h1>
-          <p className="mt-5 max-w-xl text-white/90 text-base md:text-lg leading-relaxed animate-fade-in" style={{ animationDuration: "1100ms" }}>
-            Find trusted properties for sale, rent, or lease across Kenya. Search by location, price, and property type to find the right property for your needs.
+      <section className="container-page pb-8 pt-3 md:pt-4">
+        <div className="relative overflow-hidden rounded-3xl bg-[linear-gradient(110deg,#d9efec_0%,#e6f1fb_40%,#bcdcf8_100%)] md:rounded-[2rem]">
+          <img
+            src={HERO_IMAGE}
+            alt="Modern two-storey home with a garden"
+            width={1200}
+            height={800}
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-x-0 bottom-0 h-48 w-full object-cover object-[50%_30%] [mask-image:linear-gradient(to_bottom,transparent,black_45%)] md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[56%] xl:w-[66%] md:[mask-image:linear-gradient(to_right,transparent,black_38%)]"
+          />
+          <p className="absolute right-5 top-5 hidden items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-slate-800 shadow-soft lg:flex">
+            <Building2 className="h-4 w-4 text-primary" /> {DIRECTORY_COMPANIES.length} companies · 47 counties
           </p>
-          <div className="mt-7 flex flex-wrap gap-3 animate-fade-in" style={{ animationDuration: "1300ms" }}>
-            <Link to="/properties" className="btn-primary btn-primary-hover">Find Properties <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/contact" className="btn-ghost !bg-white/10 !border-white/30 !text-white hover:!bg-white/20 backdrop-blur">List Your Property</Link>
-          </div>
-
-          {/* SEARCH */}
-          <div className="mt-10 rounded-3xl bg-background/98 backdrop-blur p-3 sm:p-4 shadow-lift max-w-4xl ring-1 ring-white/40">
-            <div className="inline-flex gap-1 rounded-full bg-muted p-1 mb-3">
-              {["For Sale","For Rent","For Lease"].map(c => (
-                <button
-                  key={c}
-                  onClick={() => setQ({...q, category: c})}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${q.category === c ? "bg-primary text-primary-foreground shadow-soft" : "text-foreground/70 hover:text-foreground"}`}
-                >{c}</button>
-              ))}
+          <div className="relative px-5 pb-40 pt-5 text-slate-900 sm:px-8 md:max-w-[54%] md:pb-24 md:pt-10 xl:max-w-[34rem] lg:px-12">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-semibold text-primary">
+              <Home className="h-3.5 w-3.5" /> Your gateway to prime deals
+            </span>
+            <h1 className="mt-3 text-[2rem] font-extrabold sm:text-4xl leading-[1.08] tracking-tight lg:text-[2.75rem] xl:text-[3.25rem]">
+              Find your perfect property in{" "}
+              <span className="relative inline-block text-secondary">
+                Kenya
+                <svg aria-hidden="true" viewBox="0 0 120 10" preserveAspectRatio="none" className="absolute -bottom-1.5 left-0 h-2 w-full"><path d="M2 8C35 2 80 1 118 5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+              </span>
+            </h1>
+            <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-700 lg:mt-4 lg:text-base">
+              Homes, land, hotels and short stays for sale, rent or lease across all 47 counties.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 max-sm:[&>a]:!px-3 max-sm:[&>a]:!text-[13px] max-[379px]:[&_svg]:hidden md:max-lg:[&>a]:!px-4 lg:mt-5 lg:gap-2.5">
+              <Link to="/properties" className="btn-primary btn-primary-hover">Find Properties <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/contact" className="btn-ghost !border-white !bg-white !text-slate-900 hover:!text-primary">List Your Property</Link>
             </div>
-            <div className="grid gap-2 md:grid-cols-[1fr_1fr_1fr_auto]">
-              <div className="flex items-center gap-2 rounded-full border border-border px-4 py-2.5 hover:border-primary/40 transition-colors">
-                <Home className="h-4 w-4 text-primary shrink-0" />
-                <select value={q.type} onChange={e=>setQ({...q, type: e.target.value})} className="w-full bg-transparent text-sm outline-none text-foreground">
-                  <option value="">Property Type</option>
-                  {["Houses","Apartments","Land / Plots","Airbnbs","Commercial","Office Spaces","Shops","Warehouses","Farms","Holiday Homes","Hotels"].map(t => <option key={t}>{t}</option>)}
-                </select>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-border px-4 py-2.5 hover:border-primary/40 transition-colors">
-                <MapPin className="h-4 w-4 text-primary shrink-0" />
-                <select value={q.county} onChange={e=>setQ({...q, county: e.target.value})} className="w-full bg-transparent text-sm outline-none text-foreground">
-                  <option value="">County</option>
-                  {counties.map(c => <option key={c}>{c}</option>)}
-                </select>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-border px-4 py-2.5 hover:border-primary/40 transition-colors">
-                <Wallet className="h-4 w-4 text-primary shrink-0" />
-                <select className="w-full bg-transparent text-sm outline-none text-foreground" defaultValue="">
-                  <option value="">Price Range</option>
-                  <option>Under 5M</option><option>5M – 20M</option><option>20M – 50M</option><option>50M+</option>
-                </select>
-              </div>
-              <button
-                onClick={() => navigate({ to: "/properties", search: q as any })}
-                className="btn-primary btn-primary-hover"
-              ><Search className="h-4 w-4" /> Search</button>
-            </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-3 gap-4 max-w-xl">
-            {[live.length > 0 ? [live.length.toLocaleString(), live.length === 1 ? "Listing" : "Listings"] : [AREA_COUNT.toLocaleString(), "Areas covered"],[String(DIRECTORY_COMPANIES.length), "Companies in directory"],["47","Counties"]].map(([n,l]) => (
-              <div key={l} className="rounded-2xl bg-white/10 backdrop-blur ring-1 ring-white/20 px-4 py-3 hover:bg-white/15 transition-colors">
-                <div className="text-2xl md:text-3xl font-bold">{n}</div>
-                <div className="text-xs text-white/80 mt-0.5">{l}</div>
-              </div>
-            ))}
           </div>
         </div>
+
+        {/* SEARCH */}
+        <form
+          aria-label="Search properties"
+          onSubmit={(e) => { e.preventDefault(); search(); }}
+          className="relative z-10 mx-2 -mt-14 grid grid-cols-2 gap-x-3 gap-y-1 rounded-3xl border border-border bg-card p-3 shadow-lift sm:mx-6 md:-mt-12 md:grid-cols-4 lg:mx-6 xl:mx-16 lg:grid-cols-[1fr_1.15fr_1.15fr_1.15fr_auto] lg:items-center lg:gap-0 lg:rounded-full lg:p-2.5"
+        >
+          <HeroSelect icon={KeyRound} label="I want to" value={q.category} onChange={(category) => setQ({ ...q, category, price: "" })}
+            options={[["For Sale", "Buy"], ["For Rent", "Rent"], ["For Lease", "Lease"]]} />
+          <HeroSelect icon={MapPin} label="Location" value={q.county} onChange={(county) => setQ({ ...q, county })}
+            options={[["", "Any county"], ...counties.map((c): [string, string] => [c, c])]} />
+          <HeroSelect icon={Home} label="Property type" value={q.type} onChange={(type) => setQ({ ...q, type })}
+            options={[["", "Any type"], ...["Houses", "Apartments", "Land / Plots", "Airbnbs", "Commercial", "Office Spaces", "Shops", "Warehouses", "Farms", "Holiday Homes", "Hotels"].map((t): [string, string] => [t, t])]} />
+          <HeroSelect icon={Wallet} label="Price (KSh)" value={q.price} onChange={(price) => setQ({ ...q, price })}
+            options={[["", "Any price"], ...prices.map(([label]): [string, string] => [label, label])]} />
+          <div className="col-span-2 pt-2 md:col-span-4 lg:col-span-1 lg:pl-2 lg:pt-0">
+            <button type="submit" className="btn-primary btn-primary-hover w-full justify-center lg:!px-7 lg:!py-3.5"><Search className="h-4 w-4" /> Search</button>
+          </div>
+        </form>
       </section>
 
       {/* TRUST STRIP */}
