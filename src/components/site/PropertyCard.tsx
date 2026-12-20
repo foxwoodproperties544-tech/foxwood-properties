@@ -1,11 +1,22 @@
 import { Link } from "@tanstack/react-router";
-import { Bed, Bath, Maximize, MapPin, Heart, GitCompare, ShieldCheck, Star, Compass } from "lucide-react";
+import { ArrowRight, Bed, Bath, Maximize, MapPin, Heart, GitCompare, ShieldCheck, Star, Compass } from "lucide-react";
 import { formatKsh, type Property } from "@/lib/mock-data";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useCompare } from "@/hooks/use-compare";
+import { useListingOwner } from "@/hooks/use-listing-owner";
 import { normalizedPrice } from "@/lib/measure";
 
 import { LatestPriceChangeBadge } from "@/components/property/PriceChangeBadge";
+
+/** First sentence of the description, for the card. */
+export function firstSentence(text: string): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  // Very short pieces are usually abbreviations such as "Approx." or "St.", so keep reading.
+  for (const m of clean.matchAll(/[.!?](?=\s+[^a-z\s]|$)/g)) {
+    if (m.index >= 25 && !/\b(St|Rd|No|Approx|Ltd|Dr|Mr|Mrs|Ave)$/i.test(clean.slice(0, m.index))) return clean.slice(0, m.index + 1);
+  }
+  return clean;
+}
 
 export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: number | null }) {
   const { isFavorite, toggle } = useFavorites();
@@ -13,8 +24,10 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
   const fav = isFavorite(p.id);
   const cmp = has(p.id);
   const perUnit = normalizedPrice(p.price, p.size, p.priceSuffix);
+  const { data: owner } = useListingOwner(p.ownerId);
+  const excerpt = firstSentence(p.description);
   return (
-    <div className="group relative rounded-2xl overflow-hidden bg-card border border-border shadow-soft hover:shadow-glow hover:-translate-y-0.5 transition-all">
+    <div className="group relative h-full rounded-2xl overflow-hidden bg-card border border-border shadow-soft hover:shadow-glow hover:-translate-y-0.5 transition-all">
       <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
         <button
           type="button"
@@ -33,8 +46,8 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
           <GitCompare className="h-4 w-4" />
         </button>
       </div>
-      <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} aria-label={`View details for ${p.title}`} className="block">
-        <div className="relative aspect-[4/3] overflow-hidden">
+      <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} aria-label={`View details for ${p.title}`} className="flex h-full flex-col">
+        <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
           <img src={p.image} alt={p.title} loading="lazy" decoding="async" width={640} height={480} className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500" />
           <div className="absolute top-3 left-3 flex gap-2 flex-wrap max-w-[70%]">
             <span className="rounded-full bg-secondary text-secondary-foreground text-xs font-semibold px-3 py-1">{p.category}</span>
@@ -42,10 +55,21 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
             {p.verified && <span className="inline-flex items-center gap-1 rounded-full bg-primary text-primary-foreground text-xs font-semibold px-3 py-1"><ShieldCheck className="h-3 w-3" /> Verified</span>}
           </div>
         </div>
-        <div className="p-5">
-          <h3 className="font-semibold text-[15px] leading-snug line-clamp-1">{p.title}</h3>
-          <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5" /> {p.area ? `${p.area}, ` : ""}{p.town}
+        <div className="flex flex-1 flex-col p-5">
+          {p.ownerId && owner !== null && (
+            <div className="relative z-[1] -mt-10 mb-3 flex items-end gap-2.5" data-testid="listing-owner">
+              <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border-4 border-card bg-primary-soft text-base font-bold text-primary shadow-soft">
+                {owner?.logo
+                  ? <img src={owner.logo} alt="" loading="lazy" className="h-full w-full bg-white object-contain" />
+                  : owner?.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
+              </span>
+              <span className="min-w-0 truncate pb-0.5 text-xs font-semibold text-foreground/80">{owner?.name}</span>
+            </div>
+          )}
+          <h3 className="font-semibold text-base leading-snug line-clamp-2">{p.title}</h3>
+          {excerpt && <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2">{excerpt}</p>}
+          <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> {[p.area, p.town, p.county].filter((x, i, all) => x && all.indexOf(x) === i).join(", ")}
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-lg font-bold text-primary">
@@ -65,6 +89,9 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
             {typeof distanceKm === "number" && (
               <span className="flex items-center gap-1 text-primary font-semibold"><Compass className="h-4 w-4" /> {distanceKm < 1 ? "<1" : distanceKm.toFixed(1)} km</span>
             )}
+          </div>
+          <div className="mt-auto pt-4">
+            <span className="btn-primary w-full justify-center !py-2.5 text-sm group-hover:brightness-110">View property <ArrowRight className="h-4 w-4" /></span>
           </div>
         </div>
       </Link>

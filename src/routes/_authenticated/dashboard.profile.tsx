@@ -276,12 +276,12 @@ function ProfilePage() {
             </div>
             <div>
               <label className="btn-ghost text-sm cursor-pointer inline-flex items-center gap-2">
-                <Upload className="h-4 w-4" /> {uploading ? "Uploading…" : "Upload photo"}
+                <Upload className="h-4 w-4" /> {uploading ? "Uploading…" : "Upload photo or logo"}
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => {
                   const f = e.target.files?.[0]; if (f) handleAvatarUpload(f);
                 }} />
               </label>
-              <p className="text-xs text-muted-foreground mt-2">Clear face photo works best. Max 4 MB.</p>
+              <p className="text-xs text-muted-foreground mt-2">Use your company logo or a clear photo of your face. It shows on your property cards. Max 4 MB.</p>
             </div>
           </div>
 

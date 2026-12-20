@@ -13,6 +13,8 @@ export type PropertyType =
 
 export interface Property {
   id: string;
+  /** Account that posted the property. */
+  ownerId?: string;
   slug?: string;
   title: string;
   price: number;
