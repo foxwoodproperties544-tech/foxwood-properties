@@ -180,7 +180,7 @@ function GetApp() {
               Scan with your phone camera to open and install
             </p>
             <img
-              src={v("/favicon-192.png")}
+              src={v("/app-192.png")}
               alt={`${BRAND.name} app icon`}
               width={64}
               height={64}

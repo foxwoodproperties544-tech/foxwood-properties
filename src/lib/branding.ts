@@ -6,7 +6,7 @@
  * Bump ICON_VERSION whenever an icon file in /public is replaced — the query
  * string busts browser/PWA caches so existing installs pick up the new artwork.
  */
-export const ICON_VERSION = "9";
+export const ICON_VERSION = "10";
 
 export const BRAND = {
   name: "Foxwood Properties",
@@ -33,8 +33,8 @@ export const BRAND_ICONS: BrandIcon[] = [
   { label: "Favicon (ICO)", path: "/favicon.ico", size: "16/32/48", purpose: "Browser tab (legacy)" },
   { label: "Favicon 16", path: "/favicon-16.png", size: "16×16", purpose: "Browser tab" },
   { label: "Favicon 32", path: "/favicon-32.png", size: "32×32", purpose: "Browser tab / bookmarks" },
-  { label: "App icon 192", path: "/favicon-192.png", size: "192×192", purpose: "Android install prompt" },
-  { label: "App icon 512", path: "/favicon-512.png", size: "512×512", purpose: "Splash screen / store" },
+  { label: "App icon 192", path: "/app-192.png", size: "192×192", purpose: "Android install prompt" },
+  { label: "App icon 512", path: "/app-512.png", size: "512×512", purpose: "Splash screen / store" },
   { label: "Maskable 512", path: "/maskable-512.png", size: "512×512", purpose: "Android adaptive (maskable)" },
   { label: "Apple touch icon", path: "/apple-touch-icon.png", size: "180×180", purpose: "iOS home screen" },
 ];

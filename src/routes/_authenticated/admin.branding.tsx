@@ -129,7 +129,7 @@ function BrandingPage() {
           <div className="rounded-lg border border-border bg-muted/40 p-4">
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Install prompt preview</p>
             <div className="flex items-center gap-3 rounded-lg border border-border bg-background p-3 shadow-sm">
-              <img src={v("/favicon-192.png")} alt="App icon preview" width={48} height={48} className="h-12 w-12 rounded-lg" />
+              <img src={v("/app-192.png")} alt="App icon preview" width={48} height={48} className="h-12 w-12 rounded-lg" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold">{name}</p>
                 <p className="truncate text-xs text-muted-foreground">{tagline}</p>
