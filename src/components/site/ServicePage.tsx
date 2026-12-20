@@ -65,7 +65,7 @@ export function ServicePage({ title, eyebrow, subtitle, heroImage, benefits, pro
         </div>
       </section>
       {directory && (
-        <DirectoryPreview className="pb-16" title={directory.title} categories={directory.categories} initial={8} />
+        <DirectoryPreview className="pb-16" title={directory.title} categories={directory.categories} initial={7} />
       )}
     </>
   );

@@ -249,6 +249,8 @@ function Index() {
         className="py-16 md:py-20"
         title="Property companies in Kenya"
         subtitle="Homes, land, hotels, short stays, estate agencies, surveyors and property lawyers."
+        initial={7}
+        showSponsored
       />
 
       {/* SPONSORED */}

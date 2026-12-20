@@ -27,6 +27,10 @@ export interface DirectoryCompany {
   website?: string;
   /** Only add a logo the company has sent us or agreed to. */
   logo?: string;
+  /** Shown with the gold "Featured" badge because Foxwood chose it. Nobody pays for this. */
+  staffSelected?: boolean;
+  /** Paid places only: 1, 2 or 3 in the "Top companies · Sponsored" row. */
+  sponsoredRank?: 1 | 2 | 3;
   source: { label: string; url: string };
 }
 
@@ -58,6 +62,7 @@ const gazetted = (
 export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   {
     name: "HassConsult Real Estate",
+    staffSelected: true,
     categories: ["Estate agency", "Land"],
     services: "Houses, apartments, land and commercial property for sale and to let",
     address: "ABC Place, Waiyaki Way, Nairobi",
@@ -69,6 +74,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Sarova Hotels & Resorts",
+    staffSelected: true,
     categories: ["Hotels"],
     services: "Hotels, beach resort and safari lodges across Kenya",
     address: "Central Reservations, Valley Road, Nairobi",
@@ -80,6 +86,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Mi Vida Homes",
+    staffSelected: true,
     categories: ["Homes"],
     services: "Apartments, duplexes, villas and townhouses in and around Nairobi",
     address: "1st Floor, Business Park, Garden City, Thika Superhighway, Nairobi",
@@ -91,6 +98,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Tatu City",
+    staffSelected: true,
     categories: ["Land", "Homes"],
     services: "Residential plots, apartments and business space",
     address: "Tatu House, off Ruiru-Kiambu Road, Tatu City",
@@ -101,6 +109,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Knight Frank Kenya",
+    staffSelected: true,
     categories: ["Estate agency", "Valuation", "Property management"],
     services: "Residential and commercial sales, lettings, valuation and property management",
     address: "Nairobi",
@@ -110,6 +119,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Serena Hotels",
+    staffSelected: true,
     categories: ["Hotels"],
     services: "Hotels, beach resort, safari lodges and camps",
     address: "Williamson House, 4th Floor, 4th Ngong Avenue, Nairobi",
@@ -121,6 +131,7 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   },
   {
     name: "Unity Homes",
+    staffSelected: true,
     categories: ["Homes"],
     services: "Apartments and townhouses in Tatu City",
     address: "Tatu City, Ruiru",
@@ -255,3 +266,13 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   gazetted("Value Line Consulting Limited", "P.O. Box 50609-00100, Nairobi"),
   gazetted("Villa Care Limited", "P.O. Box 66331-00100, Nairobi"),
 ];
+
+/** Companies in the paid row, best position first. Empty until a company pays. */
+export const SPONSORED_COMPANIES = DIRECTORY_COMPANIES
+  .filter((c) => c.sponsoredRank)
+  .sort((a, b) => a.sponsoredRank! - b.sponsoredRank!);
+
+/** Shown wherever companies are listed, so visitors know how they were chosen. */
+export const POSITION_NOTE = SPONSORED_COMPANIES.length
+  ? "Companies marked Sponsored paid for their position. Featured companies were chosen by Foxwood staff and did not pay."
+  : "Featured companies were chosen by Foxwood staff and nobody has paid for a position.";

@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Crown, MapPin, Sparkles, Trophy } from "lucide-react";
 import { CompanyBadge } from "./CompanyBadge";
-import { DIRECTORY_COMPANIES, type DirectoryCategory } from "@/lib/business-directory";
+import { CompanyCover } from "./CompanyCover";
+import { whatsappUrl } from "@/lib/support";
+import { DIRECTORY_COMPANIES, POSITION_NOTE, SPONSORED_COMPANIES, type DirectoryCategory } from "@/lib/business-directory";
 
 interface DirectoryPreviewProps {
   title: string;
@@ -13,11 +15,17 @@ interface DirectoryPreviewProps {
   initial?: number;
   /** Set when shown inside another column, so it uses that column's width. */
   embedded?: boolean;
+  /** Show the paid "Top companies" row. It stays hidden until a company has paid. */
+  showSponsored?: boolean;
   className?: string;
 }
 
+const GET_FEATURED = whatsappUrl(
+  "Hello Foxwood Properties. I would like my company to be featured on your website. Please send me the price and details.",
+);
+
 /** Short company cards linking to the full directory. */
-export function DirectoryPreview({ title, subtitle, categories, initial = 12, embedded = false, className = "" }: DirectoryPreviewProps) {
+export function DirectoryPreview({ title, subtitle, categories, initial = 7, embedded = false, showSponsored = false, className = "" }: DirectoryPreviewProps) {
   const [all, setAll] = useState(false);
   const companies = categories
     ? DIRECTORY_COMPANIES.filter((c) => c.categories.some((x) => categories.includes(x)))
@@ -39,25 +47,45 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, em
         </Link>
       </div>
 
-      <ul className={`mt-6 grid gap-3 sm:grid-cols-2 ${embedded ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
+      <ul className={`mt-6 grid gap-4 sm:grid-cols-2 ${embedded ? "" : "lg:grid-cols-3 xl:grid-cols-4"}`}>
         {shown.map((c) => (
           <li key={c.name}>
             <Link
               to="/directory"
               search={{ q: c.name }}
-              className="flex h-full items-start gap-3 rounded-2xl border border-border bg-card p-4 transition hover:border-primary/50 hover:shadow-soft"
+              className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-soft ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border hover:border-primary/50"}`}
             >
-              <CompanyBadge company={c} className="h-12 w-12 text-base" />
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold leading-snug">{c.name}</span>
-                <span className="mt-0.5 block text-xs text-muted-foreground">{c.services}</span>
-                <span className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3 shrink-0 text-primary" /> {c.county} County
+              <CompanyCover company={c} />
+              <span className="flex flex-1 flex-col p-4 pt-9">
+                <span className="block font-semibold leading-snug group-hover:text-primary">{c.name}</span>
+                <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">{c.services}</span>
+                <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
+                  <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                    <span className="truncate">{c.categories[0]} · {c.county}</span>
+                  </span>
+                  {(c.sponsoredRank || c.staffSelected) && (
+                    <span className="shrink-0 font-semibold text-amber-800">{c.sponsoredRank ? "Sponsored" : "Staff selected"}</span>
+                  )}
                 </span>
               </span>
             </Link>
           </li>
         ))}
+        <li>
+          <a
+            href={GET_FEATURED}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex h-full min-h-56 flex-col rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-4 transition hover:shadow-soft"
+          >
+            <Crown className="mx-auto mt-8 h-9 w-9 text-amber-600" />
+            <span className="mt-auto grid h-11 w-11 place-items-center rounded-xl bg-primary-soft text-primary"><Sparkles className="h-5 w-5" /></span>
+            <span className="mt-3 block font-semibold text-slate-900">Featured slot available</span>
+            <span className="mt-1 block text-xs text-slate-600">Promote your property business here.</span>
+            <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Get featured <ArrowRight className="h-4 w-4" /></span>
+          </a>
+        </li>
       </ul>
 
       {companies.length > shown.length && (
@@ -65,8 +93,36 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 12, em
           Show all {companies.length} companies
         </button>
       )}
+
+      {showSponsored && SPONSORED_COMPANIES.length > 0 && (
+        <div className="mt-10">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-amber-800">
+              <Trophy className="h-4 w-4" /> Top companies · Sponsored
+            </h3>
+            <a href={GET_FEATURED} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              Claim a spot <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {SPONSORED_COMPANIES.map((c) => (
+              <li key={c.name} className="relative">
+                <span className="absolute -top-2.5 left-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-900">#{c.sponsoredRank}</span>
+                <Link to="/directory" search={{ q: c.name }} className="flex h-full items-center gap-3 rounded-2xl border border-amber-300 bg-card p-4 pt-5 hover:shadow-soft">
+                  <CompanyBadge company={c} className="h-12 w-12 text-base" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold leading-snug">{c.name}</span>
+                    <span className="block text-xs text-muted-foreground">{c.categories[0]} · {c.county}</span>
+                    <span className="block text-xs font-bold uppercase text-amber-800">Sponsored</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="mt-4 text-xs text-muted-foreground">
-        These companies are not Foxwood partners and nobody has paid for a position. We have not checked their licences.
+        These companies are not Foxwood partners. {POSITION_NOTE} Cover photos are illustrations, not pictures of the company. We have not checked their licences.
       </p>
     </section>
   );

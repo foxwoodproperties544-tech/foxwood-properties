@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { BadgeCheck, Globe, Info, Mail, MapPin, Phone, Search, Trash2 } from "lucide-react";
-import { CompanyBadge } from "@/components/site/CompanyBadge";
+import { CompanyCover } from "@/components/site/CompanyCover";
 import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
@@ -14,6 +14,7 @@ import {
   DIRECTORY_CATEGORIES,
   DIRECTORY_CHECKED_ON,
   DIRECTORY_COMPANIES,
+  POSITION_NOTE,
   type DirectoryCategory,
   type DirectoryCompany,
 } from "@/lib/business-directory";
@@ -86,8 +87,8 @@ function Directory() {
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-primary-soft p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p>
-            These companies are not Foxwood partners. Well-known companies are shown first, and nobody has paid for a
-            position. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
+            These companies are not Foxwood partners. {POSITION_NOTE} Cover photos are
+            illustrations, not pictures of the company. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
             checked on {DIRECTORY_CHECKED_ON}.
           </p>
         </div>
@@ -157,14 +158,11 @@ function Directory() {
 
 function CompanyCard({ company: c }: { company: DirectoryCompany }) {
   return (
-    <li className="flex flex-col rounded-2xl border border-border bg-card p-5">
-      <div className="flex items-start gap-3">
-        <CompanyBadge company={c} />
-        <div className="min-w-0">
-          <h2 className="font-semibold leading-snug">{c.name}</h2>
-          <p className="mt-0.5 text-sm text-muted-foreground">{c.services}</p>
-        </div>
-      </div>
+    <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border"}`}>
+      <CompanyCover company={c} />
+      <div className="flex flex-1 flex-col p-5 pt-10">
+      <h2 className="font-semibold leading-snug">{c.name}</h2>
+      <p className="mt-0.5 text-sm text-muted-foreground">{c.services}</p>
 
       <ul className="mt-4 space-y-2 text-sm">
         <li className="flex items-start gap-2">
@@ -225,6 +223,7 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
             <Trash2 className="h-3.5 w-3.5" /> Remove this listing
           </a>
         </div>
+      </div>
       </div>
     </li>
   );

@@ -511,7 +511,7 @@ function List() {
                 </p>
               </>
             )}
-            <DirectoryPreview key={state.type} embedded className="mt-12" initial={6} {...directoryFor(state.type)} />
+            <DirectoryPreview key={state.type} embedded className="mt-12" initial={5} {...directoryFor(state.type)} />
           </div>
         </div>
       </section>
