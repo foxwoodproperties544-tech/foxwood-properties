@@ -1,3 +1,4 @@
+import { DIRECTORY_COMPANIES, companySlug } from "@/lib/business-directory";
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,6 +67,9 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const entries: SitemapEntry[] = [...staticEntries];
+        for (const c of DIRECTORY_COMPANIES) {
+          entries.push({ path: `/directory/${companySlug(c.name)}`, changefreq: "monthly", priority: "0.5" });
+        }
 
         // Location landing pages (counties + sublocations)
         for (const county of KENYA_COUNTIES) {

@@ -23,11 +23,13 @@ const SLUGS: Record<string, string> = {
 };
 
 /** The company's own logo and cover photo, when we have them. */
-export function companyMedia(name: string): { logo?: string; cover?: string } {
+export function companyMedia(name: string): { logo?: string; cover?: string; photos: string[] } {
   const slug = SLUGS[name];
-  if (!slug) return {};
+  if (!slug) return { photos: [] };
   return {
     logo: files[`../assets/companies/${slug}-logo.png`],
     cover: files[`../assets/companies/${slug}-cover.jpg`],
+    // Photo 1 is the large one at the top of the company's page.
+    photos: [1, 2, 3, 4, 5].map((n) => files[`../assets/companies/${slug}-photo-${n}.jpg`]).filter(Boolean),
   };
 }

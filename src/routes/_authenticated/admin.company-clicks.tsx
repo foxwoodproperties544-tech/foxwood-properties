@@ -46,7 +46,8 @@ function CompanyClicks() {
     const call = count(c.name, "call");
     const website = count(c.name, "website");
     const email = count(c.name, "email");
-    return { name: c.name, call, website, email, total: call + website + email };
+    const enquiry = count(c.name, "enquiry");
+    return { name: c.name, call, website, email, enquiry, total: call + website + email + enquiry };
   }).sort((a, b) => b.total - a.total);
   const total = rows.reduce((n, r) => n + r.total, 0);
 
@@ -57,7 +58,7 @@ function CompanyClicks() {
       </div>
       <h1 className="text-3xl font-bold mt-2">Company clicks</h1>
       <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-        How often visitors pressed a company's phone, website or email in the Services Directory. Each link counts once per visit. Your own presses as admin are not counted.
+        How often visitors pressed a company's phone, website or email, or sent an enquiry from its page. Each link counts once per visit. Your own presses as admin are not counted.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -82,7 +83,8 @@ function CompanyClicks() {
                   <th className="text-right px-3 py-3">Total</th>
                   <th className="text-right px-3 py-3">Phone</th>
                   <th className="text-right px-3 py-3">Website</th>
-                  <th className="text-right px-4 py-3">Email</th>
+                  <th className="text-right px-3 py-3">Email</th>
+                  <th className="text-right px-4 py-3">Enquiries</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -92,7 +94,8 @@ function CompanyClicks() {
                     <td className="px-3 py-3 text-right font-bold text-primary">{r.total}</td>
                     <td className="px-3 py-3 text-right">{r.call}</td>
                     <td className="px-3 py-3 text-right">{r.website}</td>
-                    <td className="px-4 py-3 text-right">{r.email}</td>
+                    <td className="px-3 py-3 text-right">{r.email}</td>
+                    <td className="px-4 py-3 text-right">{r.enquiry}</td>
                   </tr>
                 ))}
               </tbody>

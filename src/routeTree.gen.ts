@@ -21,7 +21,6 @@ import { Route as BlogSubmissionPackagesRouteImport } from './routes/blog-submis
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
-import { Route as DirectoryRouteImport } from './routes/directory'
 import { Route as DisclaimerRouteImport } from './routes/disclaimer'
 import { Route as DueDiligenceRouteImport } from './routes/due-diligence'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -51,6 +50,8 @@ import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevButtonsRouteImport } from './routes/dev.buttons'
 import { Route as DevMenusRouteImport } from './routes/dev.menus'
+import { Route as DirectoryIndexRouteImport } from './routes/directory.index'
+import { Route as DirectorySlugRouteImport } from './routes/directory.$slug'
 import { Route as KenyaIndexRouteImport } from './routes/kenya.index'
 import { Route as KenyaSlugRouteImport } from './routes/kenya.$slug'
 import { Route as LocationsIndexRouteImport } from './routes/locations.index'
@@ -230,11 +231,6 @@ const CookiesRoute = CookiesRouteImport.update({
   path: '/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DirectoryRoute = DirectoryRouteImport.update({
-  id: '/directory',
-  path: '/directory',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DisclaimerRoute = DisclaimerRouteImport.update({
   id: '/disclaimer',
   path: '/disclaimer',
@@ -380,6 +376,16 @@ const DevButtonsRoute = DevButtonsRouteImport.update({
 const DevMenusRoute = DevMenusRouteImport.update({
   id: '/dev/menus',
   path: '/dev/menus',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectoryIndexRoute = DirectoryIndexRouteImport.update({
+  id: '/directory/',
+  path: '/directory/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DirectorySlugRoute = DirectorySlugRouteImport.update({
+  id: '/directory/$slug',
+  path: '/directory/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KenyaIndexRoute = KenyaIndexRouteImport.update({
@@ -1069,7 +1075,6 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1097,6 +1102,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
+  '/directory/$slug': typeof DirectorySlugRoute
   '/kenya/$slug': typeof KenyaSlugRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
@@ -1114,6 +1120,7 @@ export interface FileRoutesByFullPath {
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/directory/': typeof DirectoryIndexRoute
   '/kenya/': typeof KenyaIndexRoute
   '/locations/': typeof LocationsIndexRoute
   '/properties/': typeof PropertiesIndexRoute
@@ -1230,7 +1237,6 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1257,6 +1263,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
+  '/directory/$slug': typeof DirectorySlugRoute
   '/kenya/$slug': typeof KenyaSlugRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
@@ -1274,6 +1281,7 @@ export interface FileRoutesByTo {
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents': typeof AgentsIndexRoute
   '/blog': typeof BlogIndexRoute
+  '/directory': typeof DirectoryIndexRoute
   '/kenya': typeof KenyaIndexRoute
   '/locations': typeof LocationsIndexRoute
   '/properties': typeof PropertiesIndexRoute
@@ -1387,7 +1395,6 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
-  '/directory': typeof DirectoryRoute
   '/disclaimer': typeof DisclaimerRoute
   '/due-diligence': typeof DueDiligenceRoute
   '/faq': typeof FaqRoute
@@ -1415,6 +1422,7 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
+  '/directory/$slug': typeof DirectorySlugRoute
   '/kenya/$slug': typeof KenyaSlugRoute
   '/properties/$id': typeof PropertiesIdRoute
   '/property-requests/$slug': typeof PropertyRequestsSlugRoute
@@ -1432,6 +1440,7 @@ export interface FileRoutesById {
   '/team/mary-nzioka': typeof TeamMaryNziokaRoute
   '/agents/': typeof AgentsIndexRoute
   '/blog/': typeof BlogIndexRoute
+  '/directory/': typeof DirectoryIndexRoute
   '/kenya/': typeof KenyaIndexRoute
   '/locations/': typeof LocationsIndexRoute
   '/properties/': typeof PropertiesIndexRoute
@@ -1550,7 +1559,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
-    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1578,6 +1586,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
+    | '/directory/$slug'
     | '/kenya/$slug'
     | '/properties/$id'
     | '/property-requests/$slug'
@@ -1595,6 +1604,7 @@ export interface FileRouteTypes {
     | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
+    | '/directory/'
     | '/kenya/'
     | '/locations/'
     | '/properties/'
@@ -1711,7 +1721,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
-    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1738,6 +1747,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
+    | '/directory/$slug'
     | '/kenya/$slug'
     | '/properties/$id'
     | '/property-requests/$slug'
@@ -1755,6 +1765,7 @@ export interface FileRouteTypes {
     | '/team/mary-nzioka'
     | '/agents'
     | '/blog'
+    | '/directory'
     | '/kenya'
     | '/locations'
     | '/properties'
@@ -1867,7 +1878,6 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookies'
-    | '/directory'
     | '/disclaimer'
     | '/due-diligence'
     | '/faq'
@@ -1895,6 +1905,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
+    | '/directory/$slug'
     | '/kenya/$slug'
     | '/properties/$id'
     | '/property-requests/$slug'
@@ -1912,6 +1923,7 @@ export interface FileRouteTypes {
     | '/team/mary-nzioka'
     | '/agents/'
     | '/blog/'
+    | '/directory/'
     | '/kenya/'
     | '/locations/'
     | '/properties/'
@@ -2030,7 +2042,6 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
-  DirectoryRoute: typeof DirectoryRoute
   DisclaimerRoute: typeof DisclaimerRoute
   DueDiligenceRoute: typeof DueDiligenceRoute
   FaqRoute: typeof FaqRoute
@@ -2054,6 +2065,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   DevButtonsRoute: typeof DevButtonsRoute
   DevMenusRoute: typeof DevMenusRoute
+  DirectorySlugRoute: typeof DirectorySlugRoute
   KenyaSlugRoute: typeof KenyaSlugRoute
   PropertiesIdRoute: typeof PropertiesIdRoute
   PropertyRequestsSlugRoute: typeof PropertyRequestsSlugRoute
@@ -2071,6 +2083,7 @@ export interface RootRouteChildren {
   TeamMaryNziokaRoute: typeof TeamMaryNziokaRoute
   AgentsIndexRoute: typeof AgentsIndexRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  DirectoryIndexRoute: typeof DirectoryIndexRoute
   KenyaIndexRoute: typeof KenyaIndexRoute
   LocationsIndexRoute: typeof LocationsIndexRoute
   PropertiesIndexRoute: typeof PropertiesIndexRoute
@@ -2171,13 +2184,6 @@ declare module '@tanstack/react-router' {
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/directory': {
-      id: '/directory'
-      path: '/directory'
-      fullPath: '/directory'
-      preLoaderRoute: typeof DirectoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/disclaimer': {
@@ -2381,6 +2387,20 @@ declare module '@tanstack/react-router' {
       path: '/dev/menus'
       fullPath: '/dev/menus'
       preLoaderRoute: typeof DevMenusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory/': {
+      id: '/directory/'
+      path: '/directory'
+      fullPath: '/directory/'
+      preLoaderRoute: typeof DirectoryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/directory/$slug': {
+      id: '/directory/$slug'
+      path: '/directory/$slug'
+      fullPath: '/directory/$slug'
+      preLoaderRoute: typeof DirectorySlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kenya/': {
@@ -3516,7 +3536,6 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
-  DirectoryRoute: DirectoryRoute,
   DisclaimerRoute: DisclaimerRoute,
   DueDiligenceRoute: DueDiligenceRoute,
   FaqRoute: FaqRoute,
@@ -3540,6 +3559,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   DevButtonsRoute: DevButtonsRoute,
   DevMenusRoute: DevMenusRoute,
+  DirectorySlugRoute: DirectorySlugRoute,
   KenyaSlugRoute: KenyaSlugRoute,
   PropertiesIdRoute: PropertiesIdRoute,
   PropertyRequestsSlugRoute: PropertyRequestsSlugRoute,
@@ -3557,6 +3577,7 @@ const rootRouteChildren: RootRouteChildren = {
   TeamMaryNziokaRoute: TeamMaryNziokaRoute,
   AgentsIndexRoute: AgentsIndexRoute,
   BlogIndexRoute: BlogIndexRoute,
+  DirectoryIndexRoute: DirectoryIndexRoute,
   KenyaIndexRoute: KenyaIndexRoute,
   LocationsIndexRoute: LocationsIndexRoute,
   PropertiesIndexRoute: PropertiesIndexRoute,

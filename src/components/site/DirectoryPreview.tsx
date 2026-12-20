@@ -4,7 +4,7 @@ import { ArrowRight, Crown, MapPin, Sparkles, Trophy } from "lucide-react";
 import { CompanyBadge } from "./CompanyBadge";
 import { CompanyCover } from "./CompanyCover";
 import { whatsappUrl } from "@/lib/support";
-import { DIRECTORY_COMPANIES, POSITION_NOTE, SPONSORED_COMPANIES, type DirectoryCategory } from "@/lib/business-directory";
+import { DIRECTORY_COMPANIES, POSITION_NOTE, SPONSORED_COMPANIES, companySlug, type DirectoryCategory } from "@/lib/business-directory";
 
 interface DirectoryPreviewProps {
   title: string;
@@ -17,6 +17,8 @@ interface DirectoryPreviewProps {
   embedded?: boolean;
   /** Show the paid "Top companies" row. It stays hidden until a company has paid. */
   showSponsored?: boolean;
+  /** Company to leave out, such as the one whose page this is on. */
+  exclude?: string;
   className?: string;
 }
 
@@ -25,11 +27,11 @@ const GET_FEATURED = whatsappUrl(
 );
 
 /** Short company cards linking to the full directory. */
-export function DirectoryPreview({ title, subtitle, categories, initial = 7, embedded = false, showSponsored = false, className = "" }: DirectoryPreviewProps) {
+export function DirectoryPreview({ title, subtitle, categories, initial = 7, embedded = false, showSponsored = false, exclude, className = "" }: DirectoryPreviewProps) {
   const [all, setAll] = useState(false);
-  const companies = categories
-    ? DIRECTORY_COMPANIES.filter((c) => c.categories.some((x) => categories.includes(x)))
-    : DIRECTORY_COMPANIES;
+  const companies = DIRECTORY_COMPANIES.filter(
+    (c) => c.name !== exclude && (!categories || c.categories.some((x) => categories.includes(x))),
+  );
   if (companies.length === 0) return null;
   const shown = all ? companies : companies.slice(0, initial);
   const service = categories?.length === 1 ? categories[0] : undefined;
@@ -51,8 +53,8 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
         {shown.map((c) => (
           <li key={c.name}>
             <Link
-              to="/directory"
-              search={{ q: c.name }}
+              to="/directory/$slug"
+              params={{ slug: companySlug(c.name) }}
               className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-soft ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border hover:border-primary/50"}`}
             >
               <CompanyCover company={c} />
@@ -108,7 +110,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
             {SPONSORED_COMPANIES.map((c) => (
               <li key={c.name} className="relative">
                 <span className="absolute -top-2.5 left-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-900">#{c.sponsoredRank}</span>
-                <Link to="/directory" search={{ q: c.name }} className="flex h-full items-center gap-3 rounded-2xl border border-amber-300 bg-card p-4 pt-5 hover:shadow-soft">
+                <Link to="/directory/$slug" params={{ slug: companySlug(c.name) }} className="flex h-full items-center gap-3 rounded-2xl border border-amber-300 bg-card p-4 pt-5 hover:shadow-soft">
                   <CompanyBadge company={c} className="h-12 w-12 text-base" />
                   <span className="min-w-0">
                     <span className="block font-semibold leading-snug">{c.name}</span>

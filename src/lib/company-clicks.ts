@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type CompanyClickAction = "call" | "email" | "website";
+export type CompanyClickAction = "call" | "email" | "website" | "enquiry";
 
 /**
  * Counts a press on a directory company's phone, email or website link.

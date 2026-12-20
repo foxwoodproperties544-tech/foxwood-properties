@@ -1,20 +1,21 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { BadgeCheck, Globe, Info, Mail, MapPin, Phone, Search, Trash2 } from "lucide-react";
+import { ArrowRight, BadgeCheck, Globe, Info, Mail, MapPin, Phone, Search } from "lucide-react";
 import { CompanyCover } from "@/components/site/CompanyCover";
 import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
 import { trackCompanyClick } from "@/lib/company-clicks";
-import { trackSupportClick, whatsappUrl } from "@/lib/support";
 import {
   DIRECTORY_CATEGORIES,
   DIRECTORY_CHECKED_ON,
   DIRECTORY_COMPANIES,
   POSITION_NOTE,
+  claimUrl,
+  companySlug,
   type DirectoryCategory,
   type DirectoryCompany,
 } from "@/lib/business-directory";
@@ -31,7 +32,7 @@ const searchSchema = z.object({
   service: fallback(z.enum(DIRECTORY_CATEGORIES).optional(), undefined),
 });
 
-export const Route = createFileRoute("/directory")({
+export const Route = createFileRoute("/directory/")({
   validateSearch: zodValidator(searchSchema),
   head: () => ({
     meta: [
@@ -49,11 +50,6 @@ export const Route = createFileRoute("/directory")({
   }),
   component: Directory,
 });
-
-const claimText = (name: string) =>
-  `Hello Foxwood Properties. I represent ${name} and I would like to claim our listing in your directory: ${CANON}`;
-const removeText = (name: string) =>
-  `Hello Foxwood Properties. Please remove ${name} from your directory: ${CANON}`;
 
 function Directory() {
   const search = Route.useSearch();
@@ -143,7 +139,7 @@ function Directory() {
         <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">Is your company listed here?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            You can claim your listing for free, add your logo, correct your details or ask us to remove it. Use the buttons on your listing to
+            You can claim your listing for free, add your logo, correct your details or ask us to remove it. Open your company and use the buttons there to
             message us on WhatsApp, or email{" "}
             <a href={`mailto:${EMAIL}`} className="font-semibold text-primary hover:underline">
               {EMAIL}
@@ -157,11 +153,12 @@ function Directory() {
 }
 
 function CompanyCard({ company: c }: { company: DirectoryCompany }) {
+  const page = { to: "/directory/$slug", params: { slug: companySlug(c.name) } } as const;
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border"}`}>
-      <CompanyCover company={c} />
+      <Link {...page} tabIndex={-1} aria-hidden="true"><CompanyCover company={c} /></Link>
       <div className="flex flex-1 flex-col p-5 pt-10">
-      <h2 className="font-semibold leading-snug">{c.name}</h2>
+      <h2 className="font-semibold leading-snug"><Link {...page} className="hover:text-primary">{c.name}</Link></h2>
       <p className="mt-0.5 text-sm text-muted-foreground">{c.services}</p>
 
       <ul className="mt-4 space-y-2 text-sm">
@@ -192,35 +189,12 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
       </ul>
 
       <div className="mt-auto pt-4">
-        <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-          Is this your company? You can claim this listing.
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Source:{" "}
-          <a href={c.source.url} target="_blank" rel="noopener noreferrer nofollow" className="underline hover:text-primary">
-            {c.source.label}
-          </a>
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <a
-            href={whatsappUrl(claimText(c.name))}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Claim ${c.name}`}
-            onClick={() => trackSupportClick("whatsapp", "generic")}
-            className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
+        <div className="flex flex-wrap gap-2">
+          <Link {...page} aria-label={`View details of ${c.name}`} className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
+            View details <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <a href={claimUrl(c.name)} target="_blank" rel="noopener noreferrer" aria-label={`Claim ${c.name}`} className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-3 py-2.5 text-xs font-bold text-slate-900 hover:bg-amber-300">
             <BadgeCheck className="h-3.5 w-3.5" /> Claim this business
-          </a>
-          <a
-            href={whatsappUrl(removeText(c.name))}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Remove ${c.name}`}
-            onClick={() => trackSupportClick("whatsapp", "generic")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-semibold hover:border-primary/50"
-          >
-            <Trash2 className="h-3.5 w-3.5" /> Remove this listing
           </a>
         </div>
       </div>

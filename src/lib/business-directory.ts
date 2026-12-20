@@ -1,3 +1,5 @@
+import { whatsappUrl } from "@/lib/support";
+
 // Property service companies shown on /directory.
 // Facts only, taken from each company's own page or the official Kenya Gazette.
 // Logos and photos live in company-media.ts. Do not add reviews or words such as "verified" or "licensed":
@@ -274,3 +276,16 @@ export const SPONSORED_COMPANIES = DIRECTORY_COMPANIES
 export const POSITION_NOTE = SPONSORED_COMPANIES.length
   ? "Companies marked Sponsored paid for their position. Featured companies were chosen by Foxwood staff and did not pay."
   : "Featured companies were chosen by Foxwood staff and nobody has paid for a position.";
+
+/** Web address part for a company's own page, e.g. "mi-vida-homes". */
+export const companySlug = (name: string) =>
+  name.toLowerCase().replace(/&/g, " and ").replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const BY_SLUG = new Map(DIRECTORY_COMPANIES.map((c) => [companySlug(c.name), c]));
+export const companyBySlug = (slug: string) => BY_SLUG.get(slug);
+
+const pageUrl = (name: string) => `https://www.foxwoodproperties.co.ke/directory/${companySlug(name)}`;
+export const claimUrl = (name: string) =>
+  whatsappUrl(`Hello Foxwood Properties. I represent ${name} and I would like to claim our listing: ${pageUrl(name)}`);
+export const removeUrl = (name: string) =>
+  whatsappUrl(`Hello Foxwood Properties. Please remove ${name} from your directory: ${pageUrl(name)}`);
