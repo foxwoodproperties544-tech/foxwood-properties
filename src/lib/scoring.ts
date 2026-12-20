@@ -33,10 +33,8 @@ export type InvestmentFactor = {
 
 export type InvestmentRating = { factor_key: string; value: number };
 
-const LAND_TYPES = ["land", "plot", "plots", "land / plots", "farm", "farms"];
-
 export function isLandType(type?: string | null) {
-  return LAND_TYPES.includes((type ?? "").toLowerCase().trim());
+  return /land|plot|farm/i.test(type ?? "");
 }
 
 export async function fetchVerificationCriteria(): Promise<VerificationCriterion[]> {

@@ -6,6 +6,7 @@ import { useRoles } from "@/hooks/use-role";
 import type { DbPropertyRow } from "@/lib/properties";
 import { formatKsh } from "@/lib/mock-data";
 import { CheckCircle2, XCircle, Trash2, ExternalLink, ShieldCheck, Clock, EyeOff, Eye, Star } from "lucide-react";
+import { VerificationChecksDialog } from "@/components/admin/VerificationChecksDialog";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
@@ -59,16 +60,7 @@ function Admin() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const toggleVerified = useMutation({
-    mutationFn: async ({ id, on }: { id: string; on: boolean }) => {
-      const { error } = await supabase.from("properties").update({
-        verified: on, verified_at: on ? new Date().toISOString() : null, verified_by: on ? user!.id : null,
-      }).eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => { toast.success("Verification updated"); qc.invalidateQueries({ queryKey: ["admin-properties"] }); },
-    onError: (e: any) => toast.error(e.message),
-  });
+  const [checking, setChecking] = useState<{ id: string; title: string; property_type: string } | null>(null);
 
   const del = useMutation({
     mutationFn: async (id: string) => {
@@ -99,6 +91,7 @@ function Admin() {
       </div>
 
       <AdminMfaNudge />
+      <VerificationChecksDialog property={checking} onClose={() => setChecking(null)} />
 
 
       <div className="mt-6 flex gap-2 border-b border-border">
@@ -153,9 +146,9 @@ function Admin() {
                       className={`btn-ghost !px-3 !py-2 ${(p as any).is_featured ? "text-secondary" : ""}`}
                       title={(p as any).is_featured ? "Unfeature" : "Feature"}><Star className={`h-4 w-4 ${(p as any).is_featured ? "fill-current" : ""}`} /></button>
                   )}
-                  <button onClick={() => toggleVerified.mutate({ id: p.id, on: !(p as any).verified })}
+                  <button onClick={() => setChecking({ id: p.id, title: p.title, property_type: p.property_type })}
                     className={`btn-ghost !px-3 !py-2 ${(p as any).verified ? "text-primary" : ""}`}
-                    title={(p as any).verified ? "Unverify" : "Verify"}><ShieldCheck className="h-4 w-4" /></button>
+                    title="Verification checks"><ShieldCheck className="h-4 w-4" /> {(p as any).verified ? "Verified" : "Checks"}</button>
                   <button onClick={() => confirm("Delete this listing permanently?") && del.mutate(p.id)}
                     className="btn-ghost !px-3 !py-2 text-destructive" title="Delete"><Trash2 className="h-4 w-4" /></button>
                 </div>

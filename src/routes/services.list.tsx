@@ -28,7 +28,7 @@ function Page() {
       heroImage={hero}
       cta={<Link to="/dashboard/new" className="btn-secondary !py-2.5 !px-5 text-sm"><PlusCircle className="h-4 w-4" /> Post a listing</Link>}
       benefits={[
-        { title: "Free to list", text: "Post basic listings at no cost — pay only for boosts." },
+        { title: "Affordable packages", text: "From KSh 500 for two listings. Bigger packages add more listings and photos." },
         { title: "Reach buyers fast", text: "Featured on Foxwood, socials and partner channels." },
         { title: "Owner dashboard", text: "Track views, favorites and inquiries in real time." },
         { title: "Verification", text: "Verified badge builds trust with serious buyers." },

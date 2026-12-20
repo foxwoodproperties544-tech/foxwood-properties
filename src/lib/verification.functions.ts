@@ -45,7 +45,7 @@ export const decideVerification = createServerFn({ method: "POST" })
     if (!isAdmin) throw new Error("Forbidden");
 
     const { data: req } = await context.supabase
-      .from("verification_requests").select("id,property_id").eq("id", data.requestId).maybeSingle();
+      .from("verification_requests").select("id,property_id,id_document_url,title_deed_url").eq("id", data.requestId).maybeSingle();
     if (!req) throw new Error("Request not found");
 
     await context.supabase.from("verification_requests").update({
@@ -56,9 +56,16 @@ export const decideVerification = createServerFn({ method: "POST" })
     }).eq("id", data.requestId);
 
     if (data.approve && req.property_id) {
-      await context.supabase.from("properties").update({
-        verified: true, verified_at: new Date().toISOString(), verified_by: context.userId,
-      }).eq("id", req.property_id);
+      // Record what was reviewed; the database turns the Verified badge on from these checks.
+      const keys = ["ownership", ...(req.title_deed_url ? ["title_deed"] : []), ...(req.id_document_url ? ["agent_identity"] : [])];
+      const { error } = await context.supabase.from("property_verification_checks").upsert(
+        keys.map((criterion_key) => ({
+          property_id: req.property_id!, criterion_key, passed: true,
+          checked_by: context.userId, checked_at: new Date().toISOString(),
+        })),
+        { onConflict: "property_id,criterion_key" },
+      );
+      if (error) throw error;
     }
 
     const { writeAudit } = await import("./audit.server");

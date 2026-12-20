@@ -32,11 +32,20 @@ export function VerificationScoreCard({ propertyId, propertyType, compact }: Pro
   if (!enabled || !data || data.total === 0) return null;
   const { score, applicable, passedKeys } = data;
 
-  if (compact) {
+  if (compact && passedKeys.size > 0) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft text-primary text-xs font-semibold px-2.5 py-1">
         <ShieldCheck className="h-3.5 w-3.5" /> {score}/100 verified
       </span>
+    );
+  }
+
+  if (passedKeys.size === 0) {
+    return (
+      <p className="flex items-start gap-2 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        Foxwood has not yet checked the documents for this property. View it in person and confirm ownership before paying any money.
+      </p>
     );
   }
 
