@@ -122,7 +122,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
         </div>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        These companies are not Foxwood partners. {POSITION_NOTE} Cover photos are illustrations, not pictures of the company. We have not checked their licences.
+        {POSITION_NOTE} Logos and company photos belong to the companies shown. Where we have no company photo, the cover is an illustration. We have not checked their licences.
       </p>
     </section>
   );

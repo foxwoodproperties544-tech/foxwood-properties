@@ -87,8 +87,8 @@ function Directory() {
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-primary-soft p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p>
-            These companies are not Foxwood partners. {POSITION_NOTE} Cover photos are
-            illustrations, not pictures of the company. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
+            {POSITION_NOTE} Logos and company photos belong to the companies shown. Where we have no company photo, the
+            cover is an illustration. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
             checked on {DIRECTORY_CHECKED_ON}.
           </p>
         </div>
@@ -193,7 +193,7 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
 
       <div className="mt-auto pt-4">
         <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-          Not yet claimed. This company is not a Foxwood partner.
+          Is this your company? You can claim this listing.
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           Source:{" "}

@@ -1,6 +1,6 @@
 // Property service companies shown on /directory.
 // Facts only, taken from each company's own page or the official Kenya Gazette.
-// Do not add photos, logos, reviews, or words such as "verified" or "licensed":
+// Logos and photos live in company-media.ts. Do not add reviews or words such as "verified" or "licensed":
 // licences have not been checked. To remove a company, delete its entry.
 
 export const DIRECTORY_CATEGORIES = [
@@ -25,8 +25,6 @@ export interface DirectoryCompany {
   phone?: string;
   email?: string;
   website?: string;
-  /** Only add a logo the company has sent us or agreed to. */
-  logo?: string;
   /** Shown with the gold "Featured" badge because Foxwood chose it. Nobody pays for this. */
   staffSelected?: boolean;
   /** Paid places only: 1, 2 or 3 in the "Top companies · Sponsored" row. */

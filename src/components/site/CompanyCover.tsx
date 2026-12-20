@@ -1,5 +1,6 @@
 import { Crown } from "lucide-react";
 import { DIRECTORY_COMPANIES, type DirectoryCategory, type DirectoryCompany } from "@/lib/business-directory";
+import { companyMedia } from "@/lib/company-media";
 import { CompanyBadge } from "./CompanyBadge";
 import airbnb from "@/assets/covers/airbnb.jpg";
 import cosy from "@/assets/covers/cosy.jpg";
@@ -16,7 +17,7 @@ import rooftops from "@/assets/covers/rooftops.jpg";
 import skyline from "@/assets/covers/skyline.jpg";
 import villa from "@/assets/covers/villa.jpg";
 
-// Foxwood's own illustrations. Never put a company's photo here without its agreement.
+// Foxwood's own illustrations, used when we have no photo from the company.
 const COVERS: Record<DirectoryCategory, string[]> = {
   Homes: [modern, villa, estate],
   Land: [field, rooftops, dusk],
@@ -43,14 +44,14 @@ for (const c of DIRECTORY_COMPANIES) {
 export function CompanyCover({ company: c }: { company: DirectoryCompany }) {
   return (
     <span className="relative block">
-      <img src={COVER_BY_NAME.get(c.name)} alt="" width={640} height={288} loading="lazy" decoding="async" className="h-28 w-full object-cover" />
+      <img src={companyMedia(c.name).cover ?? COVER_BY_NAME.get(c.name)} alt="" width={640} height={288} loading="lazy" decoding="async" className="h-28 w-full object-cover" />
       {(c.staffSelected || c.sponsoredRank) && (
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-900 shadow-sm">
           <Crown className="h-3 w-3" /> Featured
         </span>
       )}
       <span className="absolute -bottom-6 left-4 rounded-2xl bg-card p-1 shadow-sm">
-        <CompanyBadge company={c} className="h-12 w-12 text-base" />
+        <CompanyBadge company={c} className="h-14 w-14 text-lg" />
       </span>
     </span>
   );
