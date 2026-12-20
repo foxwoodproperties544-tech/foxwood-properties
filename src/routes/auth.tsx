@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, useRouter, Link } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { takeNext } from "@/lib/after-sign-in";
 import { friendlyAuthError, useGoogleSignInEnabled } from "@/lib/auth-helpers";
 import { Building2, User } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
@@ -75,7 +76,7 @@ function AuthPage() {
             localStorage.removeItem("foxwood_ref");
           }
         } catch {}
-        navigate({ to: "/dashboard" });
+        navigate({ to: (takeNext() ?? "/dashboard") as any });
       }
     });
   }, [navigate]);
@@ -136,12 +137,12 @@ function AuthPage() {
             .from("user_roles").select("role").eq("user_id", signedIn.user.id);
           const canList = !!rolesError || (roles ?? []).some((r) => r.role === "agent" || r.role === "admin");
           router.invalidate();
-          navigate({ to: canList ? "/dashboard" : "/dashboard/become-agent" });
+          navigate({ to: (takeNext() ?? (canList ? "/dashboard" : "/dashboard/become-agent")) as any });
           return;
         }
       }
       router.invalidate();
-      navigate({ to: accountType === "customer" ? "/dashboard/account" : "/dashboard" });
+      navigate({ to: (takeNext() ?? (accountType === "customer" ? "/dashboard/account" : "/dashboard")) as any });
     } catch (err: any) {
       setFormError(friendlyAuthError(err));
     } finally {

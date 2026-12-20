@@ -80,6 +80,7 @@ import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBlogPackagesRouteImport } from './routes/_authenticated/admin.blog-packages'
 import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
+import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
 import { Route as AuthenticatedAdminCompanyClicksRouteImport } from './routes/_authenticated/admin.company-clicks'
 import { Route as AuthenticatedAdminDeletionRequestsRouteImport } from './routes/_authenticated/admin.deletion-requests'
 import { Route as AuthenticatedAdminKycRouteImport } from './routes/_authenticated/admin.kyc'
@@ -115,6 +116,8 @@ import { Route as AuthenticatedDashboardBlogRouteImport } from './routes/_authen
 import { Route as AuthenticatedDashboardBookingsRouteImport } from './routes/_authenticated/dashboard.bookings'
 import { Route as AuthenticatedDashboardBulkImportRouteImport } from './routes/_authenticated/dashboard.bulk-import'
 import { Route as AuthenticatedDashboardBuyerRouteImport } from './routes/_authenticated/dashboard.buyer'
+import { Route as AuthenticatedDashboardClaimCompanyRouteImport } from './routes/_authenticated/dashboard.claim-company'
+import { Route as AuthenticatedDashboardCompanyPageRouteImport } from './routes/_authenticated/dashboard.company-page'
 import { Route as AuthenticatedDashboardCrmRouteImport } from './routes/_authenticated/dashboard.crm'
 import { Route as AuthenticatedDashboardCrmSettingsRouteImport } from './routes/_authenticated/dashboard.crm-settings'
 import { Route as AuthenticatedDashboardInquiriesRouteImport } from './routes/_authenticated/dashboard.inquiries'
@@ -533,6 +536,12 @@ const AuthenticatedAdminBrandingRoute =
     path: '/branding',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminCompaniesRoute =
+  AuthenticatedAdminCompaniesRouteImport.update({
+    id: '/companies',
+    path: '/companies',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminCompanyClicksRoute =
   AuthenticatedAdminCompanyClicksRouteImport.update({
     id: '/company-clicks',
@@ -738,6 +747,18 @@ const AuthenticatedDashboardBuyerRoute =
   AuthenticatedDashboardBuyerRouteImport.update({
     id: '/dashboard/buyer',
     path: '/dashboard/buyer',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardClaimCompanyRoute =
+  AuthenticatedDashboardClaimCompanyRouteImport.update({
+    id: '/dashboard/claim-company',
+    path: '/dashboard/claim-company',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedDashboardCompanyPageRoute =
+  AuthenticatedDashboardCompanyPageRouteImport.update({
+    id: '/dashboard/company-page',
+    path: '/dashboard/company-page',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedDashboardCrmRoute =
@@ -1133,6 +1154,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -1167,6 +1189,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
   '/dashboard/buyer': typeof AuthenticatedDashboardBuyerRoute
+  '/dashboard/claim-company': typeof AuthenticatedDashboardClaimCompanyRoute
+  '/dashboard/company-page': typeof AuthenticatedDashboardCompanyPageRoute
   '/dashboard/crm': typeof AuthenticatedDashboardCrmRoute
   '/dashboard/crm-settings': typeof AuthenticatedDashboardCrmSettingsRoute
   '/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
@@ -1294,6 +1318,7 @@ export interface FileRoutesByTo {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -1327,6 +1352,8 @@ export interface FileRoutesByTo {
   '/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
   '/dashboard/buyer': typeof AuthenticatedDashboardBuyerRoute
+  '/dashboard/claim-company': typeof AuthenticatedDashboardClaimCompanyRoute
+  '/dashboard/company-page': typeof AuthenticatedDashboardCompanyPageRoute
   '/dashboard/crm': typeof AuthenticatedDashboardCrmRoute
   '/dashboard/crm-settings': typeof AuthenticatedDashboardCrmSettingsRoute
   '/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
@@ -1453,6 +1480,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/_authenticated/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
   '/_authenticated/admin/kyc': typeof AuthenticatedAdminKycRoute
@@ -1487,6 +1515,8 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/bookings': typeof AuthenticatedDashboardBookingsRoute
   '/_authenticated/dashboard/bulk-import': typeof AuthenticatedDashboardBulkImportRoute
   '/_authenticated/dashboard/buyer': typeof AuthenticatedDashboardBuyerRoute
+  '/_authenticated/dashboard/claim-company': typeof AuthenticatedDashboardClaimCompanyRoute
+  '/_authenticated/dashboard/company-page': typeof AuthenticatedDashboardCompanyPageRoute
   '/_authenticated/dashboard/crm': typeof AuthenticatedDashboardCrmRoute
   '/_authenticated/dashboard/crm-settings': typeof AuthenticatedDashboardCrmSettingsRoute
   '/_authenticated/dashboard/inquiries': typeof AuthenticatedDashboardInquiriesRoute
@@ -1617,6 +1647,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/companies'
     | '/admin/company-clicks'
     | '/admin/deletion-requests'
     | '/admin/kyc'
@@ -1651,6 +1682,8 @@ export interface FileRouteTypes {
     | '/dashboard/bookings'
     | '/dashboard/bulk-import'
     | '/dashboard/buyer'
+    | '/dashboard/claim-company'
+    | '/dashboard/company-page'
     | '/dashboard/crm'
     | '/dashboard/crm-settings'
     | '/dashboard/inquiries'
@@ -1778,6 +1811,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/companies'
     | '/admin/company-clicks'
     | '/admin/deletion-requests'
     | '/admin/kyc'
@@ -1811,6 +1845,8 @@ export interface FileRouteTypes {
     | '/dashboard/bookings'
     | '/dashboard/bulk-import'
     | '/dashboard/buyer'
+    | '/dashboard/claim-company'
+    | '/dashboard/company-page'
     | '/dashboard/crm'
     | '/dashboard/crm-settings'
     | '/dashboard/inquiries'
@@ -1936,6 +1972,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/blog-packages'
     | '/_authenticated/admin/branding'
+    | '/_authenticated/admin/companies'
     | '/_authenticated/admin/company-clicks'
     | '/_authenticated/admin/deletion-requests'
     | '/_authenticated/admin/kyc'
@@ -1970,6 +2007,8 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/bookings'
     | '/_authenticated/dashboard/bulk-import'
     | '/_authenticated/dashboard/buyer'
+    | '/_authenticated/dashboard/claim-company'
+    | '/_authenticated/dashboard/company-page'
     | '/_authenticated/dashboard/crm'
     | '/_authenticated/dashboard/crm-settings'
     | '/_authenticated/dashboard/inquiries'
@@ -2599,6 +2638,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/companies': {
+      id: '/_authenticated/admin/companies'
+      path: '/companies'
+      fullPath: '/admin/companies'
+      preLoaderRoute: typeof AuthenticatedAdminCompaniesRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/company-clicks': {
       id: '/_authenticated/admin/company-clicks'
       path: '/company-clicks'
@@ -2842,6 +2888,20 @@ declare module '@tanstack/react-router' {
       path: '/dashboard/buyer'
       fullPath: '/dashboard/buyer'
       preLoaderRoute: typeof AuthenticatedDashboardBuyerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/claim-company': {
+      id: '/_authenticated/dashboard/claim-company'
+      path: '/dashboard/claim-company'
+      fullPath: '/dashboard/claim-company'
+      preLoaderRoute: typeof AuthenticatedDashboardClaimCompanyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard/company-page': {
+      id: '/_authenticated/dashboard/company-page'
+      path: '/dashboard/company-page'
+      fullPath: '/dashboard/company-page'
+      preLoaderRoute: typeof AuthenticatedDashboardCompanyPageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard/crm': {
@@ -3241,6 +3301,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminBlogPackagesRoute: typeof AuthenticatedAdminBlogPackagesRoute
   AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
+  AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompanyClicksRoute: typeof AuthenticatedAdminCompanyClicksRoute
   AuthenticatedAdminDeletionRequestsRoute: typeof AuthenticatedAdminDeletionRequestsRoute
   AuthenticatedAdminKycRoute: typeof AuthenticatedAdminKycRoute
@@ -3280,6 +3341,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminBlogPackagesRoute: AuthenticatedAdminBlogPackagesRoute,
   AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
+  AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompanyClicksRoute: AuthenticatedAdminCompanyClicksRoute,
   AuthenticatedAdminDeletionRequestsRoute:
     AuthenticatedAdminDeletionRequestsRoute,
@@ -3426,6 +3488,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardBookingsRoute: typeof AuthenticatedDashboardBookingsRoute
   AuthenticatedDashboardBulkImportRoute: typeof AuthenticatedDashboardBulkImportRoute
   AuthenticatedDashboardBuyerRoute: typeof AuthenticatedDashboardBuyerRoute
+  AuthenticatedDashboardClaimCompanyRoute: typeof AuthenticatedDashboardClaimCompanyRoute
+  AuthenticatedDashboardCompanyPageRoute: typeof AuthenticatedDashboardCompanyPageRoute
   AuthenticatedDashboardCrmRoute: typeof AuthenticatedDashboardCrmRoute
   AuthenticatedDashboardCrmSettingsRoute: typeof AuthenticatedDashboardCrmSettingsRoute
   AuthenticatedDashboardInquiriesRoute: typeof AuthenticatedDashboardInquiriesRoute
@@ -3479,6 +3543,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardBookingsRoute: AuthenticatedDashboardBookingsRoute,
   AuthenticatedDashboardBulkImportRoute: AuthenticatedDashboardBulkImportRoute,
   AuthenticatedDashboardBuyerRoute: AuthenticatedDashboardBuyerRoute,
+  AuthenticatedDashboardClaimCompanyRoute:
+    AuthenticatedDashboardClaimCompanyRoute,
+  AuthenticatedDashboardCompanyPageRoute:
+    AuthenticatedDashboardCompanyPageRoute,
   AuthenticatedDashboardCrmRoute: AuthenticatedDashboardCrmRoute,
   AuthenticatedDashboardCrmSettingsRoute:
     AuthenticatedDashboardCrmSettingsRoute,

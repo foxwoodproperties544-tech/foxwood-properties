@@ -285,7 +285,5 @@ const BY_SLUG = new Map(DIRECTORY_COMPANIES.map((c) => [companySlug(c.name), c])
 export const companyBySlug = (slug: string) => BY_SLUG.get(slug);
 
 const pageUrl = (name: string) => `https://www.foxwoodproperties.co.ke/directory/${companySlug(name)}`;
-export const claimUrl = (name: string) =>
-  whatsappUrl(`Hello Foxwood Properties. I represent ${name} and I would like to claim our listing: ${pageUrl(name)}`);
 export const removeUrl = (name: string) =>
   whatsappUrl(`Hello Foxwood Properties. Please remove ${name} from your directory: ${pageUrl(name)}`);

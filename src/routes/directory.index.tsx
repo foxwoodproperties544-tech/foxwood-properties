@@ -8,13 +8,14 @@ import { PageHero } from "@/components/site/PageHero";
 import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
+import { useCompanyPage } from "@/hooks/use-company-page";
+import { withPage } from "@/lib/company-pages";
 import { trackCompanyClick } from "@/lib/company-clicks";
 import {
   DIRECTORY_CATEGORIES,
   DIRECTORY_CHECKED_ON,
   DIRECTORY_COMPANIES,
   POSITION_NOTE,
-  claimUrl,
   companySlug,
   type DirectoryCategory,
   type DirectoryCompany,
@@ -139,12 +140,12 @@ function Directory() {
         <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="text-xl font-bold">Is your company listed here?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            You can claim your listing for free, add your logo, correct your details or ask us to remove it. Open your company and use the buttons there to
-            message us on WhatsApp, or email{" "}
+            Open your company and press <strong>Claim this business</strong>. We check that you represent the company. You can then manage your own page
+            (logo, photos, contacts and description) for KSh 3,000 a month. Correcting a mistake or removing your listing is always free: email{" "}
             <a href={`mailto:${EMAIL}`} className="font-semibold text-primary hover:underline">
               {EMAIL}
             </a>
-            . We will confirm that you represent the company before we make a change.
+            .
           </p>
         </div>
       </section>
@@ -152,7 +153,9 @@ function Directory() {
   );
 }
 
-function CompanyCard({ company: c }: { company: DirectoryCompany }) {
+function CompanyCard({ company }: { company: DirectoryCompany }) {
+  const row = useCompanyPage(company.name);
+  const c = withPage(company, row);
   const page = { to: "/directory/$slug", params: { slug: companySlug(c.name) } } as const;
   return (
     <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border"}`}>
@@ -193,9 +196,9 @@ function CompanyCard({ company: c }: { company: DirectoryCompany }) {
           <Link {...page} aria-label={`View details of ${c.name}`} className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-primary-foreground hover:opacity-90">
             View details <ArrowRight className="h-3.5 w-3.5" />
           </Link>
-          <a href={claimUrl(c.name)} target="_blank" rel="noopener noreferrer" aria-label={`Claim ${c.name}`} className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-3 py-2.5 text-xs font-bold text-slate-900 hover:bg-amber-300">
+          {!row?.owner_id && <Link to="/dashboard/claim-company" search={{ company: companySlug(c.name) }} aria-label={`Claim ${c.name}`} className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-3 py-2.5 text-xs font-bold text-slate-900 hover:bg-amber-300">
             <BadgeCheck className="h-3.5 w-3.5" /> Claim this business
-          </a>
+          </Link>}
         </div>
       </div>
       </div>

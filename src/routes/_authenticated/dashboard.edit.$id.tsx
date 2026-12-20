@@ -6,11 +6,15 @@ import { toast } from "sonner";
 import { ArrowLeft, X, Loader2, UploadCloud, FileText } from "lucide-react";
 import { fetchPropertyRowById } from "@/lib/properties";
 import { ListingPriceManager } from "@/components/dashboard/ListingPriceManager";
+import { ListingDetailsFields } from "@/components/listings/ListingDetailsFields";
+import { LocationPicker } from "@/components/listings/LocationPicker";
+import { cleanDetails, type ListingDetails } from "@/lib/listing-details";
+import { KENYA_COUNTIES } from "@/lib/kenya-locations-data";
 import { CATEGORIES as CATS, ALL_TYPES, TYPE_GROUPS } from "@/lib/taxonomy";
 
 const CATEGORIES = [...CATS];
 const TYPES = ALL_TYPES;
-const COUNTIES = ["Nairobi", "Kiambu", "Kajiado", "Machakos", "Mombasa", "Kisumu", "Nakuru", "Uasin Gishu"];
+const COUNTIES = KENYA_COUNTIES;
 
 export const Route = createFileRoute("/_authenticated/dashboard/edit/$id")({
   loader: async ({ params }) => {
@@ -40,6 +44,7 @@ function EditListing() {
   const initialDocs = Array.isArray(row.documents)
     ? (row.documents as any[]).filter(d => d && typeof d === "object" && typeof d.url === "string").map(d => ({ name: String(d.name ?? "Document"), url: String(d.url) }))
     : [];
+  const [details, setDetails] = useState<ListingDetails>(cleanDetails((row as any).details));
   const [docs, setDocs] = useState<{ name: string; url: string }[]>(initialDocs);
   const [form, setForm] = useState({
     title: row.title,
@@ -128,6 +133,7 @@ function EditListing() {
         contact_whatsapp: form.contact_whatsapp || null,
         video_url: form.video_url || null,
         documents: docs,
+        details: cleanDetails(details),
         lat: form.lat ? Number(form.lat) : null,
         lng: form.lng ? Number(form.lng) : null,
       };
@@ -181,6 +187,11 @@ function EditListing() {
           <div><label className={label}>Bathrooms</label><input type="number" value={form.bathrooms} onChange={e => upd("bathrooms", e.target.value)} className={input} /></div>
         </div>
 
+        <ListingDetailsFields category={form.category} type={form.property_type} value={details} onChange={setDetails} />
+
+        <LocationPicker lat={form.lat} lng={form.lng} town={form.town} county={form.county}
+          onChange={(lat, lng) => setForm(f => ({ ...f, lat, lng }))} />
+
         <div className="grid md:grid-cols-2 gap-4">
           <div><label className={label}>Features (comma-separated)</label><input value={form.features} onChange={e => upd("features", e.target.value)} className={input} /></div>
           <div><label className={label}>Amenities (comma-separated)</label><input value={form.amenities} onChange={e => upd("amenities", e.target.value)} className={input} /></div>
@@ -193,8 +204,6 @@ function EditListing() {
 
         <div className="grid md:grid-cols-3 gap-4">
           <div className="md:col-span-3"><label className={label}>Video URL</label><input value={form.video_url} onChange={e => upd("video_url", e.target.value)} className={input} placeholder="https://youtu.be/..." /></div>
-          <div><label className={label}>Latitude</label><input value={form.lat} onChange={e => upd("lat", e.target.value)} className={input} /></div>
-          <div><label className={label}>Longitude</label><input value={form.lng} onChange={e => upd("lng", e.target.value)} className={input} /></div>
         </div>
 
         <div>
@@ -219,7 +228,8 @@ function EditListing() {
         </div>
 
         <div>
-          <label className={label}>Documents</label>
+          <label className={label}>Documents visitors can open (floor plans, survey map, brochure)</label>
+          <p className="mt-1 text-xs text-secondary">Anyone can open these. Do not add a title deed, ID card or KRA PIN here.</p>
           <label className="mt-2 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 cursor-pointer hover:bg-muted/50">
             <input type="file" multiple className="hidden" onChange={e => { const f = Array.from(e.target.files ?? []); if (f.length) uploadDocs(f); e.target.value = ""; }} />
             <FileText className="h-6 w-6 text-primary" />

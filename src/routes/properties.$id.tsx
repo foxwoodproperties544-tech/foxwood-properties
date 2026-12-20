@@ -25,6 +25,7 @@ import { ReportListingButton } from "@/components/site/ReportListingButton";
 import { VerificationScoreCard } from "@/components/property/VerificationScoreCard";
 import { InvestmentScoreCard } from "@/components/property/InvestmentScoreCard";
 import { PropertyTimeline } from "@/components/property/PropertyTimeline";
+import { shownDetails } from "@/lib/listing-details";
 import { PriceHistoryCard } from "@/components/property/PriceHistoryCard";
 import { ValuationEstimateCard } from "@/components/market/ValuationEstimateCard";
 
@@ -63,6 +64,7 @@ export const Route = createFileRoute("/properties/$id")({
       videoUrl: row.video_url ?? null, tourUrl: (row as any).tour_url ?? null, documents,
       latOverride: row.lat != null ? Number(row.lat) : null,
       lngOverride: row.lng != null ? Number(row.lng) : null,
+      details: (row as any).details ?? {},
       createdAt: row.created_at ?? null,
       verified: !!row.verified, featured: !!(row.is_featured ?? row.featured),
       verificationScore: verificationScore as number | null,
@@ -96,14 +98,15 @@ export const Route = createFileRoute("/properties/$id")({
           offers: { "@type": "Offer", price: p.price, priceCurrency: "KES", availability: "https://schema.org/InStock", url },
           brand: { "@type": "Organization", name: "Foxwood Properties" },
           additionalProperty: [
-            loaderData.verificationScore != null
+            loaderData.verificationScore
               ? { "@type": "PropertyValue", name: "Foxwood Verification Score", value: loaderData.verificationScore, maxValue: 100, unitText: "percent" }
               : null,
             loaderData.investmentScore != null
               ? { "@type": "PropertyValue", name: "Foxwood Investment Score", value: loaderData.investmentScore, maxValue: 10 }
               : null,
           ].filter(Boolean),
-          ...(loaderData.verificationScore != null
+          // No checks done yet is not a bad review.
+          ...(loaderData.verificationScore
             ? {
                 review: {
                   "@type": "Review",
@@ -478,6 +481,22 @@ function Detail() {
             <p className="mt-3 text-foreground/80 leading-relaxed whitespace-pre-line">{p.description}</p>
           </div>
 
+          {/* Title deed, road, water, electricity */}
+          {shownDetails(loaderData.details, p.category, p.type).length > 0 && (
+            <div>
+              <h2 className="text-xl font-bold">Key facts</h2>
+              <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                {shownDetails(loaderData.details, p.category, p.type).map((d) => (
+                  <div key={d.key} className="flex items-start justify-between gap-4 border-b border-border py-2.5 text-sm">
+                    <dt className="text-muted-foreground">{d.label}</dt>
+                    <dd className={`text-right font-semibold ${d.known ? "" : "text-muted-foreground"}`}>{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-muted-foreground">Given by the seller or agent. Check the title at the land registry before you pay.</p>
+            </div>
+          )}
+
           {/* Features grouped */}
           {p.features?.length > 0 && (
             <div>
@@ -575,7 +594,9 @@ function Detail() {
             <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-border">
               <iframe title={`Map of ${p.town}`} src={osmEmbedUrl(lat, lng)} className="h-full w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">Approximate location — {p.area ? `${p.area}, ` : ""}{p.town}, {p.county}. Contact the agent for the exact address.</p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {loaderData.latOverride != null ? "Pin placed by the agent: " : "Approximate location: "}{p.area ? `${p.area}, ` : ""}{p.town}, {p.county}. {loaderData.latOverride != null ? "Confirm the exact spot when you visit." : "Contact the agent for the exact address."}
+            </p>
           </div>
 
           {/* Foxwood Verification Score */}

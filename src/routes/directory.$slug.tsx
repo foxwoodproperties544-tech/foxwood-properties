@@ -1,29 +1,39 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { BadgeCheck, Building2, ChevronRight, ExternalLink, Globe, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { BadgeCheck, Building2, ChevronRight, ExternalLink, Globe, Mail, MapPin, MessageCircle, Pencil, Phone } from "lucide-react";
 import { CompanyBadge } from "@/components/site/CompanyBadge";
 import { coverFor } from "@/components/site/CompanyCover";
 import { CompanyEnquiryForm } from "@/components/site/CompanyEnquiryForm";
 import { CompanyGallery } from "@/components/site/CompanyGallery";
 import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 import { absoluteUrl } from "@/lib/site-url";
-import { DIRECTORY_CHECKED_ON, claimUrl, companyBySlug, companySlug, removeUrl } from "@/lib/business-directory";
-import { companyMedia } from "@/lib/company-media";
+import { DIRECTORY_CHECKED_ON, companyBySlug, companySlug, removeUrl } from "@/lib/business-directory";
+import { companyPagesQuery, mediaFor, withPage } from "@/lib/company-pages";
+import { useCompanyPage } from "@/hooks/use-company-page";
+import { useAuth } from "@/hooks/use-auth";
+import { useRoles } from "@/hooks/use-role";
+import { PropertyCard } from "@/components/site/PropertyCard";
+import { fetchPropertiesByOwner } from "@/lib/properties";
 import { trackCompanyClick } from "@/lib/company-clicks";
 
 const SITE = "https://www.foxwoodproperties.co.ke";
 
 export const Route = createFileRoute("/directory/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params, context }) => {
     if (!companyBySlug(params.slug)) throw notFound();
+    // The page still works from the directory alone if this fails.
+    const rows = await context.queryClient.ensureQueryData(companyPagesQuery).catch(() => []);
+    return { row: rows.find((r) => r.slug === params.slug) };
   },
-  head: ({ params }) => {
-    const c = companyBySlug(params.slug);
+  head: ({ params, loaderData }) => {
+    const found = companyBySlug(params.slug);
+    const c = found && withPage(found, loaderData?.row);
     if (!c) return { meta: [{ title: "Company not found | Foxwood Properties" }, { name: "robots", content: "noindex" }] };
     const title = `${c.name}, ${c.county} | Foxwood Properties`;
     const desc = `${c.name}: ${c.services}. Contact details, location and enquiries on Foxwood Properties.`;
     const url = `${SITE}/directory/${params.slug}`;
-    const image = absoluteUrl(coverFor(c));
+    const image = loaderData?.row?.photos?.[0] ?? absoluteUrl(coverFor(c));
     return {
       meta: [
         { title },
@@ -59,13 +69,19 @@ const TABS = [
 function CompanyPage() {
   const { slug } = Route.useParams();
   const [showMap, setShowMap] = useState(false);
-  const c = companyBySlug(slug)!;
-  const media = companyMedia(c.name);
+  const base = companyBySlug(slug)!;
+  const row = useCompanyPage(base.name);
+  const c = withPage(base, row);
+  const media = mediaFor(c.name, row);
+  const { user } = useAuth();
+  const { isAdmin } = useRoles();
+  const claimed = !!row?.owner_id;
+  const canEdit = isAdmin || (claimed && row?.owner_id === user?.id);
+  const { data: listings = [] } = useQuery({ queryKey: ["owner-properties", row?.owner_id], enabled: claimed, queryFn: () => fetchPropertiesByOwner(row!.owner_id!) });
   const photos = media.photos.length ? media.photos : [coverFor(c)];
   // A postal box or a bare town cannot be pinned on a map.
   const hasStreet = !c.address.startsWith("P.O.") && c.address.includes(",");
   const place = encodeURIComponent(`${c.name}, ${c.address}, Kenya`);
-  const claim = claimUrl(c.name);
   const tel = c.phone?.replace(/\s/g, "");
   const card = "scroll-mt-32 rounded-2xl border border-border bg-card p-5 sm:p-6";
 
@@ -93,12 +109,20 @@ function CompanyPage() {
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">{c.services}</p>
                 <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground"><MapPin className="h-4 w-4 text-primary" /> {c.county} County</p>
+                {claimed && <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary"><Building2 className="h-4 w-4" /> Claimed by the company</p>}
               </div>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row md:w-64 md:flex-col">
-              <a href={claim} target="_blank" rel="noopener noreferrer" className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-amber-400 px-5 py-3 font-bold text-slate-900 shadow-soft transition hover:bg-amber-300">
-                <BadgeCheck className="h-5 w-5" /> Claim this business
-              </a>
+              {canEdit && (
+                <Link to="/dashboard/company-page" search={{ company: slug }} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-amber-400 px-5 py-3 font-bold text-slate-900 shadow-soft transition hover:bg-amber-300">
+                  <Pencil className="h-5 w-5" /> Edit this page
+                </Link>
+              )}
+              {!claimed && !canEdit && (
+                <Link to="/dashboard/claim-company" search={{ company: slug }} className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-amber-400 px-5 py-3 font-bold text-slate-900 shadow-soft transition hover:bg-amber-300">
+                  <BadgeCheck className="h-5 w-5" /> Claim this business
+                </Link>
+              )}
               <a href="#enquire" className="btn-primary btn-primary-hover flex-1 justify-center"><MessageCircle className="h-4 w-4" /> Send enquiry</a>
             </div>
           </div>
@@ -116,8 +140,9 @@ function CompanyPage() {
           <section id="overview" className={card}>
             <span className="text-xs font-semibold uppercase tracking-wider text-secondary">Company overview</span>
             <h2 className="mt-1 text-xl font-bold">About {c.name}</h2>
+            {row?.about && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/80">{row.about}</p>}
             <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-              {c.services}. {hasStreet ? `Based at ${c.address}.` : `Based in ${c.county} County.`}
+              {c.services.replace(/\.$/, "")}. {hasStreet ? `Based at ${c.address}.` : `Based in ${c.county} County.`}
             </p>
             <h3 className="mt-5 text-sm font-bold">Services</h3>
             <ul className="mt-2 flex flex-wrap gap-2">
@@ -126,21 +151,25 @@ function CompanyPage() {
               ))}
             </ul>
             <p className="mt-5 text-xs text-muted-foreground">
-              Source: <a href={c.source.url} target="_blank" rel="noopener noreferrer nofollow" className="underline hover:text-primary">{c.source.label}</a>, checked {DIRECTORY_CHECKED_ON}. We have not checked the company's licence. Confirm it with the regulator before you pay anyone.
+              Source: <a href={c.source.url} target="_blank" rel="noopener noreferrer nofollow" className="underline hover:text-primary">{c.source.label}</a>, checked {DIRECTORY_CHECKED_ON}.{claimed && " The company has since updated this page itself."} We have not checked the company's licence. Confirm it with the regulator before you pay anyone.
             </p>
           </section>
 
           <section id="properties" className={card}>
             <h2 className="text-xl font-bold">Properties by {c.name}</h2>
-            <div className="mt-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 text-center text-slate-900">
-              <Building2 className="mx-auto h-8 w-8 text-amber-600" />
-              <p className="mt-2 font-semibold">No properties added yet</p>
-              <p className="mx-auto mt-1 max-w-md text-sm text-slate-700">Do you work at {c.name}? Claim this business to add your properties, photos and details here.</p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <a href={claim} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold hover:bg-amber-300"><BadgeCheck className="h-4 w-4" /> Claim this business</a>
-                <Link to="/properties" className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold hover:border-primary">See all Foxwood properties</Link>
+            {listings.length > 0 ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">{listings.map((p) => <PropertyCard key={p.id} p={p} />)}</div>
+            ) : (
+              <div className="mt-4 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 text-center text-slate-900">
+                <Building2 className="mx-auto h-8 w-8 text-amber-600" />
+                <p className="mt-2 font-semibold">No properties added yet</p>
+                {!claimed && <p className="mx-auto mt-1 max-w-md text-sm text-slate-700">Do you work at {c.name}? Claim this business to add your properties, photos and details here.</p>}
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  {!claimed && <Link to="/dashboard/claim-company" search={{ company: slug }} className="inline-flex items-center gap-2 rounded-full bg-amber-400 px-5 py-2.5 text-sm font-bold hover:bg-amber-300"><BadgeCheck className="h-4 w-4" /> Claim this business</Link>}
+                  <Link to="/properties" className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold hover:border-primary">See all Foxwood properties</Link>
+                </div>
               </div>
-            </div>
+            )}
           </section>
 
           <section id="location" className={card}>
@@ -175,7 +204,7 @@ function CompanyPage() {
             </ul>
             <div className="mt-4 space-y-2">
               {c.phone && <a href={`tel:${tel}`} onClick={() => trackCompanyClick(c.name, "call")} className="btn-primary btn-primary-hover w-full justify-center"><Phone className="h-4 w-4" /> Call now</a>}
-              <a href={claim} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-amber-400 bg-amber-50 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-100"><BadgeCheck className="h-4 w-4" /> Claim this business</a>
+              {!claimed && <Link to="/dashboard/claim-company" search={{ company: slug }} className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-amber-400 bg-amber-50 px-5 py-2.5 text-sm font-bold text-slate-900 hover:bg-amber-100"><BadgeCheck className="h-4 w-4" /> Claim this business</Link>}
             </div>
             <a href={removeUrl(c.name)} target="_blank" rel="noopener noreferrer" className="mt-3 block text-center text-xs text-muted-foreground underline hover:text-primary">Ask us to remove this listing</a>
           </section>

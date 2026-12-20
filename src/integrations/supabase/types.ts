@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.2"
   }
   public: {
     Tables: {
@@ -959,11 +959,179 @@ export type Database = {
         }
         Relationships: []
       }
-      company_clicks: {
-        Row: { action: string; clicks: number; company: string; day: string }
-        Insert: { action: string; clicks?: number; company: string; day: string }
-        Update: { action?: string; clicks?: number; company?: string; day?: string }
+      company_claims: {
+        Row: {
+          company: string
+          contact_name: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          id: string
+          job_title: string
+          message: string | null
+          phone: string
+          slug: string
+          status: string
+          user_id: string
+          work_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company: string
+          contact_name: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          job_title: string
+          message?: string | null
+          phone: string
+          slug: string
+          status?: string
+          user_id: string
+          work_email?: string | null
+        }
+        Update: {
+          company?: string
+          contact_name?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          id?: string
+          job_title?: string
+          message?: string | null
+          phone?: string
+          slug?: string
+          status?: string
+          user_id?: string
+          work_email?: string | null
+        }
         Relationships: []
+      }
+      company_clicks: {
+        Row: {
+          action: string
+          clicks: number
+          company: string
+          day: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          clicks?: number
+          company: string
+          day: string
+        }
+        Update: {
+          action?: string
+          clicks?: number
+          company?: string
+          day?: string
+        }
+        Relationships: []
+      }
+      company_pages: {
+        Row: {
+          about: string | null
+          address: string | null
+          company: string
+          created_at: string
+          email: string | null
+          last_reminder: string | null
+          logo_url: string | null
+          owner_id: string | null
+          paid_until: string | null
+          phone: string | null
+          photos: string[]
+          services: string | null
+          slug: string
+          updated_at: string
+          website: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          about?: string | null
+          address?: string | null
+          company: string
+          created_at?: string
+          email?: string | null
+          last_reminder?: string | null
+          logo_url?: string | null
+          owner_id?: string | null
+          paid_until?: string | null
+          phone?: string | null
+          photos?: string[]
+          services?: string | null
+          slug: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          about?: string | null
+          address?: string | null
+          company?: string
+          created_at?: string
+          email?: string | null
+          last_reminder?: string | null
+          logo_url?: string | null
+          owner_id?: string | null
+          paid_until?: string | null
+          phone?: string | null
+          photos?: string[]
+          services?: string | null
+          slug?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      company_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          paid_until: string
+          recorded_by: string | null
+          reference: string
+          slug: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: string
+          paid_until: string
+          recorded_by?: string | null
+          reference: string
+          slug: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          paid_until?: string
+          recorded_by?: string | null
+          reference?: string
+          slug?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_payments_slug_fkey"
+            columns: ["slug"]
+            isOneToOne: false
+            referencedRelation: "company_pages"
+            referencedColumns: ["slug"]
+          },
+        ]
       }
       conversation_messages: {
         Row: {
@@ -1132,6 +1300,46 @@ export type Database = {
           status?: string
           updated_at?: string
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      email_outbox: {
+        Row: {
+          attempts: number
+          created_at: string
+          id: string
+          kind: string
+          last_attempt_at: string | null
+          last_error: string | null
+          payload: NonNullable<Json>
+          recipient: string
+          reply_to: string | null
+          sent_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          payload?: NonNullable<Json>
+          recipient: string
+          reply_to?: string | null
+          sent_at?: string | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          last_attempt_at?: string | null
+          last_error?: string | null
+          payload?: NonNullable<Json>
+          recipient?: string
+          reply_to?: string | null
+          sent_at?: string | null
         }
         Relationships: []
       }
@@ -2392,6 +2600,7 @@ export type Database = {
           county: string
           created_at: string
           description: string
+          details: NonNullable<Json>
           documents: NonNullable<Json>
           expires_at: string | null
           featured: boolean
@@ -2442,6 +2651,7 @@ export type Database = {
           county: string
           created_at?: string
           description?: string
+          details?: NonNullable<Json>
           documents?: NonNullable<Json>
           expires_at?: string | null
           featured?: boolean
@@ -2491,6 +2701,7 @@ export type Database = {
           county?: string
           created_at?: string
           description?: string
+          details?: NonNullable<Json>
           documents?: NonNullable<Json>
           expires_at?: string | null
           featured?: boolean
@@ -4325,7 +4536,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          address_line?: string | null
+          address_line?: never
           agent_verification_status?: string | null
           avatar_url?: string | null
           bio?: string | null
@@ -4358,7 +4569,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
-          address_line?: string | null
+          address_line?: never
           agent_verification_status?: string | null
           avatar_url?: string | null
           bio?: string | null
@@ -4394,16 +4605,60 @@ export type Database = {
       }
     }
     Functions: {
+      admin_company_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          company: string
+          owner_email: string
+          owner_id: string
+          owner_name: string
+          paid_until: string
+          slug: string
+        }[]
+      }
+      admin_list_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          company_name: string
+          created_at: string
+          email: string
+          email_confirmed_at: string
+          full_name: string
+          id: string
+          last_sign_in_at: string
+          listings: number
+          phone: string
+          roles: string[]
+          tier: string
+          verified: boolean
+        }[]
+      }
       agent_performance: { Args: { _agent_id: string }; Returns: Json }
+      alert_agent: { Args: { _property: string }; Returns: Json }
+      alert_property: { Args: { _id: string }; Returns: Json }
+      apply_company_payment: {
+        Args: {
+          _amount: number
+          _by?: string
+          _method: string
+          _reference: string
+          _slug: string
+          _user: string
+        }
+        Returns: string
+      }
       archive_expired_listings: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      become_agent: { Args: { _company?: string }; Returns: undefined }
       bump_ad_daily_stat: {
         Args: { _campaign: string; _kind: string }
         Returns: undefined
       }
       can_access_property_doc: { Args: { _name: string }; Returns: boolean }
+      can_edit_company_media: { Args: { _name: string }; Returns: boolean }
       check_and_hit_rate_limit: {
         Args: {
           _bucket: string
@@ -4413,7 +4668,43 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_email_outbox: {
+        Args: { _limit?: number }
+        Returns: {
+          attempts: number
+          created_at: string
+          id: string
+          kind: string
+          last_attempt_at: string | null
+          last_error: string | null
+          payload: NonNullable<Json>
+          recipient: string
+          reply_to: string | null
+          sent_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_referral: { Args: { _code: string }; Returns: boolean }
+      company_page_active: { Args: { _slug: string }; Returns: boolean }
+      decide_company_claim: {
+        Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: undefined
+      }
+      email_party: {
+        Args: {
+          _kind: string
+          _link: string
+          _payload: Json
+          _ref: string
+          _to: string
+        }
+        Returns: undefined
+      }
       estimate_property_value: { Args: { _property_id: string }; Returns: Json }
       expire_listing_packages: {
         Args: Record<PropertyKey, never>
@@ -4427,25 +4718,6 @@ export type Database = {
       generate_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
-      }
-      track_company_click: { Args: { _action: string; _company: string }; Returns: undefined }
-      become_agent: { Args: { _company?: string }; Returns: undefined }
-      admin_list_users: {
-        Args: never
-        Returns: {
-          company_name: string | null
-          created_at: string
-          email: string | null
-          email_confirmed_at: string | null
-          full_name: string | null
-          id: string
-          last_sign_in_at: string | null
-          listings: number
-          phone: string | null
-          roles: string[]
-          tier: string | null
-          verified: boolean
-        }[]
       }
       has_role: {
         Args: {
@@ -4464,6 +4736,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_company_pages: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          company: string
+          paid_until: string
+          slug: string
+        }[]
+      }
       owns_property_image_path: { Args: { _name: string }; Returns: boolean }
       phone_in_use: { Args: { _phone: string }; Returns: boolean }
       property_investment_score: {
@@ -4479,7 +4760,28 @@ export type Database = {
           total: number
         }[]
       }
+      queue_alert: {
+        Args: {
+          _admins?: boolean
+          _body: string
+          _kind: string
+          _link?: string
+          _owner: string
+          _payload: Json
+          _reply_to: string
+          _title: string
+        }
+        Returns: undefined
+      }
+      record_company_payment: {
+        Args: { _reference: string; _slug: string }
+        Returns: string
+      }
       refresh_market_snapshots: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      remind_company_renewals: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
@@ -4498,6 +4800,22 @@ export type Database = {
       send_verification_sub_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      submit_company_claim: {
+        Args: {
+          _company: string
+          _email?: string
+          _job: string
+          _message?: string
+          _name: string
+          _phone: string
+          _slug: string
+        }
+        Returns: undefined
+      }
+      track_company_click: {
+        Args: { _action: string; _company: string }
+        Returns: undefined
       }
     }
     Enums: {

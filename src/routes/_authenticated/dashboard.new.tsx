@@ -4,11 +4,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
-import { X, UploadCloud, Loader2, ImageIcon, Info, FileText, MapPin, Crown, AlertTriangle } from "lucide-react";
+import { X, UploadCloud, Loader2, ImageIcon, Info, FileText, Crown, AlertTriangle } from "lucide-react";
 import { z } from "zod";
 import { SupportBanner } from "@/components/site/SupportBanner";
 import { PROFILE_COMPLETENESS_COLUMNS, missingProfileFields } from "@/lib/profile-completeness";
 import { ListingQualityCard } from "@/components/listings/ListingQualityCard";
+import { ListingDetailsFields } from "@/components/listings/ListingDetailsFields";
+import { LocationPicker } from "@/components/listings/LocationPicker";
+import { cleanDetails, requiredDetails, type DetailKey, type ListingDetails } from "@/lib/listing-details";
 
 
 
@@ -65,6 +68,8 @@ function NewListing() {
   const [uploadingDocs, setUploadingDocs] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [details, setDetails] = useState<ListingDetails>({});
+  const [missingDetails, setMissingDetails] = useState<DetailKey[]>([]);
   const dropRef = useRef<HTMLLabelElement>(null);
   const [form, setForm] = useState({
     title: "", description: "", price: "", price_suffix: "",
@@ -235,11 +240,13 @@ function NewListing() {
       // draft: require only a title
       if (!form.title || form.title.trim().length < 3) newErrors.title = "Give your draft a short title (3+ chars)";
     }
-    if (Object.keys(newErrors).length) {
+    const missing = mode === "submit" ? requiredDetails(form.category, form.property_type).filter((k) => !details[k]) : [];
+    setMissingDetails(missing);
+    if (Object.keys(newErrors).length || missing.length) {
       setErrors(newErrors);
       toast.error("Please fix the highlighted fields");
-      const first = document.querySelector('[data-error="true"]');
-      first?.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Wait for the messages to appear before scrolling to the first one.
+      setTimeout(() => document.querySelector('[data-error="true"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
       return;
     }
     setSaving(mode);
@@ -269,6 +276,7 @@ function NewListing() {
         video_url: form.video_url || null,
         tour_url: form.tour_url || null,
         documents: docs,
+        details: cleanDetails(details),
         lat: latNum,
         lng: lngNum,
         status: mode === "draft" ? "draft" : isAdmin ? "pending" : "pending_payment",
@@ -494,6 +502,11 @@ function NewListing() {
           </div>
         </div>
 
+        <ListingDetailsFields category={form.category} type={form.property_type} value={details} onChange={setDetails} missing={missingDetails} />
+
+        <LocationPicker lat={form.lat} lng={form.lng} town={form.town} county={form.county}
+          onChange={(lat, lng) => setForm((f) => ({ ...f, lat, lng }))} />
+
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <label className={label}>Features (comma-separated)</label>
@@ -577,21 +590,11 @@ function NewListing() {
             <input value={form.tour_url} onChange={(e) => upd("tour_url", e.target.value)} className={input} placeholder="https://my.matterport.com/show/?m=..." />
             <p className="mt-1 text-xs text-muted-foreground">Buyers spend up to 3× longer on listings with a 360° tour.</p>
           </div>
-          <div>
-            <label className={label}><MapPin className="inline h-3 w-3" /> Latitude</label>
-            <input value={form.lat} onChange={(e) => upd("lat", e.target.value)} className={input} placeholder="-1.2921" />
-          </div>
-          <div>
-            <label className={label}><MapPin className="inline h-3 w-3" /> Longitude</label>
-            <input value={form.lng} onChange={(e) => upd("lng", e.target.value)} className={input} placeholder="36.8219" />
-          </div>
-          <div className="flex items-end">
-            <p className="text-xs text-muted-foreground">Optional. Overrides the auto-map position for this listing.</p>
-          </div>
         </div>
 
         <div>
-          <label className={label}>Documents (PDF, floor plans, title deed scans)</label>
+          <label className={label}>Documents visitors can open (floor plans, survey map, brochure)</label>
+          <p className="mt-1 text-xs text-secondary">Anyone can open these. Do not add a title deed, ID card or KRA PIN here.</p>
           <label className="mt-2 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-6 cursor-pointer text-center hover:bg-muted/50">
             <input type="file" multiple accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" className="hidden"
               onChange={(e) => { const files = Array.from(e.target.files ?? []); if (files.length) uploadDocs(files); e.target.value = ""; }} />

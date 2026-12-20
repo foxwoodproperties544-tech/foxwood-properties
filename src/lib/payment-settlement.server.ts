@@ -107,6 +107,20 @@ async function applyPurchase(
         last_verif_reminder_days: null,
 
       } as any).eq("id", txn.user_id);
+    } else if (txn.purpose === "other" && txn.tier === "company_page") {
+      // One month of managing a company page. The database adds the month and tells the company.
+      const slug = String((txn.metadata as any)?.slug ?? "");
+      const { error } = await supabaseAdmin.rpc("apply_company_payment", {
+        _slug: slug, _user: txn.user_id, _amount: Number(txn.amount), _method: "mpesa", _reference: receipt ?? txn.id,
+      });
+      if (!error) return;
+      // Paid but not applied, for example because the page changed hands meanwhile: staff must look at it.
+      console.error("[payments] company page payment not applied", txn.id, error.message);
+      const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
+      if (admins?.length) await supabaseAdmin.from("notifications").insert(admins.map((a) => ({
+        user_id: a.user_id, type: "company_payment_problem", title: "A company payment needs your help",
+        body: `KSh ${txn.amount} for ${slug} was paid (${receipt ?? "no receipt number"}) but could not be applied.`, link: "/admin/companies",
+      })));
     } else if (txn.purpose === "listing_package" && txn.property_id && txn.package_id) {
       const { data: pkg } = await supabaseAdmin
         .from("listing_packages").select("*").eq("id", txn.package_id).maybeSingle();

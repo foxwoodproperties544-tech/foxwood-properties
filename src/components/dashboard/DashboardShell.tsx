@@ -52,6 +52,7 @@ function useNav(): { section: string; items: NavItem[] }[] {
       items: [
         { to: "/dashboard", label: "My listings", icon: Home, end: true },
         { to: "/dashboard/new", label: "New listing", icon: PlusCircle },
+        { to: "/dashboard/company-page", label: "My company page", icon: Building2 },
         { to: "/dashboard/bulk-import", label: "Bulk import (CSV)", icon: FileText },
         { to: "/dashboard/appeal", label: "Appeal a suspension", icon: FileText },
         { to: "/dashboard/inquiries", label: "Inquiries", icon: Inbox },
@@ -94,6 +95,7 @@ function useNav(): { section: string; items: NavItem[] }[] {
         { to: "/admin/marketplace", label: "Scores & guides", icon: ShieldCheck },
         { to: "/admin/price-history", label: "Price history", icon: LineChart },
         { to: "/admin/analytics", label: "Analytics", icon: LayoutDashboard },
+        { to: "/admin/companies", label: "Companies & claims", icon: Building2 },
         { to: "/admin/company-clicks", label: "Company clicks", icon: Building2 },
 
         { to: "/admin/users", label: "Users & roles", icon: UserCog },

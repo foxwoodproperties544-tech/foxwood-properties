@@ -1,5 +1,6 @@
 import type { DirectoryCompany } from "@/lib/business-directory";
-import { companyMedia } from "@/lib/company-media";
+import { mediaFor } from "@/lib/company-pages";
+import { useCompanyPage } from "@/hooks/use-company-page";
 
 // Dark enough for white text.
 const COLORS = ["#0f766e", "#b45309", "#1d4ed8", "#9d174d", "#4d7c0f", "#6d28d9", "#b91c1c", "#0e7490", "#374151", "#a21caf"];
@@ -21,7 +22,7 @@ function colorFor(name: string): string {
 
 /** The company's logo when it has given us one, otherwise its initials. */
 export function CompanyBadge({ company, className = "h-14 w-14 text-lg" }: { company: DirectoryCompany; className?: string }) {
-  const logo = companyMedia(company.name).logo;
+  const logo = mediaFor(company.name, useCompanyPage(company.name)).logo;
   if (logo) {
     return (
       <img

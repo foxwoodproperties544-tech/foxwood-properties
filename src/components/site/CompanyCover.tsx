@@ -1,6 +1,7 @@
 import { Crown } from "lucide-react";
 import { DIRECTORY_COMPANIES, type DirectoryCategory, type DirectoryCompany } from "@/lib/business-directory";
 import { companyMedia } from "@/lib/company-media";
+import { useCompanyPage } from "@/hooks/use-company-page";
 import { CompanyBadge } from "./CompanyBadge";
 import airbnb from "@/assets/covers/airbnb.jpg";
 import cosy from "@/assets/covers/cosy.jpg";
@@ -45,9 +46,10 @@ export const coverFor = (c: DirectoryCompany): string => companyMedia(c.name).co
 
 /** Cover photo with the Featured badge and the company's logo or initials overlapping the bottom edge. */
 export function CompanyCover({ company: c }: { company: DirectoryCompany }) {
+  const own = useCompanyPage(c.name)?.photos?.[0];
   return (
     <span className="relative block">
-      <img src={coverFor(c)} alt="" width={640} height={288} loading="lazy" decoding="async" className="h-28 w-full object-cover" />
+      <img src={own ?? coverFor(c)} alt="" width={640} height={288} loading="lazy" decoding="async" className="h-28 w-full object-cover" />
       {(c.staffSelected || c.sponsoredRank) && (
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-900 shadow-sm">
           <Crown className="h-3 w-3" /> Featured

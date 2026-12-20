@@ -26,11 +26,12 @@ function build(r: Row) {
     ["Viewing time", p.viewing_time], ["Earlier time", p.old_time], ["Meeting place", p.place], ["Viewing type", p.viewing_type], ["Visitors", p.visitors],
     ["Offer", p.offer], ["Asking price", p.offer ? p.price : null],
     ["Property", p.property], ["Location", p.location], ["Price", p.offer ? null : p.price], ["Size", p.size], ["Type", p.type],
-    ["Reference", p.reference], ["Customer", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date],
+    ["Reference", p.reference], [r.kind === "claim" ? "Name" : "Customer", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date],
     ["Agent", p.agent], ["Agent phone", p.agent_phone],
+    ["Company", p.company], ["Job", p.job], ["Paid", p.paid], ["Receipt", p.receipt], [p.paid ? "Paid until" : "Month ends", p.until],
   ];
   const heading = p.heading ?? HEADING[r.kind] ?? "You have a new alert";
-  const place = oneLine(p.property) + (p.location ? `, ${oneLine(p.location)}` : "");
+  const place = oneLine(p.property ?? p.company) + (p.location ? `, ${oneLine(p.location)}` : "");
   const who = oneLine(p.name);
   const subject = p.heading ? `${oneLine(p.heading)}: ${place}` : {
     enquiry: `New enquiry: ${place} (from ${who})`,
