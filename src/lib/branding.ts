@@ -20,7 +20,7 @@ export const BRAND = {
 } as const;
 
 /** The code Google Search Console gives to prove the site is ours. It is public, not a secret. */
-export const GOOGLE_SITE_VERIFICATION: string = "";
+export const GOOGLE_SITE_VERIFICATION: string = "p25ERY7sjBS4POXqcEVNWBn-mxJKe2lP1dY6w66jo98";
 
 /** Append the cache-busting version to a public asset path. */
 export const v = (path: string) => `${path}?v=${ICON_VERSION}`;
