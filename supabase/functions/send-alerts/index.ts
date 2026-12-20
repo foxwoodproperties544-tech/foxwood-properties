@@ -16,12 +16,14 @@ function build(r: Row) {
   const rows: [string, string | null][] =
     r.kind === "chat"
       ? [["From", p.name], ["Email", p.email]]
-      : [["Property", p.property], ["Name", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date]];
+      : [["Property", p.property], ["Location", p.location], ["Price", p.price], ["Size", p.size], ["Type", p.type], ["Reference", p.reference],
+        ["Customer", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date]];
   const heading = r.kind === "chat" ? "Someone is waiting on live chat" : r.kind === "test" ? "Test: your enquiry emails work" : "You have a new enquiry";
   const subject = r.kind === "chat" ? `Live chat message from ${oneLine(p.name)}`
     : r.kind === "test" ? "Test: Foxwood enquiry emails are working"
-    : `New enquiry: ${oneLine(p.property)} from ${oneLine(p.name)}`;
+    : `New enquiry: ${oneLine(p.property)}${p.location ? `, ${oneLine(p.location)}` : ""} (from ${oneLine(p.name)})`;
   const link = SITE + (r.kind === "chat" ? "/admin/support" : "/dashboard/inquiries");
+  const listing = p.path?.startsWith("/properties/") ? SITE + encodeURI(p.path) : null;
   const shown = rows.filter(([, v]) => v);
   const tip = r.kind === "chat" ? "" : r.reply_to ? "Reply to this email to answer the customer directly." : "";
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1f2937">
@@ -29,9 +31,9 @@ function build(r: Row) {
 <table style="font-size:15px;border-collapse:collapse">${shown.map(([k, v]) =>
     `<tr><td style="padding:6px 16px 6px 0;color:#6b7280;vertical-align:top">${esc(k)}</td><td style="padding:6px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>
 <p style="background:#f1f7f6;border-radius:12px;padding:14px;font-size:15px;white-space:pre-wrap">${esc(p.message)}</p>
-<p><a href="${link}" style="display:inline-block;background:#0f7066;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Open in Foxwood</a></p>
+<p><a href="${link}" style="display:inline-block;background:#0f7066;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px;font-weight:bold">Open in Foxwood</a>${listing ? ` &nbsp; <a href="${esc(listing)}" style="color:#0f7066;font-weight:bold">See the property</a>` : ""}</p>
 <p style="font-size:13px;color:#6b7280">${esc(tip)}</p></div>`;
-  const text = [heading, "", ...shown.map(([k, v]) => `${k}: ${v}`), "", p.message ?? "", "", link, tip].join("\n");
+  const text = [heading, "", ...shown.map(([k, v]) => `${k}: ${v}`), "", p.message ?? "", "", ...(listing ? [`Property: ${listing}`] : []), link, tip].join("\n");
   return { from: FROM, to: [r.recipient], subject, html, text, ...(r.reply_to ? { reply_to: r.reply_to } : {}) };
 }
 

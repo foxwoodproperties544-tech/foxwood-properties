@@ -2,8 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Inbox, Mail, Phone as PhoneIcon, Calendar, ExternalLink, Check, X, Users } from "lucide-react";
+import { Inbox, Mail, Phone as PhoneIcon, Calendar, ExternalLink, MapPin, Check, X, Users } from "lucide-react";
 import { toast } from "sonner";
+import { formatKsh } from "@/lib/mock-data";
+import { placeName } from "@/lib/properties";
+import { propertyReference } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/_authenticated/dashboard/inquiries")({
   component: Inquiries,
@@ -20,6 +23,12 @@ interface Inquiry {
   preferred_date: string | null;
   status: string;
   created_at: string;
+  property?: ListedProperty;
+}
+
+interface ListedProperty {
+  id: string; title: string; town: string; area: string | null; county: string;
+  price: number; price_suffix: string | null; size: string | null; images: string[];
 }
 
 function Inquiries() {
@@ -36,7 +45,14 @@ function Inquiries() {
         .eq("owner_id", user!.id)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data as Inquiry[];
+      const rows = data as Inquiry[];
+      const ids = [...new Set(rows.map((r) => r.property_key))];
+      if (!ids.length) return rows;
+      // Say which property each enquiry is about: several can share the same title.
+      const { data: props } = await supabase
+        .from("properties").select("id, title, town, area, county, price, price_suffix, size, images").in("id", ids);
+      const byId = new Map(((props ?? []) as ListedProperty[]).map((p) => [p.id, p]));
+      return rows.map((r) => ({ ...r, property: byId.get(r.property_key) }));
     },
   });
 
@@ -94,6 +110,23 @@ function Inquiries() {
                     )}
                   </div>
                 </div>
+                {q.property ? (
+                  <Link to="/properties/$id" params={{ id: q.property_key }} className="mt-4 flex items-center gap-3 rounded-xl bg-primary-soft p-3 hover:ring-1 hover:ring-primary">
+                    {q.property.images?.[0] && <img src={q.property.images[0]} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />}
+                    <span className="min-w-0 text-sm">
+                      <span className="block font-semibold">{q.property.title}</span>
+                      <span className="mt-0.5 flex items-center gap-1 text-foreground/80">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        {[q.property.area, q.property.town, q.property.county].filter((x): x is string => !!x).map(placeName).filter((x, i, a) => a.indexOf(x) === i).join(", ")}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">
+                        {[formatKsh(Number(q.property.price)) + (q.property.price_suffix ?? ""), q.property.size, propertyReference(q.property.id)].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </Link>
+                ) : (
+                  <p className="mt-4 rounded-xl bg-muted p-3 text-sm text-muted-foreground">This property is no longer on Foxwood (Ref: {propertyReference(q.property_key)}).</p>
+                )}
                 <p className="mt-3 text-sm text-foreground/80 whitespace-pre-wrap">{q.message}</p>
               </div>
             ))}

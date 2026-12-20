@@ -667,7 +667,7 @@ function Detail() {
               className="btn-secondary mt-3 w-full justify-center"
             />
           </div>
-          <InquiryForm propertyKey={propertyKey} ownerId={ownerId} propertyTitle={p.title} />
+          <InquiryForm propertyKey={propertyKey} ownerId={ownerId} propertyTitle={p.title} place={[p.town, p.county].filter(Boolean).join(", ")} />
           <ReportListingButton propertyId={p.id} />
         </aside>
       </section>
@@ -925,11 +925,12 @@ function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone
   );
 }
 
-function InquiryForm({ propertyKey, ownerId, propertyTitle }: { propertyKey: string; ownerId: string | null; propertyTitle: string }) {
+function InquiryForm({ propertyKey, ownerId, propertyTitle, place }: { propertyKey: string; ownerId: string | null; propertyTitle: string; place: string }) {
+  const reference = propertyReference(propertyKey);
   const { user } = useAuth();
   const [form, setForm] = useState({
     name: "", email: user?.email ?? "", phone: "", preferred_date: "",
-    message: `I'd like to request a viewing for "${propertyTitle}".`,
+    message: `I'd like to request a viewing for "${propertyTitle}"${place ? ` in ${place}` : ""}${reference ? ` (Ref: ${reference})` : ""}.`,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);

@@ -38,7 +38,7 @@ export interface DbPropertyRow {
 const PLACEHOLDER = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80";
 
 /** Towns typed without capitals ("katani") are shown as "Katani". */
-const placeName = (s: string) => (s === s.toLowerCase() ? s.replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase()) : s);
+export const placeName = (s: string) => (s === s.toLowerCase() ? s.replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase()) : s);
 
 export function toProperty(r: DbPropertyRow): Property {
   return {
