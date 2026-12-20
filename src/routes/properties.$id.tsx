@@ -684,6 +684,7 @@ function Detail() {
             <p className="mt-1 text-xs text-muted-foreground">Pick a slot that suits you — in person, virtual or at the next open house.</p>
             <BookViewingButton
               propertyId={propertyKey}
+              ownerId={ownerId}
               propertyTitle={p.title}
               className="btn-secondary mt-3 w-full justify-center"
             />

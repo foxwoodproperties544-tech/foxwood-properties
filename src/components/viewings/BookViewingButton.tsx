@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -13,24 +13,25 @@ import {
 type Props = {
   propertyId: string;
   propertyTitle: string;
+  ownerId?: string | null;
   className?: string;
   label?: string;
 };
 
 /** Multi-step "Book a viewing" workflow used on property pages. */
-export function BookViewingButton({ propertyId, propertyTitle, className, label = "Book a viewing" }: Props) {
+export function BookViewingButton({ propertyId, propertyTitle, ownerId, className, label = "Book a viewing" }: Props) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className ?? "btn-secondary"}>
         <CalendarClock className="h-4 w-4" /> {label}
       </button>
-      {open && <BookingDialog propertyId={propertyId} propertyTitle={propertyTitle} onClose={() => setOpen(false)} />}
+      {open && <BookingDialog propertyId={propertyId} propertyTitle={propertyTitle} ownerId={ownerId} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: string; propertyTitle: string; onClose: () => void }) {
+function BookingDialog({ propertyId, propertyTitle, ownerId, onClose }: { propertyId: string; propertyTitle: string; ownerId?: string | null; onClose: () => void }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const load = useServerFn(getBookingContext);
@@ -47,8 +48,17 @@ function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: str
   const [email, setEmail] = useState(user?.email ?? "");
   const [phone, setPhone] = useState(user?.user_metadata?.phone ?? "");
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   const [captcha, setCaptcha] = useState<{ question: string; token: string } | null>(null);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
+
+  // The signed-in person is known a moment after the window opens, so fill their details in then.
+  useEffect(() => {
+    if (!user) return;
+    setName((v: string) => v || (user.user_metadata?.full_name ?? ""));
+    setEmail((v: string) => v || (user.email ?? ""));
+    setPhone((v: string) => v || (user.user_metadata?.phone ?? ""));
+  }, [user]);
 
   const ctxQ = useQuery({
     queryKey: ["booking-context", propertyId],
@@ -78,6 +88,7 @@ function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: str
   async function submit() {
     if (!chosenTime) return;
     setBusy(true);
+    setProblem("");
     try {
       const res: any = await book({
         data: {
@@ -101,9 +112,10 @@ function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: str
       if (msg.startsWith("CAPTCHA_REQUIRED")) {
         const c = await captchaFn();
         setCaptcha(c as any);
-        toast.error("Please complete the quick verification below.");
+        setProblem("Please answer the question above, then press Confirm booking again.");
       } else {
-        toast.error(msg);
+        // Failed checks on the details arrive as a list, which is not readable.
+        setProblem(e instanceof TypeError ? "Your booking did not go through. Check your internet connection, then try again." : msg.startsWith("[") ? "Please go back and check your name, email and phone number." : msg);
       }
     } finally {
       setBusy(false);
@@ -137,6 +149,13 @@ function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: str
             <p className="mt-3 font-semibold">Sign in to book a viewing</p>
             <p className="mt-1 text-sm text-muted-foreground">Bookings are tied to your account so you can track and reschedule them.</p>
             <Link to="/auth" className="btn-primary btn-primary-hover mt-4 inline-flex">Sign in or create an account</Link>
+          </div>
+        ) : ownerId && user.id === ownerId ? (
+          <div className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center">
+            <CalendarClock className="mx-auto h-8 w-8 text-primary" />
+            <p className="mt-3 font-semibold">This is your own listing</p>
+            <p className="mt-1 text-sm text-muted-foreground">Customers use this button to book a visit with you. To test it, sign out and book with a different account.</p>
+            <Link to="/dashboard/viewings" className="btn-primary btn-primary-hover mt-4 inline-flex">See viewing requests</Link>
           </div>
         ) : ctxQ.isLoading ? (
           <div className="mt-6 h-40 animate-pulse rounded-2xl bg-muted" />
@@ -251,6 +270,13 @@ function BookingDialog({ propertyId, propertyTitle, onClose }: { propertyId: str
                   By confirming you agree to be contacted by the agent about this viewing.
                 </p>
               </div>
+            )}
+
+            {step === 3 && !canStep4 && (
+              <p className="mt-3 text-xs text-muted-foreground">Fill in your name, email and phone number to continue.</p>
+            )}
+            {step === 4 && problem && (
+              <p role="alert" className="mt-4 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">{problem}</p>
             )}
 
             <div className="mt-6 flex items-center justify-between gap-2">

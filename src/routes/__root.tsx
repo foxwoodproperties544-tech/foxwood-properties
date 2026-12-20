@@ -20,6 +20,7 @@ import { MobileTabBar } from "../components/site/MobileTabBar";
 
 import { LiveChatWidget } from "../components/site/LiveChatWidget";
 import { TosAcceptBanner } from "../components/site/TosAcceptBanner";
+import { Toaster } from "../components/ui/sonner";
 import { LanguageProvider } from "../components/site/LanguageProvider";
 import { BRAND, v } from "../lib/branding";
 
@@ -162,6 +163,7 @@ function RootComponent() {
           <FloatingWhatsApp />
           <LiveChatWidget />
           <MobileTabBar />
+          <Toaster position="top-center" richColors closeButton duration={6000} />
         </div>
 
       </LanguageProvider>
