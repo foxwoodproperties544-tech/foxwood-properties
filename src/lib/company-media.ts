@@ -20,6 +20,10 @@ const SLUGS: Record<string, string> = {
   "Ramani Geosystems": "ramani",
   "GeoEdge Land Surveyors": "geoedge",
   "Wangui Kuria & Co. Advocates": "wangui-kuria",
+  "Tysons Limited": "tysons",
+  "Advent Valuers Limited": "advent-valuers",
+  "Villa Care Limited": "villa-care",
+  "Metrocosmo Limited": "metrocosmo",
 };
 
 /** The company's own logo and cover photo, when we have them. */
