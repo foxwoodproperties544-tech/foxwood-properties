@@ -15,10 +15,10 @@ const SHARE_URL = `${SITE_URL}/get-app`;
 const TITLE = "Download the Foxwood Properties App";
 const DESC =
   "Install the Foxwood Properties app on your phone in seconds — browse verified homes, land and rentals across Kenya, save searches and get instant alerts.";
-const OG_IMAGE = `${SITE_URL}/favicon-512.png`;
+const OG_IMAGE = `${SITE_URL}/og-image.jpg`;
 
 export const Route = createFileRoute("/get-app")({
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/get-app" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
@@ -128,7 +128,7 @@ function GetApp() {
     <main className="bg-background">
       <section className="border-b bg-gradient-to-br from-primary/10 via-background to-background">
         <div className="container mx-auto grid gap-10 px-4 py-14 md:grid-cols-2 md:items-center md:py-20">
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
               <Smartphone className="h-3.5 w-3.5" /> Free • No app store needed
             </span>
@@ -154,7 +154,7 @@ function GetApp() {
             <div className="mt-6 rounded-lg border bg-card p-3">
               <p className="text-xs font-medium text-muted-foreground">Shareable download link</p>
               <div className="mt-2 flex items-center gap-2">
-                <code className="flex-1 truncate rounded bg-muted px-2 py-1.5 text-sm">{SHARE_URL}</code>
+                <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1.5 text-sm">{SHARE_URL}</code>
                 <Button size="sm" variant="outline" onClick={() => copy()} aria-label="Copy download link">
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 </Button>

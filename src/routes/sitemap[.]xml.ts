@@ -2,9 +2,10 @@ import { DIRECTORY_COMPANIES, companySlug } from "@/lib/business-directory";
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { KENYA_COUNTIES, KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
-import { toSlug } from "@/lib/location-slug";
-import { allCombos } from "@/lib/programmatic-seo";
+import { KENYA_COUNTIES } from "@/lib/kenya-locations-data";
+import { toSlug, townFromSlug } from "@/lib/location-slug";
+import { placeName } from "@/lib/properties";
+import { allCombos, comboHas } from "@/lib/programmatic-seo";
 
 const BASE_URL = "https://www.foxwoodproperties.co.ke";
 
@@ -31,7 +32,7 @@ const staticEntries: SitemapEntry[] = [
   { path: "/agent-developer-subscriptions", changefreq: "monthly", priority: "0.7" },
   { path: "/mortgage", changefreq: "monthly", priority: "0.5" },
   { path: "/due-diligence", changefreq: "monthly", priority: "0.6" },
-  { path: "/compare", changefreq: "monthly", priority: "0.4" },
+  { path: "/market-reports", changefreq: "weekly", priority: "0.5" },
   { path: "/how-it-works", changefreq: "monthly", priority: "0.7" },
   { path: "/testimonials", changefreq: "weekly", priority: "0.6" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },
@@ -70,22 +71,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           entries.push({ path: `/directory/${companySlug(c.name)}`, changefreq: "monthly", priority: "0.5" });
         }
 
-        // Location landing pages (counties + sublocations)
-        for (const county of KENYA_COUNTIES) {
-          const cSlug = toSlug(county);
-          entries.push({ path: `/locations/${cSlug}`, changefreq: "weekly", priority: "0.6" });
-          for (const town of KENYA_SUBLOCATIONS[county] ?? []) {
-            entries.push({ path: `/locations/${cSlug}/${toSlug(town)}`, changefreq: "weekly", priority: "0.5" });
-          }
-        }
-
-        // Programmatic type × category × location landing pages
-        for (const combo of allCombos()) {
-          entries.push({ path: `/kenya/${combo.slug}`, changefreq: "weekly", priority: "0.6" });
-        }
-
-
-
         try {
           const { data: reqs } = await supabase
             .from("property_requests" as any)
@@ -108,10 +93,23 @@ export const Route = createFileRoute("/sitemap.xml")({
         try {
           const { data: props } = await supabase
             .from("properties")
-            .select("id, slug, updated_at")
+            .select("id, slug, updated_at, county, town, category, property_type")
             .eq("status", "published")
             .order("updated_at", { ascending: false })
             .limit(2000);
+          // Area and search pages are listed only once they have a property. Thousands of empty pages would
+          // make Google rank the whole site lower.
+          const homes = (props ?? []).map((p) => ({ county: p.county, town: placeName(p.town), category: p.category, type: p.property_type }));
+          for (const county of new Set(homes.map((h) => h.county))) {
+            if (!KENYA_COUNTIES.includes(county as never)) continue;
+            entries.push({ path: `/locations/${toSlug(county)}`, changefreq: "weekly", priority: "0.6" });
+            for (const town of new Set(homes.filter((h) => h.county === county).map((h) => h.town))) {
+              if (townFromSlug(county, toSlug(town))) entries.push({ path: `/locations/${toSlug(county)}/${toSlug(town)}`, changefreq: "weekly", priority: "0.6" });
+            }
+          }
+          for (const combo of allCombos()) {
+            if (homes.some((h) => comboHas(combo, h))) entries.push({ path: `/kenya/${combo.slug}`, changefreq: "weekly", priority: "0.6" });
+          }
           for (const p of props ?? []) {
             entries.push({
               path: `/properties/${(p as any).slug ?? p.id}`,
@@ -136,36 +134,6 @@ export const Route = createFileRoute("/sitemap.xml")({
               lastmod: a.created_at ? new Date(a.created_at).toISOString() : undefined,
               changefreq: "weekly",
               priority: "0.5",
-            });
-          }
-        } catch {
-          // ignore
-        }
-
-        // Area guide pages (published neighbourhood/county guides)
-        try {
-          const { data: guides } = await supabase
-            .from("area_guides")
-            .select("slug, level, county, town, updated_at")
-            .eq("published", true)
-            .limit(1000);
-          const seen = new Set<string>();
-          for (const g of guides ?? []) {
-            const county = (g as any).county ? toSlug((g as any).county) : null;
-            const town = (g as any).town ? toSlug((g as any).town) : null;
-            const path =
-              (g as any).level === "town" && county && town
-                ? `/locations/${county}/${town}`
-                : county
-                  ? `/locations/${county}`
-                  : null;
-            if (!path || seen.has(path)) continue;
-            seen.add(path);
-            entries.push({
-              path,
-              lastmod: (g as any).updated_at ? new Date((g as any).updated_at).toISOString() : undefined,
-              changefreq: "weekly",
-              priority: "0.6",
             });
           }
         } catch {

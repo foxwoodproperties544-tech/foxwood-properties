@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, TrendingUp } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
@@ -7,7 +7,8 @@ import { PriceTrends } from "@/components/site/PriceTrends";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
 import { fetchPublishedProperties } from "@/lib/properties";
-import { findCombo, comboHeading, comboTitle, comboDescription, allCombos } from "@/lib/programmatic-seo";
+import { hideWhenEmpty, listingsForServer } from "@/lib/ssr-listings";
+import { findCombo, comboHas, comboHeading, comboTitle, comboDescription, allCombos } from "@/lib/programmatic-seo";
 import { getAreaGuide } from "@/lib/area-guides";
 import { toSlug } from "@/lib/location-slug";
 import { fmt } from "@/lib/location-stats";
@@ -15,7 +16,11 @@ import { fmt } from "@/lib/location-stats";
 const BASE = "https://www.foxwoodproperties.co.ke";
 
 export const Route = createFileRoute("/kenya/$slug")({
-  head: ({ params }) => {
+  loader: async ({ params }) => {
+    if (!findCombo(params.slug)) throw redirect({ to: "/kenya" });
+    return { listings: await listingsForServer() };
+  },
+  head: ({ params, loaderData }) => {
     const combo = findCombo(params.slug);
     if (!combo) {
       const t = "Property search — Foxwood Properties";
@@ -28,6 +33,7 @@ export const Route = createFileRoute("/kenya/$slug")({
     return {
       meta: [
         { title },
+        ...hideWhenEmpty(loaderData?.listings?.filter((p) => comboHas(combo, p)).length),
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
@@ -72,17 +78,11 @@ export const Route = createFileRoute("/kenya/$slug")({
 function ComboPage() {
   const { slug } = Route.useParams();
   const combo = findCombo(slug);
-  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
+  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties, initialData: Route.useLoaderData().listings ?? undefined });
 
   if (!combo) return <Navigate to="/kenya" />;
 
-  const listings = props.filter(
-    (p) =>
-      p.category === combo.category &&
-      p.type === combo.type &&
-      p.county === combo.county &&
-      (!combo.town || p.town === combo.town),
-  );
+  const listings = props.filter((p) => comboHas(combo, p));
   const prices = listings.map((p) => Number(p.price)).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
   const median = prices.length ? prices[Math.floor(prices.length / 2)] : 0;
   const guide = getAreaGuide(combo.town ?? combo.county, combo.county);

@@ -8,7 +8,7 @@ const DESC = "Data-backed real estate investment advice for Kenya — plots, ren
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/investment")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/investment" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -6,6 +6,8 @@ import { Search, SlidersHorizontal, BookmarkPlus, X, Heart, ChevronLeft, Chevron
 import { useMemo, useState, useEffect, lazy, Suspense } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
+import { listingsForServer } from "@/lib/ssr-listings";
+import { typeMatches } from "@/lib/type-groups";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useFavorites } from "@/hooks/use-favorites";
@@ -68,8 +70,8 @@ const searchSchema = z.object({
 
 const PAGE_SIZE = 12;
 const OG_IMAGE = absoluteUrl(heroAbout);
-const TITLE = "Properties — Foxwood Properties";
-const DESC = "Browse verified properties for sale, rent, and lease across Kenya.";
+const TITLE = "Properties for Sale, Rent and Lease in Kenya | Foxwood Properties";
+const DESC = "Search land, houses, apartments and commercial property across Kenya by county, town, price and size. See photos and key facts, and contact the agent directly.";
 
 /** Directory companies that match the property type being browsed. */
 function directoryFor(type: string): { title: string; categories: DirectoryCategory[] } {
@@ -81,6 +83,7 @@ function directoryFor(type: string): { title: string; categories: DirectoryCateg
 
 export const Route = createFileRoute("/properties/")({
   head: () => ({
+    links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/properties" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
@@ -95,6 +98,9 @@ export const Route = createFileRoute("/properties/")({
     ],
   }),
   validateSearch: zodValidator(searchSchema),
+  // Keeps the address short: only the filters somebody chose appear in it.
+  search: { middlewares: [stripSearchParams(searchSchema.parse({}))] },
+  loader: async () => ({ listings: await listingsForServer() }),
   component: List,
 });
 
@@ -174,7 +180,7 @@ function List() {
     navigate({ to: "/properties", search: () => ({}) as any });
   }
 
-  const { data: dbProps, isPending: loadingProps, isError: propsFailed, refetch: reloadProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
+  const { data: dbProps, isPending: loadingProps, isError: propsFailed, refetch: reloadProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties, initialData: Route.useLoaderData().listings ?? undefined });
   const all = useMemo(() => dbProps ?? [], [dbProps]);
 
   const townOptions = useMemo(() => {
@@ -185,7 +191,7 @@ function List() {
 
   const preFiltered = all.filter((p) => {
     if (state.category && p.category !== state.category) return false;
-    if (state.type && p.type !== state.type) return false;
+    if (state.type && !typeMatches(state.type, p.type)) return false;
     if (state.county && p.county !== state.county) return false;
     if (state.town && p.town !== state.town) return false;
     if (state.minPrice && p.price < Number(state.minPrice)) return false;
@@ -209,7 +215,7 @@ function List() {
   });
 
   const fuzzyFiltered = q
-    ? fuzzySearch(preFiltered, q, (p) => `${p.title} ${p.area} ${p.town} ${p.type} ${p.category}`, 500).map((r) => r.item)
+    ? fuzzySearch(preFiltered, q, (p) => `${p.title} ${p.area} ${p.town} ${p.county} ${p.type} ${p.category}`, 500).map((r) => r.item)
     : preFiltered;
 
   // Radius ("near me") search — distance from the chosen centre point.

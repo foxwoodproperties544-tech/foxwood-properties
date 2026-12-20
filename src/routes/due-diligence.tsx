@@ -13,7 +13,7 @@ import { FileSearch, Landmark, Ruler, ScrollText, ShieldAlert, Check } from "luc
 
 export const Route = createFileRoute("/due-diligence")({
   component: DueDiligence,
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/due-diligence" }],
     meta: [
       { title: "Land Due Diligence Hub — Foxwood Properties" },
       {

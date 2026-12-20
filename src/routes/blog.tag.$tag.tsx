@@ -18,6 +18,7 @@ export const Route = createFileRoute("/blog/tag/$tag")({
     const title = `#${params.tag} — Foxwood Blog`;
     const desc = `Posts tagged ${params.tag} on Foxwood Properties.`;
     return {
+      links: [{ rel: "canonical", href: `https://www.foxwoodproperties.co.ke/blog/tag/${params.tag}` }],
       meta: [
         { title },
         { name: "description", content: desc },

@@ -8,7 +8,7 @@ const DESC = "Commercial and long-term leases across Kenya — offices, retail, 
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/lease")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/lease" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

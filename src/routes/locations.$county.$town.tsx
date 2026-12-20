@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, redirect } from "@tanstack/react-router";
 import { countyFromSlug, townFromSlug } from "@/lib/location-slug";
 import { PageHero } from "@/components/site/PageHero";
 import heroAbout from "@/assets/hero-about.jpg";
@@ -6,12 +6,19 @@ import { absoluteUrl } from "@/lib/site-url";
 import { MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
+import { hideWhenEmpty, listingsForServer } from "@/lib/ssr-listings";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { PriceTrends } from "@/components/site/PriceTrends";
 import { NeighborhoodGuide } from "@/components/site/NeighborhoodGuide";
 
 export const Route = createFileRoute("/locations/$county/$town")({
-  head: ({ params }) => {
+  loader: async ({ params }) => {
+    const county = countyFromSlug(params.county);
+    if (!county) throw redirect({ to: "/locations" });
+    if (!townFromSlug(county, params.town)) throw redirect({ to: "/locations/$county", params: { county: params.county } });
+    return { listings: await listingsForServer() };
+  },
+  head: ({ params, loaderData }) => {
     const county = countyFromSlug(params.county) ?? params.county;
     const town = townFromSlug(county, params.town) ?? params.town;
     const title = `Property Prices & Homes in ${town}, ${county} — Foxwood Properties`;
@@ -20,6 +27,7 @@ export const Route = createFileRoute("/locations/$county/$town")({
     return {
       meta: [
         { title },
+        ...hideWhenEmpty(loaderData?.listings?.filter((p) => p.county === county && p.town === town).length),
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
@@ -56,7 +64,7 @@ function TownPage() {
   const town = townFromSlug(county, tSlug);
   if (!town) return <Navigate to="/locations/$county" params={{ county: cSlug }} />;
 
-  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
+  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties, initialData: Route.useLoaderData().listings ?? undefined });
   const listings = props.filter((p) => p.county === county && p.town === town);
 
   return (

@@ -26,7 +26,7 @@ function daysLabel(v: number | null) {
 }
 
 export const Route = createFileRoute("/market-reports")({
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/market-reports" }],
     meta: [
       { title: "Kenya Property Market Reports | Foxwood Properties" },
       {

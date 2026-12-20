@@ -11,7 +11,7 @@ const TITLE = "Mortgage Calculator — Foxwood Properties";
 const DESC = "Estimate your monthly home loan repayments in Kenya. Free mortgage calculator by Foxwood Properties.";
 
 export const Route = createFileRoute("/mortgage")({
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/mortgage" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },

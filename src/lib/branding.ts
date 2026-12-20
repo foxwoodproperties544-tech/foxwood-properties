@@ -19,6 +19,9 @@ export const BRAND = {
   backgroundColor: "#ffffff",
 } as const;
 
+/** The code Google Search Console gives to prove the site is ours. It is public, not a secret. */
+export const GOOGLE_SITE_VERIFICATION: string = "";
+
 /** Append the cache-busting version to a public asset path. */
 export const v = (path: string) => `${path}?v=${ICON_VERSION}`;
 

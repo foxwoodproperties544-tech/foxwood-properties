@@ -20,26 +20,28 @@ export const Route = createFileRoute("/cookies")({
 });
 
 const md = `
-Last updated: 19 July 2026.
+Last updated: 20 December 2026.
 
 This Cookie Policy explains how **Foxwood Properties** uses cookies and similar technologies when you visit our website.
 
 ## What are cookies?
 Cookies are small text files stored on your device by your browser. They help websites remember your preferences and understand how you use them.
 
-## Types of cookies we use
-- **Essential cookies** — required for the site to function (authentication, session, security). These cannot be disabled.
-- **Preference cookies** — remember your choices such as theme, language or saved filters.
-- **Analytics cookies** — help us understand which pages are popular and how users navigate the site. We use aggregated data only.
-- **Session storage** — we use browser session and local storage for things like your favorites list and recently viewed properties.
+## What we store on your device
+- **Sign-in** — keeps you signed in to your account and protects it.
+- **Your choices** — your saved properties, properties you viewed recently, comparison list, filters and the notices you closed.
+- **This visit only** — a note that your visit has been counted, removed when you close the tab.
 
-## Third-party cookies
-Some third-party services we use (e.g. maps, authentication providers) may set their own cookies. We do not control those cookies — please refer to the third party's cookie policy.
+We do not use advertising cookies, and we do not follow you to other websites.
 
-## Managing cookies
-You can control cookies through your browser settings — most browsers allow you to block or delete cookies. Disabling essential cookies may prevent the site from working correctly.
+## How we count visitors
+We keep daily totals only: how many visits we had, which pages were opened and which website or app people came from. These totals contain no name, no device number and no internet address, so they cannot identify you.
 
-You can also withdraw analytics consent at any time by clicking "Cookie settings" in the footer (coming soon).
+## Other companies
+Maps, videos and fonts on some pages come from other companies, such as Google, OpenStreetMap and YouTube. They may store their own cookies when you open those pages. Please read their policies.
+
+## Your control
+You can delete cookies and stored data in your browser settings at any time. If you block them completely, signing in and saving properties will not work.
 
 ## Changes
 We may update this Cookie Policy from time to time. Material changes will be communicated on this page.

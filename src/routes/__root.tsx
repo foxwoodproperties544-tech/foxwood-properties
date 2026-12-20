@@ -20,9 +20,10 @@ import { MobileTabBar } from "../components/site/MobileTabBar";
 
 import { LiveChatWidget } from "../components/site/LiveChatWidget";
 import { TosAcceptBanner } from "../components/site/TosAcceptBanner";
+import { VisitCounter } from "../components/site/VisitCounter";
 import { Toaster } from "../components/ui/sonner";
 import { LanguageProvider } from "../components/site/LanguageProvider";
-import { BRAND, v } from "../lib/branding";
+import { BRAND, GOOGLE_SITE_VERIFICATION, v } from "../lib/branding";
 
 function NotFoundComponent() {
   return (
@@ -62,7 +63,7 @@ const LazyErrorComponent = lazy(() => Promise.resolve({ default: ErrorComponent 
 const SITE_URL = "https://www.foxwoodproperties.co.ke";
 const SITE_NAME = BRAND.name;
 const SITE_DESC = BRAND.description;
-const SITE_OG = "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/354431d1-41e3-4865-b0bc-ba59288bf311/id-preview-678a380e--617adacd-c42c-4316-910d-675f77d3209f.lovable.app-1784143550437.png";
+const SITE_OG = `${SITE_URL}/og-image.jpg`;
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -79,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "msapplication-TileImage", content: v("/favicon-192.png") },
       { title: `${SITE_NAME} — ${BRAND.tagline} in Kenya` },
       { name: "description", content: SITE_DESC },
+      ...(GOOGLE_SITE_VERIFICATION ? [{ name: "google-site-verification", content: GOOGLE_SITE_VERIFICATION }] : []),
       { property: "og:title", content: `${SITE_NAME} — ${BRAND.tagline} in Kenya` },
       { property: "og:description", content: SITE_DESC },
       { property: "og:type", content: "website" },
@@ -113,7 +115,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           logo: `${SITE_URL}/favicon-512.png`,
           description: SITE_DESC,
           areaServed: "KE",
-          sameAs: [] as string[],
+          email: "info@foxwoodproperties.co.ke",
+          telephone: "+254759556026",
         }),
       },
       {
@@ -163,6 +166,7 @@ function RootComponent() {
           <FloatingWhatsApp />
           <LiveChatWidget />
           <MobileTabBar />
+          <VisitCounter />
           <Toaster position="top-center" richColors closeButton duration={6000} />
         </div>
 

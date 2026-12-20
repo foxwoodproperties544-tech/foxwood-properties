@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/refund-policy')({
   component: RefundPolicyPage,
-  head: () => ({
-    title: 'Refund Policy | Foxwood Properties',
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/refund-policy" }],
     meta: [
+      { title: 'Refund Policy | Foxwood Properties' },
       { name: 'description', content: 'Refund policy for listing packages and advertising services on Foxwood Properties.' },
       { property: 'og:title', content: 'Refund Policy | Foxwood Properties' }
     ]

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type Lang = "en" | "sw";
 
@@ -25,12 +25,8 @@ const LanguageContext = createContext<Ctx>({ lang: "en", setLang: () => {}, t: (
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("en");
-  useEffect(() => {
-    try {
-      const stored = (localStorage.getItem("foxwood_lang") as Lang | null) ?? null;
-      if (stored === "en" || stored === "sw") setLangState(stored);
-    } catch {}
-  }, []);
+  // Only the menu was ever translated, so the Swahili button is hidden and a saved choice is ignored
+  // until whole pages are ready in Swahili.
   const setLang = (l: Lang) => {
     setLangState(l);
     try { localStorage.setItem("foxwood_lang", l); } catch {}

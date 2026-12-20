@@ -2,9 +2,9 @@ import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/disclaimer')({
   component: DisclaimerPage,
-  head: () => ({
-    title: 'Disclaimer | Foxwood Properties',
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/disclaimer" }],
     meta: [
+      { title: 'Disclaimer | Foxwood Properties' },
       { name: 'description', content: 'Legal disclaimer and limitation of liability for Foxwood Properties.' },
       { property: 'og:title', content: 'Disclaimer | Foxwood Properties' },
       { name: 'twitter:card', content: 'summary' }

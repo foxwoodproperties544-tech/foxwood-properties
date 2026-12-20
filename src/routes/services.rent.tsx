@@ -8,7 +8,7 @@ const DESC = "Find rentals across Kenya that match your lifestyle and budget, wi
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/rent")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/rent" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

@@ -8,7 +8,7 @@ const DESC = "Find and purchase homes, plots and investments across Kenya with e
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/buy")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/buy" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

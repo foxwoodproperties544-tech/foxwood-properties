@@ -2,7 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 import { useEffect, useRef, useState } from "react";
 import { useMenuKeyboard } from "@/hooks/use-menu-keyboard";
-import { Menu, X, Phone, User as UserIcon, LogOut, LayoutDashboard, Heart, PlusCircle, ShieldCheck, Inbox, Bell, Users as UsersIcon, TrendingUp, CalendarClock, ChevronDown, Bookmark, Home, Megaphone, PenSquare, Building2, FileText, Sparkles, Search, Languages, Info } from "lucide-react";
+import { Menu, X, Phone, User as UserIcon, LogOut, LayoutDashboard, Heart, PlusCircle, ShieldCheck, Inbox, Bell, Users as UsersIcon, TrendingUp, CalendarClock, ChevronDown, Bookmark, Home, Megaphone, PenSquare, Building2, FileText, Sparkles, Search, Info } from "lucide-react";
 import { SearchCommand } from "./SearchCommand";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
@@ -388,7 +388,6 @@ export function Header() {
           >
             <Search className="h-4 w-4" />
           </button>
-          <LanguageToggle />
           <a href="tel:+254759556026" onClick={() => { void import("@/lib/support").then(m => m.trackSupportClick("call", "generic")); }} aria-label="Call Foxwood Properties on +254 759 556 026" title="+254 759 556 026" className="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground/75 hover:bg-secondary hover:text-secondary-foreground transition-colors"><Phone className="h-4 w-4" /></a>
           {user ? (
             <div className="relative">
@@ -542,20 +541,5 @@ export function Header() {
       )}
       <SearchCommand open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
-  );
-}
-
-function LanguageToggle() {
-  const { lang, setLang } = useLanguage();
-  return (
-    <button
-      onClick={() => setLang(lang === "en" ? "sw" : "en")}
-      aria-label={`Switch language to ${lang === "en" ? "Swahili" : "English"}`}
-      title={lang === "en" ? "Badilisha lugha — Kiswahili" : "Switch language — English"}
-      className="hidden md:grid h-10 w-10 place-items-center rounded-full border border-border text-foreground/75 hover:bg-secondary hover:text-secondary-foreground transition-colors"
-    >
-      <Languages className="h-4 w-4" />
-      <span className="sr-only">{lang.toUpperCase()}</span>
-    </button>
   );
 }

@@ -23,7 +23,8 @@ export const Route = createFileRoute("/agents/$id")({
     const listings = await fetchPropertiesByOwner(params.id);
     return { profile, listings };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
+    links: [{ rel: "canonical", href: `https://www.foxwoodproperties.co.ke/agents/${params.id}` }],
     meta: loaderData
       ? [
           { title: `${loaderData.profile.full_name ?? "Agent"} — Foxwood Properties` },

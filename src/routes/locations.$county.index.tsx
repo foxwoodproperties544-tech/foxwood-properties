@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, redirect } from "@tanstack/react-router";
 import { KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
 import { countyFromSlug, toSlug } from "@/lib/location-slug";
 import { PageHero } from "@/components/site/PageHero";
@@ -7,11 +7,16 @@ import { absoluteUrl } from "@/lib/site-url";
 import { MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
+import { hideWhenEmpty, listingsForServer } from "@/lib/ssr-listings";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { PriceTrends } from "@/components/site/PriceTrends";
 
 export const Route = createFileRoute("/locations/$county/")({
-  head: ({ params }) => {
+  loader: async ({ params }) => {
+    if (!countyFromSlug(params.county)) throw redirect({ to: "/locations" });
+    return { listings: await listingsForServer() };
+  },
+  head: ({ params, loaderData }) => {
     const name = countyFromSlug(params.county) ?? params.county;
     const title = `Properties in ${name} — Foxwood Properties`;
     const desc = `Browse verified properties for sale, rent, and lease in ${name}, Kenya. Explore popular areas and current listings.`;
@@ -19,6 +24,7 @@ export const Route = createFileRoute("/locations/$county/")({
     return {
       meta: [
         { title },
+        ...hideWhenEmpty(loaderData?.listings?.filter((p) => p.county === name).length),
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
@@ -39,7 +45,7 @@ function CountyPage() {
   const county = countyFromSlug(slug);
   if (!county) return <Navigate to="/locations" />;
   const towns = KENYA_SUBLOCATIONS[county] ?? [];
-  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
+  const { data: props = [] } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties, initialData: Route.useLoaderData().listings ?? undefined });
   const listings = props.filter((p) => p.county === county);
 
   return (

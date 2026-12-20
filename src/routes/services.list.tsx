@@ -9,7 +9,7 @@ const DESC = "Post your listing on Foxwood and reach thousands of verified buyer
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/list")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/list" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

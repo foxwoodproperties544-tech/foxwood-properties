@@ -31,7 +31,7 @@ const DESC = "Compare properties side-by-side: price, size, features and ameniti
 
 export const Route = createFileRoute("/compare")({
   validateSearch: searchSchema,
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/compare" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },

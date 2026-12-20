@@ -8,7 +8,7 @@ const DESC = "Professional photography, listing optimization and targeted campai
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/marketing")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/marketing" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

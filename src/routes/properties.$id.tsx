@@ -105,26 +105,10 @@ export const Route = createFileRoute("/properties/$id")({
               ? { "@type": "PropertyValue", name: "Foxwood Investment Score", value: loaderData.investmentScore, maxValue: 10 }
               : null,
           ].filter(Boolean),
-          // No checks done yet is not a bad review.
-          ...(loaderData.verificationScore
-            ? {
-                review: {
-                  "@type": "Review",
-                  name: "Foxwood verification assessment",
-                  author: { "@type": "Organization", name: "Foxwood Properties" },
-                  reviewRating: {
-                    "@type": "Rating",
-                    ratingValue: Math.round((loaderData.verificationScore / 10) * 10) / 10,
-                    bestRating: 10,
-                    worstRating: 0,
-                  },
-                },
-              }
-            : {}),
         }) },
         { type: "application/ld+json", children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": p.category === "For Rent" || p.category === "For Lease" ? "RentAction" : "RealEstateListing",
+          "@type": "RealEstateListing",
           name: p.title,
           description: desc,
           url,
@@ -339,14 +323,13 @@ function Detail() {
     } catch (e: any) { if (e?.name !== "AbortError") toast.error("Couldn't share — copy the URL manually."); }
   }, [p.title]);
 
-  const copyId = async () => { await navigator.clipboard.writeText(p.id); toast.success("Property ID copied"); };
+  const copyId = async () => { await navigator.clipboard.writeText(propertyReference(propertyKey) ?? p.id); toast.success("Reference copied"); };
 
   return (
     <>
       {/* Hero band */}
       <div
         className="relative border-b border-border overflow-hidden"
-        aria-hidden="true"
         style={{ background: `linear-gradient(120deg, color-mix(in oklab, var(--primary) 92%, black) 0%, color-mix(in oklab, var(--primary) 70%, black) 55%, color-mix(in oklab, var(--secondary) 55%, black) 100%)` }}
       >
         <div className="absolute inset-0 hero-grid-bg opacity-30" />
@@ -388,8 +371,8 @@ function Detail() {
             {active + 1} / {gallery.length}
           </div>
         </button>
-        <div className="grid grid-cols-2 gap-3">
-          {Array.from({ length: 4 }).map((_, i) => {
+        {gallery.length > 1 && <div className="grid grid-cols-4 gap-2 sm:gap-3 lg:grid-cols-2">
+          {Array.from({ length: Math.min(4, gallery.length) }).map((_, i) => {
             const idx = i % gallery.length;
             const src = gallery[idx];
             const isLastWithMore = i === 3 && gallery.length > 4;
@@ -405,7 +388,7 @@ function Detail() {
               </button>
             );
           })}
-        </div>
+        </div>}
       </section>
 
       {/* Header meta + quick actions */}
@@ -413,7 +396,7 @@ function Detail() {
         <div className="rounded-2xl border border-border bg-card p-5 shadow-soft grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span className="font-mono">ID: <button onClick={copyId} className="hover:text-primary inline-flex items-center gap-1">{p.id} <Copy className="h-3 w-3" /></button></span>
+              <span className="font-mono">Ref: <button onClick={copyId} className="hover:text-primary inline-flex items-center gap-1">{propertyReference(propertyKey)} <Copy className="h-3 w-3" /></button></span>
               {createdAt && <span>· Listed {new Date(createdAt).toLocaleDateString()}</span>}
               {viewsQ.data != null && <span>· <Eye className="inline h-3 w-3" /> {viewsQ.data} views</span>}
               {savesQ.data != null && <span>· <Bookmark className="inline h-3 w-3" /> {savesQ.data} saves</span>}
@@ -452,7 +435,7 @@ function Detail() {
               <GitCompareArrows className="h-4 w-4" /> {compare.has(propertyKey) ? "In compare" : "Compare"}
             </button>
             <button onClick={share} className="btn-ghost"><Share2 className="h-4 w-4" /> Share</button>
-            <button onClick={() => window.print()} className="btn-ghost"><Printer className="h-4 w-4" /> Print</button>
+            <button onClick={() => window.print()} className="btn-ghost max-md:hidden"><Printer className="h-4 w-4" /> Print</button>
           </div>
         </div>
       </section>
@@ -470,8 +453,8 @@ function Detail() {
               <Stat icon={HomeIcon} label="Type" value={p.type} />
               <Stat icon={MapPin} label="Location" value={p.town} />
               <Stat icon={Ruler} label="Category" value={p.category} />
-              <Stat icon={Car} label="Parking" value={/parking/i.test((p.features || []).join(" ")) ? "Yes" : "—"} />
-              <Stat icon={Check} label="Furnished" value={/furnished/i.test((p.features || []).join(" ")) ? "Yes" : "—"} />
+              {/parking/i.test((p.features || []).join(" ")) && <Stat icon={Car} label="Parking" value="Yes" />}
+              {/furnished/i.test((p.features || []).join(" ")) && <Stat icon={Check} label="Furnished" value="Yes" />}
             </div>
           </div>
 
@@ -599,6 +582,7 @@ function Detail() {
             </p>
           </div>
 
+          <PhoneFold title="More about this property" hint="Checks, price history, value estimate and agent record">
           {/* Foxwood Verification Score */}
           <VerificationScoreCard propertyId={propertyKey} propertyType={p.type} />
 
@@ -626,7 +610,9 @@ function Detail() {
           {/* Agent performance */}
           {ownerId && <AgentPerformanceCard agentId={ownerId} />}
 
-          {/* Reviews (lightweight placeholder) */}
+          </PhoneFold>
+
+          {/* Reviews */}
           <ReviewsSection propertyKey={propertyKey} />
 
 
@@ -647,7 +633,7 @@ function Detail() {
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-24 h-fit space-y-4">
           <AgentCard ownerId={ownerId} profile={ownerProfile} title={p.title} waContext={waContext} waDetails={waDetails} contactPhone={contactPhone ?? null} contactWhatsapp={contactWhatsapp ?? null} />
-          <MortgageMini price={p.price} />
+          <PhoneFold title="Mortgage calculator" hint="Estimate the monthly payment"><MortgageMini price={p.price} /></PhoneFold>
           {ownerId && (
             <div className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-bold">Negotiate directly</h3>
@@ -737,6 +723,20 @@ function Detail() {
         </div>
       )}
     </>
+  );
+}
+
+/** On phones the content waits behind a button, so the page is shorter. On larger screens it is always open. */
+function PhoneFold({ title, hint, children }: { title: string; hint: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 text-left lg:hidden print:hidden">
+        <span><span className="block font-bold">{title}</span><span className="block text-xs text-muted-foreground">{hint}</span></span>
+        <ChevronRight className={`h-5 w-5 shrink-0 text-primary transition-transform ${open ? "rotate-90" : ""}`} />
+      </button>
+      <div className={`${open ? "mt-6" : "hidden"} space-y-8 lg:mt-0 lg:block print:block`}>{children}</div>
+    </div>
   );
 }
 

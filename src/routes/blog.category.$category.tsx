@@ -19,6 +19,7 @@ export const Route = createFileRoute("/blog/category/$category")({
     const title = `${cat[0]?.toUpperCase()}${cat.slice(1)} — Foxwood Blog`;
     const desc = `Latest ${cat} articles from Foxwood Properties in Kenya.`;
     return {
+      links: [{ rel: "canonical", href: `https://www.foxwoodproperties.co.ke/blog/category/${params.category}` }],
       meta: [
         { title },
         { name: "description", content: desc },

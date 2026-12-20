@@ -3954,6 +3954,28 @@ export type Database = {
         }
         Relationships: []
       }
+      site_visits: {
+        Row: {
+          day: string
+          key: string
+          kind: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          key: string
+          kind: string
+          total?: number
+        }
+        Update: {
+          day?: string
+          key?: string
+          kind?: string
+          total?: number
+        }
+        Relationships: []
+      }
       support_click_events: {
         Row: {
           action: string
@@ -4955,6 +4977,14 @@ export type Database = {
       track_company_click: {
         Args: { _action: string; _company: string }
         Returns: undefined
+      }
+      track_visit: {
+        Args: { _path: string; _source?: string }
+        Returns: undefined
+      }
+      type_matches: {
+        Args: { _actual: string; _wanted: string }
+        Returns: boolean
       }
       use_package_slot: {
         Args: { _property: string; _txn: string; _user: string }

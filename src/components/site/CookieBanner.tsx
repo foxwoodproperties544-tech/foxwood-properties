@@ -14,8 +14,8 @@ export function CookieBanner() {
     } catch { /* SSR / disabled storage */ }
   }, []);
 
-  const decide = (choice: "accepted" | "essential") => {
-    try { window.localStorage.setItem(KEY, choice); } catch { /* ignore */ }
+  const decide = () => {
+    try { window.localStorage.setItem(KEY, "essential"); } catch { /* ignore */ }
     setVisible(false);
   };
 
@@ -29,17 +29,16 @@ export function CookieBanner() {
             <Cookie className="h-4 w-4" />
           </div>
           <div className="flex-1 text-sm">
-            <p className="font-semibold text-foreground">We use cookies</p>
+            <p className="font-semibold text-foreground">Cookies on Foxwood</p>
             <p className="mt-1 text-muted-foreground">
-              We use essential cookies to run Foxwood and optional cookies to improve your experience. Read our{" "}
+              We only store what the site needs to work, such as your sign-in and saved properties. No advertising cookies. Read our{" "}
               <Link to="/cookies" className="text-primary underline hover:no-underline">Cookie Policy</Link>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => decide("accepted")} className="btn-primary btn-primary-hover !py-2 !px-4 text-xs">Accept all</button>
-              <button onClick={() => decide("essential")} className="btn-ghost !py-2 !px-4 text-xs">Essential only</button>
+              <button onClick={decide} className="btn-primary btn-primary-hover !py-2 !px-4 text-xs">OK</button>
             </div>
           </div>
-          <button aria-label="Close" onClick={() => decide("essential")} className="text-muted-foreground hover:text-foreground shrink-0">
+          <button aria-label="Close" onClick={decide} className="text-muted-foreground hover:text-foreground shrink-0">
             <X className="h-4 w-4" />
           </button>
         </div>

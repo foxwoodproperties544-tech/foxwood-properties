@@ -15,7 +15,7 @@ const TITLE = "Contact — Foxwood Properties";
 const DESC = "Get in touch with Foxwood Properties. Call, email, or WhatsApp us on +254 759 556 026.";
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/contact" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },

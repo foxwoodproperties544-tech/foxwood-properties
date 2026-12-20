@@ -3,7 +3,7 @@ import { Search, MapPin, Home, ShieldCheck, Users, BadgeCheck, Building2, Headph
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchPublishedProperties } from "@/lib/properties";
-import hero from "@/assets/hero.jpg";
+import { listingsForServer } from "@/lib/ssr-listings";
 import p1 from "@/assets/p1.jpg";
 import { categoryCards, locations, counties } from "@/lib/mock-data";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -20,16 +20,23 @@ const PRICES = {
   rent: [["Under 30K", "", "30000"], ["30K – 80K", "30000", "80000"], ["80K – 200K", "80000", "200000"], ["Over 200K", "200000", ""]],
 } as const;
 
+const TITLE = "Property for Sale and Rent in Kenya | Foxwood Properties";
+const DESC = "Find land, houses, apartments, hotels and short stays for sale, rent or lease in Nairobi, Kiambu, Machakos, Kajiado and across Kenya. Contact agents directly.";
+
 export const Route = createFileRoute("/")({
+  loader: async () => ({ listings: await listingsForServer() }),
   component: Index,
   head: () => ({
     links: [
+      { rel: "canonical", href: "https://www.foxwoodproperties.co.ke/" },
       { rel: "preload", as: "image", href: HERO_IMAGE, fetchpriority: "high" },
     ],
     meta: [
-      { property: "og:image", content: hero },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: hero },
+      { title: TITLE },
+      { name: "description", content: DESC },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESC },
+      { property: "og:url", content: "https://www.foxwoodproperties.co.ke/" },
     ],
   }),
 });
@@ -58,6 +65,7 @@ function Index() {
   const { data: live = [] } = useQuery({
     queryKey: ["published-properties"],
     queryFn: fetchPublishedProperties,
+    initialData: Route.useLoaderData().listings ?? undefined,
     staleTime: 60_000,
   });
   const liveIn = (place: string) => live.filter((p) => p.county === place || p.town === place).length;

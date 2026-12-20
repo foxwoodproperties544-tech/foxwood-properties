@@ -6,6 +6,7 @@
 import type { Category, PropertyType } from "@/lib/mock-data";
 import { KENYA_SUBLOCATIONS } from "@/lib/kenya-locations-data";
 import { toSlug } from "@/lib/location-slug";
+import { typeMatches } from "@/lib/type-groups";
 
 export const SEO_CATEGORIES: { label: Category; slug: string; verb: string }[] = [
   { label: "For Sale", slug: "for-sale", verb: "buy" },
@@ -105,6 +106,10 @@ export function findCombo(slug: string): SeoCombo | null {
   if (!cache) cache = new Map(allCombos().map((c) => [c.slug, c] as const));
   return cache.get(slug.toLowerCase()) ?? null;
 }
+
+/** Is this property one that the landing page should list? */
+export const comboHas = (c: SeoCombo, p: { category: string; type: string; county: string; town: string }) =>
+  p.category === c.category && typeMatches(c.type, p.type) && p.county === c.county && (!c.town || p.town === c.town);
 
 export function comboHeading(c: SeoCombo): string {
   const t = c.type === "Land / Plots" ? "Land & plots" : c.type;

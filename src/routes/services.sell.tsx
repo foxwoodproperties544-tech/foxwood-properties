@@ -8,7 +8,7 @@ const DESC = "List, market and sell your property at the right price with Foxwoo
 const OG = absoluteUrl(hero);
 
 export const Route = createFileRoute("/services/sell")({
-  head: () => ({ meta: [
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/services/sell" }], meta: [
     { title: TITLE }, { name: "description", content: DESC },
     { property: "og:title", content: TITLE }, { property: "og:description", content: DESC },
     { property: "og:type", content: "website" }, { property: "og:image", content: OG },

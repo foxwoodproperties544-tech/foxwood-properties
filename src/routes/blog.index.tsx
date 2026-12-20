@@ -25,7 +25,7 @@ const postsQO = queryOptions({
 
 export const Route = createFileRoute("/blog/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(postsQO),
-  head: () => ({
+  head: () => ({ links: [{ rel: "canonical", href: "https://www.foxwoodproperties.co.ke/blog" }],
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
