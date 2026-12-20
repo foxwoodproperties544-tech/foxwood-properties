@@ -1,5 +1,7 @@
 // How customers pay until Foxwood's own M-Pesa till is connected for automatic payments.
 // To change the till, edit these two values. When live M-Pesa details are set on the server, this is no longer used.
+import { POSITIONS, positionFromMarker } from "./company-positions";
+
 export const TILL_NUMBER = "4233910";
 /** The name M-Pesa shows the customer before they enter their PIN. */
 export const TILL_NAME = "Kensly classics";
@@ -14,6 +16,8 @@ export const isMpesaCode = (s: string) => /^[A-Z][A-Z0-9]{9}$/.test(cleanMpesaCo
 /** What a payment is for, in plain words. */
 export function paymentFor(t: { purpose: string; tier?: string | null }): string {
   if (t.tier === "company_page") return "Company page, 1 month";
+  const position = positionFromMarker(t.tier);
+  if (position) return `${POSITIONS[position].name}, 1 month`;
   if (t.tier === "agent_verification_sub") return "Verified badge, 30 days";
   return ({
     upgrade_tier: `Agent plan${t.tier ? ` (${t.tier})` : ""}`,

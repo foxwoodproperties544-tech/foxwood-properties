@@ -10,12 +10,11 @@ import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
 import { useCompanyPage } from "@/hooks/use-company-page";
 import { withPage } from "@/lib/company-pages";
+import { useDirectory } from "@/hooks/use-directory";
 import { trackCompanyClick } from "@/lib/company-clicks";
 import {
   DIRECTORY_CATEGORIES,
   DIRECTORY_CHECKED_ON,
-  DIRECTORY_COMPANIES,
-  POSITION_NOTE,
   companySlug,
   type DirectoryCategory,
   type DirectoryCompany,
@@ -54,6 +53,7 @@ export const Route = createFileRoute("/directory/")({
 
 function Directory() {
   const search = Route.useSearch();
+  const { companies, note } = useDirectory();
   const [q, setQ] = useState(search.q ?? "");
   const [category, setCategory] = useState<DirectoryCategory | "All">(search.service ?? "All");
   useEffect(() => {
@@ -63,12 +63,12 @@ function Directory() {
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return DIRECTORY_COMPANIES.filter(
+    return companies.filter(
       (c) =>
         (category === "All" || c.categories.includes(category)) &&
         (!needle || `${c.name} ${c.services} ${c.address} ${c.county}`.toLowerCase().includes(needle)),
     );
-  }, [q, category]);
+  }, [q, category, companies]);
 
   return (
     <>
@@ -84,7 +84,7 @@ function Directory() {
         <div className="flex items-start gap-3 rounded-2xl border border-border bg-primary-soft p-4 text-sm">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <p>
-            {POSITION_NOTE} Logos and company photos belong to the companies shown. Where we have no company photo, the
+            {note} Logos and company photos belong to the companies shown. Where we have no company photo, the
             cover is an illustration. We have not checked their licences, so please confirm a company's licence with its regulator before you pay anyone. Details were last
             checked on {DIRECTORY_CHECKED_ON}.
           </p>
@@ -141,7 +141,7 @@ function Directory() {
           <h2 className="text-xl font-bold">Is your company listed here?</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             Open your company and press <strong>Claim this business</strong>. We check that you represent the company. You can then manage your own page
-            (logo, photos, contacts and description) for KSh 3,000 a month. Correcting a mistake or removing your listing is always free: email{" "}
+            (logo, photos, contacts and description) for KSh 3,000 a month, see how many people visit it, and pay to appear first. Correcting a mistake or removing your listing is always free: email{" "}
             <a href={`mailto:${EMAIL}`} className="font-semibold text-primary hover:underline">
               {EMAIL}
             </a>
@@ -158,7 +158,7 @@ function CompanyCard({ company }: { company: DirectoryCompany }) {
   const c = withPage(company, row);
   const page = { to: "/directory/$slug", params: { slug: companySlug(c.name) } } as const;
   return (
-    <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border"}`}>
+    <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsored ? "border-amber-300" : "border-border"}`}>
       <Link {...page} tabIndex={-1} aria-hidden="true"><CompanyCover company={c} /></Link>
       <div className="flex flex-1 flex-col p-5 pt-10">
       <h2 className="font-semibold leading-snug"><Link {...page} className="hover:text-primary">{c.name}</Link></h2>

@@ -12,6 +12,8 @@ import { companyMedia } from "@/lib/company-media";
 import { COMPANY_PAGE_PRICE, MAX_COMPANY_PHOTOS, companyPagesQuery, removeCompanyImage, uploadCompanyImage } from "@/lib/company-pages";
 import { startCompanyPayment } from "@/lib/company-billing.functions";
 import { isTillPayment } from "@/lib/till";
+import { CompanyReport } from "@/components/dashboard/CompanyReport";
+import { CompanyPositions } from "@/components/dashboard/CompanyPositions";
 import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { getPaymentStatus } from "@/lib/payments.functions";
 import { SUPPORT_PHONE_DISPLAY } from "@/lib/support";
@@ -53,7 +55,7 @@ function CompanyPageManager() {
       <div className="container-page max-w-lg py-12 text-center">
         <Building2 className="mx-auto h-10 w-10 text-primary" />
         <h1 className="mt-3 text-2xl font-bold">You do not manage a company page yet</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Claim your business first. After we approve it and you pay {price} for the month, you can change the page here.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Claim your business first. After we approve it and you pay {price} for the month, you can change the page here. You can also pay to be a Featured company or to hold position 1, 2 or 3 in the directory.</p>
         <Link to={isAdmin ? "/admin/companies" : "/dashboard/claim-company"} search={isAdmin ? undefined : { company: search.company }} className="btn-primary btn-primary-hover mt-5 inline-flex">{isAdmin ? "Choose a company" : "Claim my business"}</Link>
       </div>
     );
@@ -75,6 +77,8 @@ function CompanyPageManager() {
       </div>
 
       {own && <BillingCard slug={slug} company={company.name} paidUntil={own.paid_until} active={own.active} />}
+      {own && <CompanyReport slug={slug} />}
+      {own && <CompanyPositions slug={slug} />}
       {!own && isAdmin && <p className="mt-6 rounded-2xl bg-primary-soft p-4 text-sm">You are changing this page as Foxwood staff.</p>}
       {active ? <Editor key={slug} slug={slug} company={company.name} /> : (
         <div className="mt-6 rounded-2xl border border-dashed border-border p-8 text-center">
@@ -148,7 +152,7 @@ function BillingCard({ slug, company, paidUntil, active }: { slug: string; compa
       {isTillPayment(waiting) ? <div className="mt-4"><TillPayment key={waiting} checkoutRequestId={waiting!} amount={COMPANY_PAGE_PRICE} /></div>
         : waiting ? <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><Loader2 className="h-4 w-4 animate-spin" /> Check your phone and enter your M-Pesa PIN…</p> : (
           <form onSubmit={pay} className="mt-4 flex flex-wrap gap-2">
-            <input required type="tel" aria-label="M-Pesa phone number" aria-describedby="pay-help" placeholder={tillMode ? "M-Pesa number you will pay with" : "M-Pesa number, 07…"} value={phone} onChange={(e) => setPhone(e.target.value)} className="min-w-0 flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground" />
+            <input required type="tel" aria-label="M-Pesa phone number" aria-describedby="pay-help" placeholder={tillMode ? "M-Pesa number you will pay with" : "M-Pesa number, 07…"} value={phone} onChange={(e) => setPhone(e.target.value)} className="min-w-0 flex-1 basis-56 rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground" />
             <button disabled={busy} className="btn-primary btn-primary-hover">{busy ? "Starting…" : `${active ? "Renew" : "Pay"} ${price}`}</button>
             <p id="pay-help" className="w-full text-xs opacity-80">Need help? Call {SUPPORT_PHONE_DISPLAY}.</p>
           </form>

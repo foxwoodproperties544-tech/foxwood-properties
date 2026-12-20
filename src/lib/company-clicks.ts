@@ -1,12 +1,14 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type CompanyClickAction = "call" | "email" | "website" | "enquiry";
+export type CompanyClickAction = "view" | "call" | "email" | "website" | "enquiry";
 
 /**
- * Counts a press on a directory company's phone, email or website link.
- * The same link counts once per visit, and nothing about the visitor is sent.
+ * Counts a visit to a company's page, or a press on its phone, email or website link.
+ * The same thing counts once per visit, and nothing about the visitor is sent.
  */
 export function trackCompanyClick(company: string, action: CompanyClickAction) {
+  // Search engines and other robots also open pages. They are not visitors.
+  if (navigator.webdriver || /bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)) return;
   try {
     const key = `fx_cc:${company}:${action}`;
     if (sessionStorage.getItem(key)) return;

@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const SITE = "https://www.foxwoodproperties.co.ke";
 const FROM = "Foxwood Properties <alerts@foxwoodproperties.co.ke>";
 
-type Row = { id: string; kind: string; recipient: string; reply_to: string | null; payload: Record<string, string | null> };
+type Row = { id: string; kind: string; recipient: string; reply_to: string | null; payload: Record<string, string | null> & { facts?: [string, string][] } };
 
 const esc = (v: unknown) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -29,6 +29,7 @@ function build(r: Row) {
     ["Reference", p.reference], [r.kind === "claim" ? "Name" : "Customer", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date],
     ["Agent", p.agent], ["Agent phone", p.agent_phone],
     ["Company", p.company], ["Job", p.job], ["Paid", p.paid], ["Receipt", p.receipt], [p.paid ? "Paid until" : "Month ends", p.until],
+    ...(Array.isArray(p.facts) ? p.facts : []),
   ];
   const heading = p.heading ?? HEADING[r.kind] ?? "You have a new alert";
   const place = oneLine(p.property ?? p.company ?? p.item) + (p.location ? `, ${oneLine(p.location)}` : "");

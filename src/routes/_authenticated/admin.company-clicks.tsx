@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Building2 } from "lucide-react";
+import { Building2, Mail } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { DIRECTORY_COMPANIES } from "@/lib/business-directory";
 
@@ -23,6 +24,14 @@ function startDay(days: number) {
 
 function CompanyClicks() {
   const [days, setDays] = useState<number>(30);
+  const sample = useMutation({
+    mutationFn: async (company: string) => {
+      const { error } = await supabase.rpc("admin_sample_company_report", { _company: company });
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => toast.success("Sample report sent to your email."),
+    onError: (e: Error) => toast.error(e.message),
+  });
   const { data, isLoading, isError } = useQuery({
     queryKey: ["company-clicks", days],
     queryFn: async () => {
@@ -43,12 +52,13 @@ function CompanyClicks() {
   const count = (company: string, action: string) =>
     (data ?? []).reduce((n, r) => (r.company === company && r.action === action ? n + r.clicks : n), 0);
   const rows = DIRECTORY_COMPANIES.map((c) => {
+    const view = count(c.name, "view");
     const call = count(c.name, "call");
     const website = count(c.name, "website");
     const email = count(c.name, "email");
     const enquiry = count(c.name, "enquiry");
-    return { name: c.name, call, website, email, enquiry, total: call + website + email + enquiry };
-  }).sort((a, b) => b.total - a.total);
+    return { name: c.name, view, call, website, email, enquiry, total: call + website + email + enquiry };
+  }).sort((a, b) => b.view + b.total - a.view - a.total);
   const total = rows.reduce((n, r) => n + r.total, 0);
 
   return (
@@ -58,7 +68,7 @@ function CompanyClicks() {
       </div>
       <h1 className="text-3xl font-bold mt-2">Company clicks</h1>
       <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
-        How often visitors pressed a company's phone, website or email, or sent an enquiry from its page. Each link counts once per visit. Your own presses as admin are not counted.
+        How often visitors opened a company's page, pressed its phone, website or email, or sent an enquiry. Each counts once per visit. Your own visits as admin are not counted. Page visits are counted from 20 December 2026.
       </p>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -80,22 +90,26 @@ function CompanyClicks() {
               <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="text-left px-4 py-3">Company</th>
-                  <th className="text-right px-3 py-3">Total</th>
+                  <th className="text-right px-3 py-3">Page visits</th>
+                  <th className="text-right px-3 py-3">Presses</th>
                   <th className="text-right px-3 py-3">Phone</th>
                   <th className="text-right px-3 py-3">Website</th>
                   <th className="text-right px-3 py-3">Email</th>
                   <th className="text-right px-4 py-3">Enquiries</th>
+                  <th aria-label="Sample report" className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((r) => (
                   <tr key={r.name}>
                     <td className="px-4 py-3 font-semibold">{r.name}</td>
-                    <td className="px-3 py-3 text-right font-bold text-primary">{r.total}</td>
+                    <td className="px-3 py-3 text-right font-bold text-primary">{r.view}</td>
+                    <td className="px-3 py-3 text-right font-bold">{r.total}</td>
                     <td className="px-3 py-3 text-right">{r.call}</td>
                     <td className="px-3 py-3 text-right">{r.website}</td>
                     <td className="px-3 py-3 text-right">{r.email}</td>
                     <td className="px-4 py-3 text-right">{r.enquiry}</td>
+                    <td className="px-4 py-3 text-right"><button type="button" disabled={sample.isPending} onClick={() => sample.mutate(r.name)} aria-label={`Email me a sample report for ${r.name}`} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted disabled:opacity-50"><Mail className="h-3.5 w-3.5" /> Email me a sample</button></td>
                   </tr>
                 ))}
               </tbody>

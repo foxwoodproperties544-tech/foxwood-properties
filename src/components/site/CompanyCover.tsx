@@ -50,9 +50,9 @@ export function CompanyCover({ company: c }: { company: DirectoryCompany }) {
   return (
     <span className="relative block">
       <img src={own ?? coverFor(c)} alt="" width={640} height={288} loading="lazy" decoding="async" className="h-28 w-full object-cover" />
-      {(c.staffSelected || c.sponsoredRank) && (
+      {(c.staffSelected || c.sponsored) && (
         <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-900 shadow-sm">
-          <Crown className="h-3 w-3" /> Featured
+          <Crown className="h-3 w-3" /> {c.sponsoredRank ? `#${c.sponsoredRank} Sponsored` : c.sponsored ? "Sponsored" : "Featured"}
         </span>
       )}
       <span className="absolute -bottom-6 left-4 rounded-2xl bg-card p-1 shadow-sm">

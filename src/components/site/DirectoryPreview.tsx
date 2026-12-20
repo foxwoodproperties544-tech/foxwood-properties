@@ -3,8 +3,9 @@ import { useState } from "react";
 import { ArrowRight, Crown, MapPin, Sparkles, Trophy } from "lucide-react";
 import { CompanyBadge } from "./CompanyBadge";
 import { CompanyCover } from "./CompanyCover";
-import { whatsappUrl } from "@/lib/support";
-import { DIRECTORY_COMPANIES, POSITION_NOTE, SPONSORED_COMPANIES, companySlug, type DirectoryCategory } from "@/lib/business-directory";
+import { useDirectory } from "@/hooks/use-directory";
+import { POSITIONS } from "@/lib/company-positions";
+import { companySlug, type DirectoryCategory } from "@/lib/business-directory";
 
 interface DirectoryPreviewProps {
   title: string;
@@ -22,14 +23,11 @@ interface DirectoryPreviewProps {
   className?: string;
 }
 
-const GET_FEATURED = whatsappUrl(
-  "Hello Foxwood Properties. I would like my company to be featured on your website. Please send me the price and details.",
-);
-
 /** Short company cards linking to the full directory. */
 export function DirectoryPreview({ title, subtitle, categories, initial = 7, embedded = false, showSponsored = false, exclude, className = "" }: DirectoryPreviewProps) {
   const [all, setAll] = useState(false);
-  const companies = DIRECTORY_COMPANIES.filter(
+  const { companies: ordered, top, note } = useDirectory();
+  const companies = ordered.filter(
     (c) => c.name !== exclude && (!categories || c.categories.some((x) => categories.includes(x))),
   );
   if (companies.length === 0) return null;
@@ -55,7 +53,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
             <Link
               to="/directory/$slug"
               params={{ slug: companySlug(c.name) }}
-              className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-soft ${c.staffSelected || c.sponsoredRank ? "border-amber-300" : "border-border hover:border-primary/50"}`}
+              className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition hover:-translate-y-0.5 hover:shadow-soft ${c.staffSelected || c.sponsored ? "border-amber-300" : "border-border hover:border-primary/50"}`}
             >
               <CompanyCover company={c} />
               <span className="flex flex-1 flex-col p-4 pt-9">
@@ -66,8 +64,8 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
                     <span className="truncate">{c.categories[0]} · {c.county}</span>
                   </span>
-                  {(c.sponsoredRank || c.staffSelected) && (
-                    <span className="shrink-0 font-semibold text-amber-800">{c.sponsoredRank ? "Sponsored" : "Staff selected"}</span>
+                  {(c.sponsored || c.staffSelected) && (
+                    <span className="shrink-0 font-semibold text-amber-800">{c.sponsored ? "Sponsored" : "Staff selected"}</span>
                   )}
                 </span>
               </span>
@@ -75,18 +73,16 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
           </li>
         ))}
         <li>
-          <a
-            href={GET_FEATURED}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/dashboard/company-page"
             className="flex h-full min-h-56 flex-col rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-4 transition hover:shadow-soft"
           >
             <Crown className="mx-auto mt-8 h-9 w-9 text-amber-600" />
             <span className="mt-auto grid h-11 w-11 place-items-center rounded-xl bg-primary-soft text-primary"><Sparkles className="h-5 w-5" /></span>
             <span className="mt-3 block font-semibold text-slate-900">Featured slot available</span>
-            <span className="mt-1 block text-xs text-slate-600">Promote your property business here.</span>
+            <span className="mt-1 block text-xs text-slate-600">Promote your property business here, from KSh {POSITIONS.featured.price.toLocaleString()} a month.</span>
             <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">Get featured <ArrowRight className="h-4 w-4" /></span>
-          </a>
+          </Link>
         </li>
       </ul>
 
@@ -96,18 +92,18 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
         </button>
       )}
 
-      {showSponsored && SPONSORED_COMPANIES.length > 0 && (
+      {showSponsored && top.length > 0 && (
         <div className="mt-10">
           <div className="flex items-center justify-between gap-3">
             <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-amber-800">
               <Trophy className="h-4 w-4" /> Top companies · Sponsored
             </h3>
-            <a href={GET_FEATURED} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+            <Link to="/dashboard/company-page" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
               Claim a spot <ArrowRight className="h-4 w-4" />
-            </a>
+            </Link>
           </div>
           <ul className="mt-5 grid gap-4 md:grid-cols-3">
-            {SPONSORED_COMPANIES.map((c) => (
+            {top.map((c) => (
               <li key={c.name} className="relative">
                 <span className="absolute -top-2.5 left-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-bold text-slate-900">#{c.sponsoredRank}</span>
                 <Link to="/directory/$slug" params={{ slug: companySlug(c.name) }} className="flex h-full items-center gap-3 rounded-2xl border border-amber-300 bg-card p-4 pt-5 hover:shadow-soft">
@@ -124,7 +120,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
         </div>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        {POSITION_NOTE} Logos and company photos belong to the companies shown. Where we have no company photo, the cover is an illustration. We have not checked their licences.
+        {note} Logos and company photos belong to the companies shown. Where we have no company photo, the cover is an illustration. We have not checked their licences.
       </p>
     </section>
   );

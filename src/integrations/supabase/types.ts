@@ -1133,6 +1133,73 @@ export type Database = {
           },
         ]
       }
+      company_positions: {
+        Row: {
+          amount: number
+          created_at: string
+          ends_at: string
+          id: string
+          kind: string
+          last_reminder: string | null
+          reference: string
+          slug: string
+          starts_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          ends_at: string
+          id?: string
+          kind: string
+          last_reminder?: string | null
+          reference: string
+          slug: string
+          starts_at: string
+          user_id?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          ends_at?: string
+          id?: string
+          kind?: string
+          last_reminder?: string | null
+          reference?: string
+          slug?: string
+          starts_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_positions_slug_fkey"
+            columns: ["slug"]
+            isOneToOne: false
+            referencedRelation: "company_pages"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      company_report_log: {
+        Row: {
+          month: string
+          sent_at: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          month: string
+          sent_at?: string
+          slug: string
+        }
+        Update: {
+          month?: string
+          sent_at?: string
+          slug?: string
+        }
+        Relationships: []
+      }
       conversation_messages: {
         Row: {
           attachments: string[]
@@ -4639,6 +4706,10 @@ export type Database = {
           verified: boolean
         }[]
       }
+      admin_sample_company_report: {
+        Args: { _company: string }
+        Returns: undefined
+      }
       agent_performance: { Args: { _agent_id: string }; Returns: Json }
       alert_agent: { Args: { _property: string }; Returns: Json }
       alert_property: { Args: { _id: string }; Returns: Json }
@@ -4647,6 +4718,16 @@ export type Database = {
           _amount: number
           _by?: string
           _method: string
+          _reference: string
+          _slug: string
+          _user: string
+        }
+        Returns: string
+      }
+      apply_company_position: {
+        Args: {
+          _amount: number
+          _kind: string
           _reference: string
           _slug: string
           _user: string
@@ -4695,9 +4776,38 @@ export type Database = {
         }
       }
       claim_referral: { Args: { _code: string }; Returns: boolean }
+      company_counts: {
+        Args: { _company: string; _from: string; _to: string }
+        Returns: Json
+      }
       company_page_active: { Args: { _slug: string }; Returns: boolean }
+      company_position_offers: {
+        Args: { _slug: string }
+        Returns: {
+          held: boolean
+          kind: string
+          mine_until: string
+          taken_until: string
+        }[]
+      }
+      company_positions_now: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          kind: string
+          slug: string
+        }[]
+      }
       decide_company_claim: {
         Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: undefined
+      }
+      email_company_report: {
+        Args: {
+          _company: string
+          _month: string
+          _recipient: string
+          _sample?: boolean
+        }
         Returns: undefined
       }
       email_party: {
@@ -4750,6 +4860,7 @@ export type Database = {
           slug: string
         }[]
       }
+      my_company_report: { Args: { _slug: string }; Returns: Json }
       owns_property_image_path: { Args: { _name: string }; Returns: boolean }
       package_slots: {
         Args: { _user: string }
@@ -4797,11 +4908,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      remind_company_positions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       remind_company_renewals: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
       run_saved_search_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      send_company_reports: {
         Args: Record<PropertyKey, never>
         Returns: number
       }

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminGuard } from "@/hooks/use-admin-guard";
 import { companyBySlug } from "@/lib/business-directory";
+import { POSITIONS, POSITION_KINDS } from "@/lib/company-positions";
 import { COMPANY_OPTIONS, COMPANY_PAGE_PRICE, companyPagesQuery, mediaFor } from "@/lib/company-pages";
 
 export const Route = createFileRoute("/_authenticated/admin/companies")({
@@ -39,6 +40,14 @@ function Companies() {
     },
   });
   const { data: rows = [] } = useQuery(companyPagesQuery);
+  const { data: positions = [] } = useQuery({
+    queryKey: ["admin-company-positions"], enabled: isAdmin,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("company_positions").select("id, slug, kind, amount, reference, starts_at, ends_at").gt("ends_at", new Date().toISOString()).order("starts_at");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const refresh = () => ["admin-claims", "admin-company-pages", "company-pages"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   const act = useMutation({
@@ -109,6 +118,23 @@ function Companies() {
           </div>
         )}
         <p className="mt-2 text-xs text-muted-foreground">Record a payment only after the {price} is in your own M-Pesa or bank account. Never rely on a forwarded message.</p>
+      </section>
+
+      <section>
+        <h2 className="text-lg font-bold">Paid positions</h2>
+        <ul className="mt-3 divide-y divide-border rounded-2xl border border-border bg-card text-sm">
+          {POSITION_KINDS.map((k) => {
+            const held = positions.filter((p) => p.kind === k);
+            return (
+              <li key={k} className="p-3">
+                <b>{POSITIONS[k].name}</b>, KSh {POSITIONS[k].price.toLocaleString()} a month
+                {held.length === 0 ? <span className="block text-muted-foreground">Free</span>
+                  : held.map((p) => <span key={p.id} className="block text-muted-foreground">{companyBySlug(p.slug)?.name ?? p.slug}, {day(p.starts_at)} to {day(p.ends_at)}, receipt {p.reference}</span>)}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 text-xs text-muted-foreground">Companies buy these from their own page in the dashboard. You confirm each payment under Payments to check.</p>
       </section>
 
       <section>

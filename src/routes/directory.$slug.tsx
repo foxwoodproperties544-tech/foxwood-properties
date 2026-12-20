@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, Building2, ChevronRight, ExternalLink, Globe, Mail, MapPin, MessageCircle, Pencil, Phone } from "lucide-react";
 import { CompanyBadge } from "@/components/site/CompanyBadge";
@@ -70,6 +70,7 @@ function CompanyPage() {
   const { slug } = Route.useParams();
   const [showMap, setShowMap] = useState(false);
   const base = companyBySlug(slug)!;
+  useEffect(() => { trackCompanyClick(base.name, "view"); }, [base.name]);
   const row = useCompanyPage(base.name);
   const c = withPage(base, row);
   const media = mediaFor(c.name, row);

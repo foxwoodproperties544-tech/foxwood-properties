@@ -29,7 +29,8 @@ export interface DirectoryCompany {
   website?: string;
   /** Shown with the gold "Featured" badge because Foxwood chose it. Nobody pays for this. */
   staffSelected?: boolean;
-  /** Paid places only: 1, 2 or 3 in the "Top companies · Sponsored" row. */
+  /** Paid positions come from the database, see company-positions.ts. Do not set these here. */
+  sponsored?: boolean;
   sponsoredRank?: 1 | 2 | 3;
   source: { label: string; url: string };
 }
@@ -306,16 +307,6 @@ export const DIRECTORY_COMPANIES: DirectoryCompany[] = [
   gazetted("Transcountry Valuers Limited", "P.O. Box 8712-00300, Nairobi"),
   gazetted("Value Line Consulting Limited", "P.O. Box 50609-00100, Nairobi"),
 ];
-
-/** Companies in the paid row, best position first. Empty until a company pays. */
-export const SPONSORED_COMPANIES = DIRECTORY_COMPANIES
-  .filter((c) => c.sponsoredRank)
-  .sort((a, b) => a.sponsoredRank! - b.sponsoredRank!);
-
-/** Shown wherever companies are listed, so visitors know how they were chosen. */
-export const POSITION_NOTE = SPONSORED_COMPANIES.length
-  ? "Companies marked Sponsored paid for their position. Featured companies were chosen by Foxwood staff and did not pay."
-  : "Featured companies were chosen by Foxwood staff and nobody has paid for a position.";
 
 /** Web address part for a company's own page, e.g. "mi-vida-homes". */
 export const companySlug = (name: string) =>

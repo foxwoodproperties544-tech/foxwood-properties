@@ -2,6 +2,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { queryStkStatus } from "./mpesa.server";
 import { isTillPayment, paymentFor } from "./till";
+import { positionFromMarker } from "./company-positions";
 
 export type SettleStatus = "pending" | "success" | "failed" | "cancelled" | "unknown";
 
@@ -70,8 +71,8 @@ export async function settleTillPayment(i: { id: string; code: string; approve: 
   else await supabaseAdmin.from("notifications").insert({
     user_id: txn.user_id, type: "payment_failed", title: "We could not confirm your payment", body: reason, link: "/dashboard/payment-history",
   });
-  // The company page sends its own email with the new date.
-  if (i.approve && txn.tier === "company_page") return;
+  // Company payments send their own email with the dates.
+  if (i.approve && (txn.tier === "company_page" || positionFromMarker(txn.tier))) return;
   const { error: mailError } = await supabaseAdmin.rpc("email_party", {
     _kind: "payment_update", _to: txn.user_id, _ref: txn.id, _link: "/dashboard/payment-history",
     _payload: {
@@ -150,15 +151,16 @@ async function applyPurchase(
         last_verif_reminder_days: null,
 
       } as any).eq("id", txn.user_id);
-    } else if (txn.purpose === "other" && txn.tier === "company_page") {
-      // One month of managing a company page. The database adds the month and tells the company.
+    } else if (txn.purpose === "other" && (txn.tier === "company_page" || positionFromMarker(txn.tier))) {
+      // One month of managing a company page, or of a paid position. The database adds the month and tells the company.
       const slug = String((txn.metadata as any)?.slug ?? "");
-      const { error } = await supabaseAdmin.rpc("apply_company_payment", {
-        _slug: slug, _user: txn.user_id, _amount: Number(txn.amount), _method: "mpesa", _reference: receipt ?? txn.id,
-      });
+      const position = positionFromMarker(txn.tier);
+      const { error } = position
+        ? await supabaseAdmin.rpc("apply_company_position", { _slug: slug, _kind: position, _user: txn.user_id, _amount: Number(txn.amount), _reference: receipt ?? txn.id })
+        : await supabaseAdmin.rpc("apply_company_payment", { _slug: slug, _user: txn.user_id, _amount: Number(txn.amount), _method: "mpesa", _reference: receipt ?? txn.id });
       if (!error) return;
       // Paid but not applied, for example because the page changed hands meanwhile: staff must look at it.
-      console.error("[payments] company page payment not applied", txn.id, error.message);
+      console.error("[payments] company payment not applied", txn.id, error.message);
       const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
       if (admins?.length) await supabaseAdmin.from("notifications").insert(admins.map((a) => ({
         user_id: a.user_id, type: "company_payment_problem", title: "A company payment needs your help",
