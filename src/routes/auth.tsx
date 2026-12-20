@@ -151,9 +151,15 @@ function AuthPage() {
   }
 
   async function google() {
+    if (!accountType) {
+      setFormError("First choose Customer or Agent / Company above.");
+      return;
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/dashboard` },
+      // Agents land on the switch page (it forwards existing agents to their dashboard);
+      // customers land on their account page, the same as after an email sign-in.
+      options: { redirectTo: `${window.location.origin}${accountType === "agent" ? "/dashboard/become-agent" : "/dashboard/account"}` },
     });
     if (error) toast.error(error.message ?? "Google sign-in failed");
   }
