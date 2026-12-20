@@ -174,7 +174,7 @@ function List() {
     navigate({ to: "/properties", search: () => ({}) as any });
   }
 
-  const { data: dbProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
+  const { data: dbProps, isPending: loadingProps, isError: propsFailed, refetch: reloadProps } = useQuery({ queryKey: ["properties"], queryFn: fetchPublishedProperties });
   const all = useMemo(() => dbProps ?? [], [dbProps]);
 
   const townOptions = useMemo(() => {
@@ -378,7 +378,7 @@ function List() {
                     {sidebar}
                   </SheetContent>
                 </Sheet>
-                <p className="text-sm text-muted-foreground"><span className="font-semibold text-foreground">{sorted.length}</span> {sorted.length === 1 ? "property" : "properties"}</p>
+                <p className="text-sm text-muted-foreground">{loadingProps ? "Loading properties…" : propsFailed && !dbProps ? null : <><span className="font-semibold text-foreground">{sorted.length}</span> {sorted.length === 1 ? "property" : "properties"}</>}</p>
               </div>
               <div className="flex items-center gap-2 flex-wrap">
                 <button onClick={toggleFavsOnly} aria-pressed={favsOnly}
@@ -473,7 +473,17 @@ function List() {
             )}
 
 
-            {sorted.length === 0 ? (
+            {loadingProps ? (
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+                {[1, 2, 3].map((n) => <div key={n} className="h-96 animate-pulse rounded-2xl bg-muted" />)}
+              </div>
+            ) : propsFailed && !dbProps ? (
+              <div role="alert" className="text-center py-24 px-4 border border-dashed border-border rounded-2xl bg-muted/30">
+                <p className="font-semibold">Properties did not load</p>
+                <p className="text-sm text-muted-foreground mt-1">Check your internet connection, then try again.</p>
+                <button onClick={() => void reloadProps()} className="btn-primary btn-primary-hover mt-5">Try again</button>
+              </div>
+            ) : sorted.length === 0 ? (
               <div className="text-center py-24 border border-dashed border-border rounded-2xl bg-muted/30">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">{favsOnly ? <Heart className="h-6 w-6" /> : <Search className="h-6 w-6" />}</div>
                 <p className="mt-4 font-semibold">{all.length === 0 ? "No properties listed yet" : favsOnly ? "No favorites match these filters" : "No properties match your filters"}</p>
