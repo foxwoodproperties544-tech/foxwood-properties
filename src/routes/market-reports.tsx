@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -9,7 +9,21 @@ import { formatKsh } from "@/lib/mock-data";
 import { getMarketReport, listMarketAreas } from "@/lib/market.functions";
 import { periodLabel, trendPct, type MarketSnapshot } from "@/lib/market";
 
-const CATEGORIES = ["All categories", "For Sale", "For Rent", "For Lease"];
+// Sale prices and monthly rents are never mixed: one median of both would mean nothing.
+const CATEGORIES = ["For Sale", "For Rent", "For Lease"];
+/** Below this many listings the figures are shown with a caution. */
+const SMALL_SAMPLE = 10;
+
+function shortKsh(v: number) {
+  if (v >= 1_000_000) return `${+(v / 1_000_000).toFixed(1)}M`;
+  return v >= 1_000 ? `${Math.round(v / 1_000)}K` : String(v);
+}
+
+function daysLabel(v: number | null) {
+  if (v == null) return "—";
+  const d = Math.round(Number(v));
+  return d < 1 ? "Less than a day" : `${d} day${d === 1 ? "" : "s"}`;
+}
 
 export const Route = createFileRoute("/market-reports")({
   head: () => ({
@@ -23,7 +37,7 @@ export const Route = createFileRoute("/market-reports")({
       { property: "og:title", content: "Kenya Property Market Reports | Foxwood Properties" },
       {
         property: "og:description",
-        content: "Median prices, supply and days on market for property across Kenya, updated monthly.",
+        content: "Median prices, supply and days on market for property across Kenya, updated daily.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -48,7 +62,7 @@ function MarketReportsPage() {
 
   const towns = useMemo(() => areas.find((a) => a.county === county)?.towns ?? [], [areas, county]);
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: rows = [], isLoading, isError } = useQuery({
     queryKey: ["market-report", county, town, category],
     staleTime: 10 * 60 * 1000,
     queryFn: async () =>
@@ -56,7 +70,7 @@ function MarketReportsPage() {
         data: {
           ...(county ? { county } : {}),
           ...(town ? { town } : {}),
-          ...(category !== CATEGORIES[0] ? { category } : {}),
+          category,
         },
       })) as unknown as MarketSnapshot[],
   });
@@ -70,7 +84,7 @@ function MarketReportsPage() {
   }));
 
   return (
-    <main className="container mx-auto px-4 py-10">
+    <div className="container-page py-10">
       <header className="max-w-2xl">
         <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Market intelligence</p>
         <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Kenya property market reports</h1>
@@ -119,23 +133,36 @@ function MarketReportsPage() {
 
       {isLoading ? (
         <p className="mt-10 text-muted-foreground">Loading market data…</p>
-      ) : !latest ? (
+      ) : isError ? (
         <p className="mt-10 rounded-2xl border border-border bg-card p-6 text-muted-foreground">
-          No market data published for this selection yet. Try a wider area or check back soon.
+          We couldn't load the figures just now. Please refresh the page and try again.
         </p>
+      ) : !latest ? (
+        <div className="mt-10 rounded-2xl border border-border bg-card p-6">
+          <p className="text-muted-foreground">
+            There are no properties {category.toLowerCase()} listed in {town || county || "Kenya"} yet, so there are no prices to show.
+          </p>
+          <Link to="/properties" className="btn-ghost mt-4 inline-flex">Browse all properties</Link>
+        </div>
       ) : (
         <>
+          {latest.listing_count < SMALL_SAMPLE && (
+            <p className="mt-6 rounded-2xl border border-border bg-primary-soft p-4 text-sm">
+              Based on {latest.listing_count === 1 ? "only 1 listing" : `only ${latest.listing_count} listings`} on Foxwood, so this is
+              not yet a guide to market prices. It becomes more useful as more properties are added.
+            </p>
+          )}
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Median price" value={latest.median_price ? formatKsh(Number(latest.median_price)) : "—"} />
+            <Stat label="Median asking price" value={latest.median_price ? formatKsh(Number(latest.median_price)) : "—"} />
             <Stat label="Active listings" value={String(latest.listing_count)} />
             <Stat label="New this month" value={String(latest.new_listings)} />
             <Stat
               label="Avg. days on market"
-              value={latest.avg_days_on_market ? `${Math.round(Number(latest.avg_days_on_market))} days` : "—"}
+              value={daysLabel(latest.avg_days_on_market)}
             />
           </div>
 
-          {change != null && (
+          {change != null && latest.listing_count >= SMALL_SAMPLE && (
             <p className="mt-4 flex items-center gap-2 text-sm font-semibold">
               {change >= 0 ? (
                 <TrendingUp className="h-4 w-4 text-emerald-600" />
@@ -146,26 +173,26 @@ function MarketReportsPage() {
             </p>
           )}
 
-          <section className="mt-6 rounded-2xl border border-border bg-card p-4">
+          {chartData.length > 1 && <section className="mt-6 rounded-2xl border border-border bg-card p-4">
             <h2 className="mb-4 font-bold">Median asking price trend</h2>
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
                   <defs>
                     <linearGradient id="medianFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                      <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="var(--primary)" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                   <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${Math.round(Number(v) / 1_000_000)}M`} width={44} />
+                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => shortKsh(Number(v))} width={44} />
                   <Tooltip formatter={(v) => formatKsh(Number(v))} />
-                  <Area type="monotone" dataKey="median" stroke="hsl(var(--primary))" fill="url(#medianFill)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="median" stroke="var(--primary)" fill="url(#medianFill)" strokeWidth={2} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </section>
+          </section>}
 
           <section className="mt-6 overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full text-sm">
@@ -194,7 +221,7 @@ function MarketReportsPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -35,7 +35,7 @@ export const getMarketReport = createServerFn({ method: "GET" })
     let q = supabase
       .from("market_snapshots")
       .select("*")
-      .order("period", { ascending: true })
+      .order("period", { ascending: false })
       .limit(24);
 
     q = data.county ? q.ilike("county", data.county) : q.is("county", null);
@@ -45,7 +45,7 @@ export const getMarketReport = createServerFn({ method: "GET" })
 
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
-    return rows ?? [];
+    return (rows ?? []).reverse();
   });
 
 /** Distinct counties that currently have market data, for the report picker. */
