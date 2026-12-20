@@ -23,15 +23,16 @@ const HEADING: Record<string, string> = {
 function build(r: Row) {
   const p = r.payload;
   const rows: [string, string | null][] = [
-    ["Viewing time", p.viewing_time], ["Viewing type", p.viewing_type], ["Visitors", p.visitors],
+    ["Viewing time", p.viewing_time], ["Earlier time", p.old_time], ["Meeting place", p.place], ["Viewing type", p.viewing_type], ["Visitors", p.visitors],
     ["Offer", p.offer], ["Asking price", p.offer ? p.price : null],
     ["Property", p.property], ["Location", p.location], ["Price", p.offer ? null : p.price], ["Size", p.size], ["Type", p.type],
     ["Reference", p.reference], ["Customer", p.name], ["Phone", p.phone], ["Email", p.email], ["Wants to view on", p.preferred_date],
+    ["Agent", p.agent], ["Agent phone", p.agent_phone],
   ];
-  const heading = HEADING[r.kind] ?? "You have a new alert";
+  const heading = p.heading ?? HEADING[r.kind] ?? "You have a new alert";
   const place = oneLine(p.property) + (p.location ? `, ${oneLine(p.location)}` : "");
   const who = oneLine(p.name);
-  const subject = {
+  const subject = p.heading ? `${oneLine(p.heading)}: ${place}` : {
     enquiry: `New enquiry: ${place} (from ${who})`,
     viewing: `Viewing request, ${oneLine(p.viewing_time)}: ${place}`,
     offer: `New offer of ${oneLine(p.offer)}: ${place}`,
@@ -42,7 +43,7 @@ function build(r: Row) {
   const link = SITE + (p.open?.startsWith("/") ? encodeURI(p.open) : r.kind === "chat" ? "/admin/support" : "/dashboard/inquiries");
   const listing = p.path?.startsWith("/properties/") ? SITE + encodeURI(p.path) : null;
   const shown = rows.filter(([, v]) => v);
-  const tip = r.reply_to ? "Reply to this email to answer the customer directly." : "";
+  const tip = r.reply_to ? "Reply to this email to answer the customer directly." : "Please do not reply to this email. Use the button above to answer on Foxwood.";
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#1f2937">
 <h1 style="font-size:20px;color:#0f7066">${esc(heading)}</h1>
 <table style="font-size:15px;border-collapse:collapse">${shown.map(([k, v]) =>

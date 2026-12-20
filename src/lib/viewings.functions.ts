@@ -220,15 +220,7 @@ export const bookViewing = createServerFn({ method: "POST" })
       throw new Error(error.message);
     }
 
-    await notify([
-      {
-        user_id: ctx.userId,
-        type: "viewing_submitted",
-        title: "Viewing request sent",
-        body: `Booking ${viewing.booking_ref} for "${property.title}" is awaiting agent confirmation.`,
-        link: `/dashboard/viewings/${viewing.id}`,
-      },
-    ]);
+    // Alerts (bell and email) are sent by the database: see notify_viewing_change().
     await audit(ctx, "viewing.book", viewing.id, `Viewing ${viewing.booking_ref} requested`, {
       property_id: property.id, viewing_type: data.viewingType, requested_at: requestedAt,
     });
@@ -351,8 +343,6 @@ export const actOnViewing = createServerFn({ method: "POST" })
     if (BUYER_ACTIONS.has(data.action) && !(isBuyer || admin)) throw new Error("Forbidden");
 
     const patch: Record<string, any> = {};
-    let buyerMsg: { type: string; title: string; body: string } | null = null;
-    let agentMsg: { type: string; title: string; body: string } | null = null;
 
     switch (data.action) {
       case "accept":
@@ -360,12 +350,10 @@ export const actOnViewing = createServerFn({ method: "POST" })
         patch.confirmed_at = new Date().toISOString();
         if (data.virtualLink) patch.virtual_link = data.virtualLink;
         if (data.meetingLocation) patch.meeting_location = data.meetingLocation;
-        buyerMsg = { type: "viewing_confirmed", title: "Viewing confirmed", body: `Booking ${viewing.booking_ref} for "${property?.title ?? "the listing"}" is confirmed.` };
         break;
       case "decline":
         patch.status = "declined";
         patch.cancel_reason = data.note ?? null;
-        buyerMsg = { type: "viewing_declined", title: "Viewing declined", body: `Booking ${viewing.booking_ref} was declined${data.note ? `: ${data.note}` : "."}` };
         break;
       case "suggest":
       case "reschedule": {
@@ -376,9 +364,6 @@ export const actOnViewing = createServerFn({ method: "POST" })
         patch.proposed_at = when.toISOString();
         patch.rescheduled_by = ctx.userId;
         if (data.note) patch.agent_notes = data.note;
-        const msg = { title: "Reschedule proposed", body: `A new time was proposed for booking ${viewing.booking_ref}.` };
-        if (isBuyer) agentMsg = { type: "viewing_rescheduled", ...msg };
-        else buyerMsg = { type: "viewing_rescheduled", ...msg };
         break;
       }
       case "confirm_reschedule":
@@ -387,23 +372,18 @@ export const actOnViewing = createServerFn({ method: "POST" })
         patch.requested_at = viewing.proposed_at;
         patch.proposed_at = null;
         patch.confirmed_at = new Date().toISOString();
-        agentMsg = { type: "viewing_confirmed", title: "New time confirmed", body: `The buyer confirmed the new time for booking ${viewing.booking_ref}.` };
         break;
       case "cancel":
         patch.status = "cancelled";
         patch.cancel_reason = data.note ?? null;
         patch.cancelled_by = ctx.userId;
-        if (isBuyer) agentMsg = { type: "viewing_cancelled", title: "Viewing cancelled", body: `The buyer cancelled booking ${viewing.booking_ref}.` };
-        else buyerMsg = { type: "viewing_cancelled", title: "Viewing cancelled", body: `Booking ${viewing.booking_ref} was cancelled${data.note ? `: ${data.note}` : "."}` };
         break;
       case "complete":
         patch.status = "completed";
-        buyerMsg = { type: "viewing_completed", title: "How was your viewing?", body: `Share feedback on booking ${viewing.booking_ref} — it takes under a minute.` };
         break;
       case "no_show":
         patch.status = "no_show";
         patch.agent_notes = data.note ?? viewing.agent_notes;
-        buyerMsg = { type: "viewing_no_show", title: "Viewing marked as a no-show", body: `Booking ${viewing.booking_ref} was marked as a no-show by the agent.` };
         break;
       case "note":
         if (!data.note) throw new Error("Note is required");
@@ -419,11 +399,7 @@ export const actOnViewing = createServerFn({ method: "POST" })
       .from("viewings").update(patch).eq("id", viewing.id).select("*").single();
     if (uErr) throw new Error(uErr.message);
 
-    const link = `/dashboard/viewings/${viewing.id}`;
-    const out: any[] = [];
-    if (buyerMsg) out.push({ user_id: viewing.requester_id, ...buyerMsg, link });
-    if (agentMsg) out.push({ user_id: viewing.agent_id ?? property?.owner_id ?? null, ...agentMsg, link });
-    await notify(out);
+    // Alerts (bell and email) are sent by the database: see notify_viewing_change().
     await audit(ctx, `viewing.${data.action}`, viewing.id, `Viewing ${viewing.booking_ref}: ${data.action}`, {
       property_id: viewing.property_id, from: viewing.status, to: patch.status ?? viewing.status,
     });
