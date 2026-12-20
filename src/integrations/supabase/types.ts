@@ -2019,13 +2019,17 @@ export type Database = {
           amount: number
           blog_post_id: string | null
           checkout_request_id: string | null
+          claimed_at: string | null
+          claimed_code: string | null
           created_at: string
+          decided_by: string | null
           duration_days: number | null
           id: string
           merchant_request_id: string | null
           metadata: Json | null
           mpesa_receipt: string | null
           package_id: string | null
+          package_until: string | null
           phone_number: string
           property_id: string | null
           purpose: Database["public"]["Enums"]["mpesa_purpose"]
@@ -2043,13 +2047,17 @@ export type Database = {
           amount: number
           blog_post_id?: string | null
           checkout_request_id?: string | null
+          claimed_at?: string | null
+          claimed_code?: string | null
           created_at?: string
+          decided_by?: string | null
           duration_days?: number | null
           id?: string
           merchant_request_id?: string | null
           metadata?: Json | null
           mpesa_receipt?: string | null
           package_id?: string | null
+          package_until?: string | null
           phone_number: string
           property_id?: string | null
           purpose: Database["public"]["Enums"]["mpesa_purpose"]
@@ -2066,13 +2074,17 @@ export type Database = {
           amount?: number
           blog_post_id?: string | null
           checkout_request_id?: string | null
+          claimed_at?: string | null
+          claimed_code?: string | null
           created_at?: string
+          decided_by?: string | null
           duration_days?: number | null
           id?: string
           merchant_request_id?: string | null
           metadata?: Json | null
           mpesa_receipt?: string | null
           package_id?: string | null
+          package_until?: string | null
           phone_number?: string
           property_id?: string | null
           purpose?: Database["public"]["Enums"]["mpesa_purpose"]
@@ -2090,13 +2102,6 @@ export type Database = {
             columns: ["ad_campaign_id"]
             isOneToOne: false
             referencedRelation: "ad_campaigns"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mpesa_transactions_package_id_fkey"
-            columns: ["package_id"]
-            isOneToOne: false
-            referencedRelation: "listing_packages"
             referencedColumns: ["id"]
           },
           {
@@ -4746,6 +4751,17 @@ export type Database = {
         }[]
       }
       owns_property_image_path: { Args: { _name: string }; Returns: boolean }
+      package_slots: {
+        Args: { _user: string }
+        Returns: {
+          featured: boolean
+          package_id: string
+          package_name: string
+          slots_left: number
+          txn_id: string
+          until: string
+        }[]
+      }
       phone_in_use: { Args: { _phone: string }; Returns: boolean }
       property_investment_score: {
         Args: { _property_id: string }
@@ -4813,9 +4829,17 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_till_code: {
+        Args: { _checkout: string; _code: string }
+        Returns: string
+      }
       track_company_click: {
         Args: { _action: string; _company: string }
         Returns: undefined
+      }
+      use_package_slot: {
+        Args: { _property: string; _txn: string; _user: string }
+        Returns: string
       }
     }
     Enums: {
@@ -5065,3 +5089,4 @@ export const Constants = {
     },
   },
 } as const
+

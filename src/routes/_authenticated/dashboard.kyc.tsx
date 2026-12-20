@@ -8,6 +8,8 @@ import {
   startVerificationSubscription,
 } from "@/lib/verification-subscription.functions";
 import { getPaymentStatus } from "@/lib/payments.functions";
+import { isTillPayment } from "@/lib/till";
+import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { ShieldCheck, ArrowLeft, Loader2, CheckCircle2, Clock, BadgeCheck, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +39,7 @@ function VerificationSubscriptionPage() {
 
   const [phone, setPhone] = useState("");
   const [checkoutId, setCheckoutId] = useState<string | null>(null);
+  const tillMode = useTillMode();
 
   const { data: sub, isLoading } = useQuery({
     queryKey: ["verification-sub", user?.id],
@@ -46,7 +49,7 @@ function VerificationSubscriptionPage() {
 
   useQuery({
     queryKey: ["verification-sub-poll", checkoutId],
-    enabled: !!checkoutId,
+    enabled: !!checkoutId && !isTillPayment(checkoutId),
     refetchInterval: 4000,
     queryFn: async () => {
       const row = await pollStatus({ data: { checkoutRequestId: checkoutId! } });
@@ -70,7 +73,7 @@ function VerificationSubscriptionPage() {
     },
     onSuccess: (r) => {
       setCheckoutId(r.checkoutRequestId);
-      toast.success(r.customerMessage ?? "Check your phone for the M-Pesa prompt");
+      if (!isTillPayment(r.checkoutRequestId)) toast.success(r.customerMessage ?? "Check your phone for the M-Pesa prompt");
     },
     onError: (e: any) => toast.error(e?.message ?? "Could not start payment"),
   });
@@ -185,12 +188,15 @@ function VerificationSubscriptionPage() {
               ))}
             </ul>
 
+            {isTillPayment(checkoutId) ? (
+              <div className="mt-6 border-t border-border pt-5"><TillPayment key={checkoutId} checkoutRequestId={checkoutId!} amount={sub?.price ?? 1000} /></div>
+            ) : (
             <form
               onSubmit={(e) => { e.preventDefault(); pay.mutate(); }}
               className="mt-6 border-t border-border pt-5 space-y-3"
             >
               <label className="block text-sm">
-                <span className="font-medium">M-Pesa phone number</span>
+                <span className="font-medium">{tillMode ? "The M-Pesa number you will pay with" : "M-Pesa phone number"}</span>
                 <div className="mt-1 relative">
                   <Smartphone className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
                   <input
@@ -210,7 +216,7 @@ function VerificationSubscriptionPage() {
                 className="btn-primary btn-primary-hover disabled:opacity-40"
               >
                 {pay.isPending || checkoutId ? (
-                  <><Loader2 className="h-4 w-4 animate-spin" /> {checkoutId ? "Waiting for M-Pesa…" : "Sending prompt…"}</>
+                  <><Loader2 className="h-4 w-4 animate-spin" /> {checkoutId ? "Waiting for M-Pesa…" : "Starting…"}</>
                 ) : active ? (
                   `Extend by ${sub?.durationDays ?? 30} days`
                 ) : (
@@ -224,6 +230,7 @@ function VerificationSubscriptionPage() {
                 </p>
               )}
             </form>
+            )}
           </div>
         </>
       )}

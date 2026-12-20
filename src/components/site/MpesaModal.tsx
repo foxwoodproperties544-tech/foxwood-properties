@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Loader2, Smartphone, X, CheckCircle2 } from "lucide-react";
 import { getPaymentStatus } from "@/lib/payments.functions";
+import { isTillPayment } from "@/lib/till";
+import { TillPayment, useTillMode } from "./TillPayment";
 
 type Props = {
   open: boolean;
@@ -19,6 +21,10 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
   const [checkoutId, setCheckoutId] = useState<string | null>(null);
   const [succeeded, setSucceeded] = useState(false);
   const poll = useServerFn(getPaymentStatus);
+  const tillMode = useTillMode();
+
+  // Opening it again for another plan must never show the previous payment.
+  useEffect(() => { if (!open) { setCheckoutId(null); setSucceeded(false); } }, [open]);
 
   const start = useMutation({
     mutationFn: (p: string) => initiate(p),
@@ -27,7 +33,7 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
   });
 
   useEffect(() => {
-    if (!checkoutId || succeeded) return;
+    if (!checkoutId || succeeded || isTillPayment(checkoutId)) return;
     const id = setInterval(async () => {
       try {
         const row = await poll({ data: { checkoutRequestId: checkoutId } });
@@ -51,7 +57,7 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 bg-black/50 grid place-items-center p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-2xl bg-card border border-border shadow-glow p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-card border border-border shadow-glow p-6" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-primary bg-primary-soft px-2 py-1 rounded-full"><Smartphone className="h-3 w-3" /> M-Pesa</div>
@@ -67,6 +73,8 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
             <p className="mt-2 font-semibold">Payment received</p>
             <button onClick={onClose} className="btn-primary btn-primary-hover mt-4">Done</button>
           </div>
+        ) : isTillPayment(checkoutId) ? (
+          <div className="mt-5"><TillPayment checkoutRequestId={checkoutId!} amount={amountKes} /></div>
         ) : checkoutId ? (
           <div className="mt-6 text-center py-6">
             <Loader2 className="h-8 w-8 mx-auto animate-spin text-primary" />
@@ -76,7 +84,7 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
         ) : (
           <form onSubmit={(e) => { e.preventDefault(); if (canSubmit) start.mutate(phone); }} className="mt-5 space-y-3">
             <label className="block text-sm">
-              <span className="font-medium">M-Pesa phone number</span>
+              <span className="font-medium">{tillMode ? "The M-Pesa number you will pay with" : "M-Pesa phone number"}</span>
               <input
                 type="tel" value={phone} onChange={(e) => setPhone(e.target.value)}
                 placeholder="07XX XXX XXX" autoFocus
@@ -85,9 +93,9 @@ export function MpesaModal({ open, onClose, title, amountKes, initiate, onSucces
               <span className="text-xs text-muted-foreground">Format: 07XX, 01XX, or 2547XX</span>
             </label>
             <button type="submit" disabled={!canSubmit || start.isPending} className="btn-primary btn-primary-hover w-full justify-center">
-              {start.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Starting…</> : `Pay KES ${amountKes.toLocaleString()}`}
+              {start.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Starting…</> : tillMode ? "Continue" : `Pay KES ${amountKes.toLocaleString()}`}
             </button>
-            <p className="text-[11px] text-muted-foreground text-center">By continuing you authorise a Lipa Na M-Pesa STK push to the number above.</p>
+            <p className="text-[11px] text-muted-foreground text-center">{tillMode ? "Next we show you the till number to pay." : "M-Pesa will ask this phone to approve the payment."}</p>
           </form>
         )}
       </div>

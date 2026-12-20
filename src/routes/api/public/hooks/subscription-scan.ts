@@ -62,7 +62,7 @@ export const Route = createFileRoute("/api/public/hooks/subscription-scan")({
         // Payments whose callback never arrived: ask Safaricom once more.
         const { data: stale } = await supabaseAdmin
           .from("mpesa_transactions").select("checkout_request_id")
-          .eq("status", "pending").not("checkout_request_id", "is", null)
+          .eq("status", "pending").not("checkout_request_id", "is", null).not("checkout_request_id", "like", "till-%")
           .gte("created_at", new Date(Date.now() - 3 * 86400_000).toISOString())
           .lte("created_at", new Date(Date.now() - 5 * 60_000).toISOString())
           .order("created_at", { ascending: false }).limit(10);

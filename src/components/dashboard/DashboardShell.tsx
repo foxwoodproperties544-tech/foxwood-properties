@@ -95,6 +95,7 @@ function useNav(): { section: string; items: NavItem[] }[] {
         { to: "/admin/marketplace", label: "Scores & guides", icon: ShieldCheck },
         { to: "/admin/price-history", label: "Price history", icon: LineChart },
         { to: "/admin/analytics", label: "Analytics", icon: LayoutDashboard },
+        { to: "/admin/payments", label: "Payments to check", icon: CheckCircle2 },
         { to: "/admin/companies", label: "Companies & claims", icon: Building2 },
         { to: "/admin/company-clicks", label: "Company clicks", icon: Building2 },
 

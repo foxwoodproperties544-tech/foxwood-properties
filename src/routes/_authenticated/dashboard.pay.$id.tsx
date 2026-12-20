@@ -6,6 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { listActivePackages, startPackagePayment } from "@/lib/packages.functions";
 import { getPaymentStatus } from "@/lib/payments.functions";
+import { isTillPayment } from "@/lib/till";
+import { getMyPackageSlots, usePackageSlotForListing } from "@/lib/till-payments.functions";
+import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { toast } from "sonner";
 import { Check, Loader2, Star, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
@@ -33,6 +36,7 @@ function PayForListing() {
   const [phone, setPhone] = useState("");
   const [pending, setPending] = useState<string | null>(null); // checkout id
   const [polling, setPolling] = useState(false);
+  const tillMode = useTillMode();
 
   const { data: prop } = useQuery({
     queryKey: ["prop-for-pay", id],
@@ -43,6 +47,21 @@ function PayForListing() {
     },
   });
 
+  // Packages already paid for that still have room for this property.
+  const slotsFn = useServerFn(getMyPackageSlots);
+  const useSlotFn = useServerFn(usePackageSlotForListing);
+  const [covering, setCovering] = useState(false);
+  const { data: slots = [] } = useQuery({ queryKey: ["package-slots", user?.id], enabled: !!user, queryFn: () => slotsFn() });
+  async function cover(txnId: string) {
+    setCovering(true);
+    try {
+      await useSlotFn({ data: { propertyId: id, txnId } });
+      toast.success("Listing sent for approval. Nothing to pay.");
+      nav({ to: "/dashboard" });
+    } catch (e: any) { toast.error(e?.message ?? "Could not use this package"); }
+    finally { setCovering(false); }
+  }
+
   const { data: pkgs, isLoading } = useQuery({
     queryKey: ["active-packages"],
     queryFn: () => listActivePackages(),
@@ -52,7 +71,7 @@ function PayForListing() {
 
   async function pay() {
     if (!activePkg) return toast.error("Pick a package");
-    if (!phone && Number(activePkg.price) > 0) return toast.error("Enter your M-Pesa phone");
+    if (!phone && Number(activePkg.price) > 0) return toast.error("Enter your M-Pesa phone number");
     try {
       const res: any = await start({ data: { propertyId: id, packageId: activePkg.id, phone: phone || "0700000000" } });
       if (res.free) {
@@ -60,7 +79,8 @@ function PayForListing() {
         nav({ to: "/dashboard" });
         return;
       }
-      toast.success(res.customerMessage ?? "Check your phone to authorize the payment");
+      if (isTillPayment(res.checkoutRequestId)) { setPending(res.checkoutRequestId); return; }
+      toast.success(res.customerMessage ?? "Check your phone to approve the payment");
       setPending(res.checkoutRequestId);
       setPolling(true);
       const iv = setInterval(async () => {
@@ -105,6 +125,16 @@ function PayForListing() {
         <Link to="/dashboard" className="btn-ghost text-sm self-start">Save & do this later</Link>
       </div>
 
+      {slots.map((s) => (
+        <div key={s.txnId} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-soft p-5">
+          <div>
+            <p className="font-bold">You have {s.left} {s.left === 1 ? "listing" : "listings"} left in your {s.name} package</p>
+            <p className="text-sm text-muted-foreground">Already paid for. It runs until {new Date(s.until).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" })}.</p>
+          </div>
+          <button type="button" disabled={covering} onClick={() => cover(s.txnId)} className="btn-primary btn-primary-hover disabled:opacity-60">{covering && <Loader2 className="h-4 w-4 animate-spin" />} Use it for this property</button>
+        </div>
+      ))}
+
       {isLoading && <div className="mt-8 text-sm text-muted-foreground">Loading packages…</div>}
 
       <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -113,7 +143,7 @@ function PayForListing() {
           return (
             <button
               key={p.id}
-              onClick={() => setSelected(p.id)}
+              onClick={() => { setSelected(p.id); setPending(null); }}
               className={`text-left rounded-2xl border-2 p-5 bg-card transition-all ${chosen ? "border-primary shadow-lg scale-[1.01]" : "border-border hover:border-primary/40"}`}
             >
               <div className="flex items-center justify-between">
@@ -145,9 +175,12 @@ function PayForListing() {
       {activePkg && (
         <div className="mt-8 rounded-2xl border border-border bg-card p-6 max-w-2xl">
           <div className="text-sm font-semibold flex items-center gap-2"><Star className="h-4 w-4 text-primary" /> {activePkg.name} · KSh {Number(activePkg.price).toLocaleString()}</div>
+          {isTillPayment(pending) ? (
+            <div className="mt-4"><TillPayment key={pending} checkoutRequestId={pending!} amount={Number(activePkg.price)} /></div>
+          ) : (<>
           {Number(activePkg.price) > 0 && (
             <>
-              <label className="mt-4 block text-xs font-semibold">M-Pesa phone</label>
+              <label className="mt-4 block text-xs font-semibold">{tillMode ? "The M-Pesa number you will pay with" : "M-Pesa phone"}</label>
               <div className="mt-1 flex gap-2">
                 <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground"><Phone className="h-4 w-4" /> +254</div>
                 <input
@@ -157,7 +190,7 @@ function PayForListing() {
                   className="flex-1 rounded-lg border border-border bg-field px-3 py-2 text-sm"
                 />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">You'll get an STK push to authorize KSh {Number(activePkg.price).toLocaleString()}.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tillMode ? "Next we show you the till number to pay." : `M-Pesa will ask this phone to approve KSh ${Number(activePkg.price).toLocaleString()}.`}</p>
             </>
           )}
           <button
@@ -165,9 +198,10 @@ function PayForListing() {
             disabled={polling}
             className="mt-4 btn-primary btn-primary-hover inline-flex items-center gap-2"
           >
-            {polling ? <><Loader2 className="h-4 w-4 animate-spin" /> Waiting for payment…</> : <><ShieldCheck className="h-4 w-4" /> {Number(activePkg.price) === 0 ? "Submit for review" : "Pay & submit for review"}</>}
+            {polling ? <><Loader2 className="h-4 w-4 animate-spin" /> Waiting for payment…</> : <><ShieldCheck className="h-4 w-4" /> {Number(activePkg.price) === 0 ? "Submit for review" : tillMode ? "Continue to payment" : "Pay & submit for review"}</>}
           </button>
           {pending && <div className="mt-2 text-xs text-muted-foreground">Ref: {pending}</div>}
+          </>)}
         </div>
       )}
     </div>

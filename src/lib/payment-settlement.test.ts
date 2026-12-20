@@ -25,12 +25,12 @@ vi.mock("@/integrations/supabase/client.server", () => {
     q.maybeSingle = async () => { const h = run(); return { data: h[0] ? { ...h[0] } : null, error: null }; };
     return q;
   };
-  return { supabaseAdmin: { from } };
+  return { supabaseAdmin: { from, rpc: async () => ({ data: null, error: null }) } };
 });
 
 import { Route } from "@/routes/api/public/mpesa-callback";
 import { initiateStkPush } from "@/lib/mpesa.server";
-import { settlePayment } from "@/lib/payment-settlement.server";
+import { settlePayment, settleTillPayment } from "@/lib/payment-settlement.server";
 
 const post = (body: unknown) =>
   (Route.options as any).server.handlers.POST({
@@ -116,6 +116,34 @@ describe("M-Pesa settlement", () => {
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;
     await expect(initiateStkPush({ phone: "0712345678", amount: 1, accountReference: "a", description: "d", callbackUrl: "c" }))
       .rejects.toThrow("Payments are not available yet");
+    expect(calls).toHaveLength(0);
+  });
+  it("never confirms a till payment by itself, and confirms it once when staff do", async () => {
+    safaricom = confirmed("0");
+    Object.assign(txn(), { checkout_request_id: "till-1", claimed_code: "TLK4X7Y2Z1" });
+    expect(await settlePayment("till-1")).toBe("pending");
+    expect(calls).toHaveLength(0);
+    expect(profile().tier).toBe("free");
+    const go = (code: string) => settleTillPayment({ id: "t1", code, approve: true, adminId: "a" });
+    await expect(go("TLK4X7Y2Z9")).rejects.toThrow("changed");
+    expect(txn().status).toBe("pending");
+    await go("TLK4X7Y2Z1");
+    expect(txn().mpesa_receipt).toBe("TLK4X7Y2Z1");
+    const until = profile().tier_expires_at;
+    expect(profile().tier).toBe("pro");
+    await expect(go("TLK4X7Y2Z1")).rejects.toThrow();
+    expect(profile().tier_expires_at).toBe(until);
+  });
+  it("gives nothing when staff cannot find the payment", async () => {
+    Object.assign(txn(), { checkout_request_id: "till-1", claimed_code: "TLK4X7Y2Z1" });
+    await settleTillPayment({ id: "t1", code: "TLK4X7Y2Z1", approve: false, adminId: "a" });
+    expect(txn().status).toBe("failed");
+    expect(txn().mpesa_receipt).toBeNull();
+    expect(profile().tier).toBe("free");
+  });
+  it("asks for a till payment, without calling Safaricom, until live details are set", async () => {
+    const r = await initiateStkPush({ phone: "0712345678", amount: 1, accountReference: "a", description: "d", callbackUrl: "c" });
+    expect(r.CheckoutRequestID).toMatch(/^till-/);
     expect(calls).toHaveLength(0);
   });
 });

@@ -1,6 +1,7 @@
 // Server-only. The single place where a payment is confirmed and its purchase applied.
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { queryStkStatus } from "./mpesa.server";
+import { isTillPayment, paymentFor } from "./till";
 
 export type SettleStatus = "pending" | "success" | "failed" | "cancelled" | "unknown";
 
@@ -22,6 +23,9 @@ export async function settlePayment(checkoutRequestId: string): Promise<SettleSt
   if (!txn) return "unknown";
   if (txn.status !== "pending") return txn.status as SettleStatus;
 
+  // Paid by hand to the till: only staff can confirm it, see settleTillPayment().
+  if (isTillPayment(checkoutRequestId)) return "pending";
+
   const result = await queryStkStatus(checkoutRequestId);
   if (!result.final) return "pending";
 
@@ -40,6 +44,45 @@ export async function settlePayment(checkoutRequestId: string): Promise<SettleSt
   if (!updated) return status;
   if (success) await applyPurchase(txn, receipt);
   return status;
+}
+
+/**
+ * Staff decision on a payment made by hand to the till. Callers must have checked that this is an administrator.
+ * `code` is the code the administrator looked at, so a code changed meanwhile is never confirmed by mistake.
+ */
+export async function settleTillPayment(i: { id: string; code: string; approve: boolean; note?: string; adminId: string }) {
+  const { data: txn } = await supabaseAdmin.from("mpesa_transactions").select("*").eq("id", i.id).maybeSingle();
+  if (!txn || !isTillPayment(txn.checkout_request_id)) throw new Error("Payment not found.");
+  if (i.approve) {
+    const { data: used } = await supabaseAdmin.from("company_payments").select("id").eq("reference", i.code).maybeSingle();
+    if (used) throw new Error("That M-Pesa code has already been used.");
+  }
+  const reason = i.note || "We could not find this payment in our till. Please check the code and try again, or contact us.";
+  const { data: updated, error } = await supabaseAdmin.from("mpesa_transactions").update({
+    status: i.approve ? "success" : "failed", decided_by: i.adminId,
+    mpesa_receipt: i.approve ? i.code : null, result_desc: i.approve ? "Confirmed by Foxwood" : reason,
+  }).eq("id", txn.id).eq("status", "pending").eq("claimed_code", i.code).select("id").maybeSingle();
+  if (error?.code === "23505") throw new Error("That M-Pesa code has already been used.");
+  if (error) throw new Error(error.message);
+  if (!updated) throw new Error("This payment changed while you were looking at it. Please check it again.");
+
+  if (i.approve) await applyPurchase(txn, i.code);
+  else await supabaseAdmin.from("notifications").insert({
+    user_id: txn.user_id, type: "payment_failed", title: "We could not confirm your payment", body: reason, link: "/dashboard/payment-history",
+  });
+  // The company page sends its own email with the new date.
+  if (i.approve && txn.tier === "company_page") return;
+  const { error: mailError } = await supabaseAdmin.rpc("email_party", {
+    _kind: "payment_update", _to: txn.user_id, _ref: txn.id, _link: "/dashboard/payment-history",
+    _payload: {
+      heading: i.approve ? "Payment received, thank you" : "We could not confirm your payment",
+      item: paymentFor(txn), paid: `KSh ${Number(txn.amount).toLocaleString("en-KE")}`, receipt: i.code,
+      message: i.approve
+        ? txn.purpose === "listing_package" ? "Your listing is now with Foxwood for approval." : "Your payment is confirmed and your order is being processed."
+        : reason,
+    },
+  });
+  if (mailError) console.error("[payments] email not queued", mailError.message);
 }
 
 async function applyPurchase(
@@ -130,7 +173,7 @@ async function applyPurchase(
       if (renewalOf) {
         // Renew/upgrade existing purchase
         const { data: cur } = await supabaseAdmin
-          .from("property_package_purchases").select("expires_at").eq("id", renewalOf).maybeSingle();
+          .from("property_package_purchases").select("expires_at, mpesa_transaction_id").eq("id", renewalOf).maybeSingle();
         const base = meta.mode === "renew" && cur?.expires_at && new Date(cur.expires_at).getTime() > Date.now()
           ? new Date(cur.expires_at).getTime() : Date.now();
         const expires = new Date(base + days * 86400_000).toISOString();
@@ -139,6 +182,13 @@ async function applyPurchase(
           activated_at: new Date().toISOString(), expires_at: expires,
           pending_package_id: null, mpesa_transaction_id: txn.id,
         }).eq("id", renewalOf);
+        // Other listings sharing the same package move to the new month together.
+        if (cur?.mpesa_transaction_id) {
+          await supabaseAdmin.from("property_package_purchases").update({
+            package_id: txn.package_id, expires_at: expires, pending_package_id: null, mpesa_transaction_id: txn.id,
+          }).eq("mpesa_transaction_id", cur.mpesa_transaction_id).eq("status", "active");
+        }
+        await supabaseAdmin.from("mpesa_transactions").update({ package_until: expires }).eq("id", txn.id);
         await supabaseAdmin.from("properties").update({
           status: "published",
           featured: pkg?.is_featured ?? false,
@@ -150,6 +200,7 @@ async function applyPurchase(
         await supabaseAdmin.from("property_package_purchases").update({
           status: "active", activated_at: new Date().toISOString(), expires_at: expires,
         }).eq("mpesa_transaction_id", txn.id);
+        await supabaseAdmin.from("mpesa_transactions").update({ package_until: expires }).eq("id", txn.id);
         await supabaseAdmin.from("properties").update({
           status: "pending",
           featured: pkg?.is_featured ?? false,

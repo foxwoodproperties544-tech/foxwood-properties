@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { listActiveAdPackages, startAdPayment } from "@/lib/ads.functions";
 import { getPaymentStatus } from "@/lib/payments.functions";
+import { isTillPayment } from "@/lib/till";
+import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { toast } from "sonner";
 import { Megaphone, Loader2, Phone, ShieldCheck, ImageIcon } from "lucide-react";
 
@@ -32,6 +34,7 @@ function Advertise() {
   const [targetUrl, setTargetUrl] = useState("");
   const [phone, setPhone] = useState("");
   const [polling, setPolling] = useState(false);
+  const tillMode = useTillMode();
   const [pending, setPending] = useState<string | null>(null);
 
   const { data: pkgs, isLoading } = useQuery({
@@ -44,7 +47,7 @@ function Advertise() {
     if (!title.trim()) return toast.error("Add a headline");
     try { new URL(imageUrl); } catch { return toast.error("Valid image URL required"); }
     try { new URL(targetUrl); } catch { return toast.error("Valid destination URL required"); }
-    if (Number(selected.price) > 0 && !phone) return toast.error("Enter your M-Pesa phone");
+    if (Number(selected.price) > 0 && !phone) return toast.error("Enter your M-Pesa phone number");
     try {
       const res: any = await start({ data: {
         packageId: selected.id, title, image_url: imageUrl, target_url: targetUrl,
@@ -55,7 +58,8 @@ function Advertise() {
         nav({ to: "/dashboard/my-ads" });
         return;
       }
-      toast.success(res.customerMessage ?? "Check your phone to authorize");
+      if (isTillPayment(res.checkoutRequestId)) { setPending(res.checkoutRequestId); return; }
+      toast.success(res.customerMessage ?? "Check your phone to approve the payment");
       setPending(res.checkoutRequestId);
       setPolling(true);
       const iv = setInterval(async () => {
@@ -95,7 +99,7 @@ function Advertise() {
           return (
             <button
               key={p.id}
-              onClick={() => setSelected(p)}
+              onClick={() => { setSelected(p); setPending(null); }}
               className={`text-left rounded-2xl border-2 p-5 bg-card transition-all ${chosen ? "border-secondary shadow-lg scale-[1.01]" : "border-border hover:border-secondary/40"}`}
             >
               <div className="flex items-center justify-between">
@@ -138,9 +142,10 @@ function Advertise() {
             <input value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://…" className="mt-1 w-full rounded-lg border border-border bg-field px-3 py-2 text-sm" />
           </div>
 
+          {isTillPayment(pending) ? <TillPayment key={pending} checkoutRequestId={pending!} amount={Number(selected.price)} /> : (<>
           {Number(selected.price) > 0 && (
             <div>
-              <label className="text-xs font-semibold">M-Pesa phone</label>
+              <label className="text-xs font-semibold">{tillMode ? "The M-Pesa number you will pay with" : "M-Pesa phone"}</label>
               <div className="mt-1 flex gap-2">
                 <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground"><Phone className="h-4 w-4" /> +254</div>
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678" className="flex-1 rounded-lg border border-border bg-field px-3 py-2 text-sm" />
@@ -153,6 +158,7 @@ function Advertise() {
               <><ShieldCheck className="h-4 w-4" /> {Number(selected.price) === 0 ? "Submit for review" : `Pay KSh ${Number(selected.price).toLocaleString()}`}</>}
           </button>
           {pending && <div className="text-xs text-muted-foreground">Ref: {pending}</div>}
+          </>)}
         </div>
       )}
     </div>

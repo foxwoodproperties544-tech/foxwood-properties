@@ -10,9 +10,11 @@ import { useRoles } from "@/hooks/use-role";
 import { companyBySlug } from "@/lib/business-directory";
 import { companyMedia } from "@/lib/company-media";
 import { COMPANY_PAGE_PRICE, MAX_COMPANY_PHOTOS, companyPagesQuery, removeCompanyImage, uploadCompanyImage } from "@/lib/company-pages";
-import { getCompanyPaymentReady, startCompanyPayment } from "@/lib/company-billing.functions";
+import { startCompanyPayment } from "@/lib/company-billing.functions";
+import { isTillPayment } from "@/lib/till";
+import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { getPaymentStatus } from "@/lib/payments.functions";
-import { SUPPORT_PHONE_DISPLAY, whatsappUrl } from "@/lib/support";
+import { SUPPORT_PHONE_DISPLAY } from "@/lib/support";
 
 export const Route = createFileRoute("/_authenticated/dashboard/company-page")({
   validateSearch: (s: Record<string, unknown>): { company?: string } => ({
@@ -88,14 +90,13 @@ function CompanyPageManager() {
 function BillingCard({ slug, company, paidUntil, active }: { slug: string; company: string; paidUntil: string | null; active: boolean }) {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const readyFn = useServerFn(getCompanyPaymentReady);
+  const tillMode = useTillMode();
   const payFn = useServerFn(startCompanyPayment);
   const statusFn = useServerFn(getPaymentStatus);
   const [phone, setPhone] = useState("");
   const [waiting, setWaiting] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const { data: ready, isLoading: checking } = useQuery({ queryKey: ["company-payment-ready"], queryFn: () => readyFn(), retry: 1 });
   const { data: payments = [] } = useQuery({
     queryKey: ["company-payments", slug, user?.id],
     queryFn: async () => {
@@ -106,7 +107,7 @@ function BillingCard({ slug, company, paidUntil, active }: { slug: string; compa
   });
 
   useEffect(() => {
-    if (!waiting) return;
+    if (!waiting || isTillPayment(waiting)) return;
     const started = Date.now();
     const t = setInterval(async () => {
       const r: any = await statusFn({ data: { checkoutRequestId: waiting } }).catch(() => null);
@@ -144,19 +145,14 @@ function BillingCard({ slug, company, paidUntil, active }: { slug: string; compa
       </h2>
       <p className="mt-1 text-sm opacity-80">{price} for one month. It does not renew by itself: we remind you, and you choose to pay again.{active && " Paying early adds a month to your date."}</p>
 
-      {ready?.mpesa ? (
-        waiting ? <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><Loader2 className="h-4 w-4 animate-spin" /> Check your phone and enter your M-Pesa PIN…</p> : (
+      {isTillPayment(waiting) ? <div className="mt-4"><TillPayment key={waiting} checkoutRequestId={waiting!} amount={COMPANY_PAGE_PRICE} /></div>
+        : waiting ? <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><Loader2 className="h-4 w-4 animate-spin" /> Check your phone and enter your M-Pesa PIN…</p> : (
           <form onSubmit={pay} className="mt-4 flex flex-wrap gap-2">
-            <input required type="tel" aria-label="M-Pesa phone number" placeholder="M-Pesa number, 07…" value={phone} onChange={(e) => setPhone(e.target.value)} className="min-w-0 flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground" />
+            <input required type="tel" aria-label="M-Pesa phone number" aria-describedby="pay-help" placeholder={tillMode ? "M-Pesa number you will pay with" : "M-Pesa number, 07…"} value={phone} onChange={(e) => setPhone(e.target.value)} className="min-w-0 flex-1 rounded-full border border-border bg-background px-4 py-2.5 text-sm text-foreground" />
             <button disabled={busy} className="btn-primary btn-primary-hover">{busy ? "Starting…" : `${active ? "Renew" : "Pay"} ${price}`}</button>
+            <p id="pay-help" className="w-full text-xs opacity-80">Need help? Call {SUPPORT_PHONE_DISPLAY}.</p>
           </form>
-        )
-      ) : !checking ? (
-        <div className="mt-4">
-          <a href={whatsappUrl(`Hello Foxwood Properties. I manage ${company} and I would like to pay ${price} for one month of my company page. My account email is ${user?.email ?? ""}.`)} target="_blank" rel="noopener noreferrer" className="btn-primary btn-primary-hover inline-flex">Ask Foxwood how to pay {price}</a>
-          <p className="mt-2 text-xs opacity-80">Or call {SUPPORT_PHONE_DISPLAY}. We unlock your page as soon as we confirm the payment.</p>
-        </div>
-      ) : null}
+        )}
 
       {payments.length > 0 && (
         <details className="mt-4 text-sm">

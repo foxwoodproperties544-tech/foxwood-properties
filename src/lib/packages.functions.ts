@@ -278,6 +278,7 @@ export const adminMarkPurchasePaid = createServerFn({ method: "POST" })
       await supabaseAdmin.from("mpesa_transactions").update({
         status: "success",
         mpesa_receipt: receipt,
+        package_until: expires,
         result_desc: `Marked paid by admin${data.note ? ` — ${data.note}` : ""}`,
       }).eq("id", purchase.mpesa_transaction_id).eq("status", "pending");
     }

@@ -8,6 +8,11 @@ function baseUrl() {
   return (process.env.MPESA_ENV ?? "sandbox").toLowerCase() === "production" ? PROD : SANDBOX;
 }
 
+/** True once Foxwood's own live M-Pesa details are in place. Until then customers pay the till by hand. */
+export const mpesaLive = () =>
+  (process.env.MPESA_ENV ?? "").toLowerCase() === "production" &&
+  !!process.env.MPESA_CONSUMER_KEY && !!process.env.MPESA_CONSUMER_SECRET && !!process.env.MPESA_SHORTCODE && !!process.env.MPESA_PASSKEY;
+
 /** Kenyan phone → 2547XXXXXXXX */
 export function normalizeKePhone(input: string): string {
   const s = input.replace(/\D/g, "");
@@ -63,6 +68,13 @@ export async function initiateStkPush(input: StkPushInput): Promise<StkPushRespo
   // Never prompt a customer to pay if the server could not record the payment.
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("Payments are not available yet. Please contact support.");
+  }
+  if (!mpesaLive()) {
+    // No automatic payments yet: record a request that the customer pays to the till.
+    return {
+      MerchantRequestID: `m-${crypto.randomUUID()}`, CheckoutRequestID: `till-${crypto.randomUUID()}`,
+      ResponseCode: "0", ResponseDescription: "Pay the till", CustomerMessage: "Follow the steps to pay the till",
+    };
   }
   const { shortcode, ts, password } = credentials();
   const token = await getAccessToken();

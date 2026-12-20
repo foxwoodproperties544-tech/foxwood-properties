@@ -52,7 +52,7 @@ function Page() {
       ctaHref="/dashboard/new"
       ctaLabel="List a property"
       faqs={[
-        { q: "How does payment work?", a: "You pick a package while creating your listing, then complete an M-Pesa STK push on your phone. Your listing moves into admin review as soon as payment is confirmed." },
+        { q: "How does payment work?", a: "You pick a package while creating your listing, then pay by M-Pesa following the steps on the payment page. Your listing moves into admin review as soon as payment is confirmed." },
         { q: "Does my listing publish immediately?", a: "Once payment is confirmed, our team reviews the listing to confirm quality and accuracy. Approved listings go live within a few hours." },
         { q: "What happens when my package expires?", a: "Your listing is auto-expired at the end of the duration. You can renew from your dashboard to keep it live." },
         { q: "Can I upgrade or downgrade later?", a: "Yes. From your dashboard you can start a new package on the same property at any time." },

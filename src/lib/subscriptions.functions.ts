@@ -131,7 +131,7 @@ export const listMyPayments = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("mpesa_transactions")
-      .select("id, created_at, amount, phone_number, purpose, status, mpesa_receipt, checkout_request_id, tier, duration_days, property_id, package_id")
+      .select("id, created_at, amount, phone_number, purpose, status, mpesa_receipt, checkout_request_id, claimed_code, result_desc, tier, duration_days, property_id, package_id")
       .eq("user_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw error;

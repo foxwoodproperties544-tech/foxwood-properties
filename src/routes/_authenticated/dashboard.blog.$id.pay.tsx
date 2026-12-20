@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { listBlogPackages, startBlogSubmissionPayment, getMyBlogPost } from "@/lib/blog-submission.functions";
 import { getPaymentStatus } from "@/lib/payments.functions";
+import { isTillPayment } from "@/lib/till";
+import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { toast } from "sonner";
 import { Check, Loader2, Star, Phone, ShieldCheck, Sparkles } from "lucide-react";
@@ -34,6 +36,7 @@ function PayForBlog() {
   const [phone, setPhone] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const [polling, setPolling] = useState(false);
+  const tillMode = useTillMode();
 
   const { data: post } = useQuery({ queryKey: ["my-blog-post", id], queryFn: () => load({ data: { id } }) });
   const { data: pkgs, isLoading } = useQuery({ queryKey: ["blog-packages"], queryFn: () => packagesFn() });
@@ -42,7 +45,7 @@ function PayForBlog() {
 
   async function pay() {
     if (!activePkg) return toast.error("Pick a package");
-    if (!phone && Number(activePkg.price) > 0) return toast.error("Enter your M-Pesa phone");
+    if (!phone && Number(activePkg.price) > 0) return toast.error("Enter your M-Pesa phone number");
     try {
       const res: any = await start({ data: { postId: id, packageId: activePkg.id, phone: phone || "0700000000" } });
       if (res.free) {
@@ -50,7 +53,8 @@ function PayForBlog() {
         nav({ to: "/dashboard/blog" });
         return;
       }
-      toast.success(res.customerMessage ?? "Check your phone to authorize payment");
+      if (isTillPayment(res.checkoutRequestId)) { setPending(res.checkoutRequestId); return; }
+      toast.success(res.customerMessage ?? "Check your phone to approve the payment");
       setPending(res.checkoutRequestId); setPolling(true);
       const iv = setInterval(async () => {
         const st: any = await check({ data: { checkoutRequestId: res.checkoutRequestId } });
@@ -94,7 +98,7 @@ function PayForBlog() {
           const chosen = selected === p.id;
           const features: string[] = Array.isArray(p.features) ? p.features : [];
           return (
-            <button key={p.id} onClick={() => setSelected(p.id)}
+            <button key={p.id} onClick={() => { setSelected(p.id); setPending(null); }}
               className={`text-left rounded-2xl border-2 p-5 bg-card transition-all ${chosen ? "border-primary shadow-lg scale-[1.01]" : "border-border hover:border-primary/40"}`}>
               <div className="flex items-center justify-between">
                 <div className="text-lg font-bold">{p.name}</div>
@@ -124,9 +128,12 @@ function PayForBlog() {
           <div className="text-sm font-semibold flex items-center gap-2">
             <Star className="h-4 w-4 text-primary" /> {activePkg.name} · {Number(activePkg.price) === 0 ? "Free" : `KSh ${Number(activePkg.price).toLocaleString()}`}
           </div>
+          {isTillPayment(pending) ? (
+            <div className="mt-4"><TillPayment key={pending} checkoutRequestId={pending!} amount={Number(activePkg.price)} /></div>
+          ) : (<>
           {Number(activePkg.price) > 0 && (
             <>
-              <label className="mt-4 block text-xs font-semibold">M-Pesa phone</label>
+              <label className="mt-4 block text-xs font-semibold">{tillMode ? "The M-Pesa number you will pay with" : "M-Pesa phone"}</label>
               <div className="mt-1 flex gap-2">
                 <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-muted-foreground">
                   <Phone className="h-4 w-4" /> +254
@@ -134,15 +141,16 @@ function PayForBlog() {
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0712 345 678"
                   className="flex-1 rounded-lg border border-border bg-field px-3 py-2 text-sm" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">You'll get an STK push to authorize KSh {Number(activePkg.price).toLocaleString()}.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{tillMode ? "Next we show you the till number to pay." : `M-Pesa will ask this phone to approve KSh ${Number(activePkg.price).toLocaleString()}.`}</p>
             </>
           )}
           <button onClick={pay} disabled={polling}
             className="mt-4 btn-primary btn-primary-hover inline-flex items-center gap-2">
             {polling ? <><Loader2 className="h-4 w-4 animate-spin" /> Waiting for payment…</>
-              : <><ShieldCheck className="h-4 w-4" /> {Number(activePkg.price) === 0 ? "Submit for review" : "Pay & submit for review"}</>}
+              : <><ShieldCheck className="h-4 w-4" /> {Number(activePkg.price) === 0 ? "Submit for review" : tillMode ? "Continue to payment" : "Pay & submit for review"}</>}
           </button>
           {pending && <div className="mt-2 text-xs text-muted-foreground">Ref: {pending}</div>}
+          </>)}
         </div>
       )}
     </DashboardShell>

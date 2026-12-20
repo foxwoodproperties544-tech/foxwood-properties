@@ -83,7 +83,7 @@ const FAQS = [
   { q: "Is it free to search and enquire?", a: "Yes. Searching, saving, comparing, booking viewings and contacting agents is completely free for buyers and tenants." },
   { q: "How long does listing approval take?", a: "Most listings are reviewed within one business day. You'll get a notification the moment your listing is approved or if we need changes." },
   { q: "What does the Verified badge mean?", a: "It means our team confirmed the agent's identity and contact details, and the agent holds an active verification subscription." },
-  { q: "How do I pay for a package?", a: "All packages are paid by M-Pesa STK push. Your receipt and payment history are available in your dashboard." },
+  { q: "How do I pay for a package?", a: "You pay by M-Pesa. The payment page shows each step, and we email you when the payment is confirmed. Your receipt and payment history are available in your dashboard." },
 ];
 
 function HowItWorks() {
