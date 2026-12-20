@@ -106,8 +106,24 @@ export const KE_PUBLIC_HOLIDAYS = [
   "01-01", "05-01", "06-01", "10-10", "10-20", "12-12", "12-25", "12-26",
 ];
 
+/**
+ * Viewings happen in Kenya, so every slot is worked out in Kenyan time (UTC+3, no daylight saving).
+ * The website server runs in UTC and buyers may be abroad: local time would make them disagree.
+ */
+const KENYA_OFFSET_MS = 3 * 3600_000;
+const KENYA = "Africa/Nairobi";
+
+/** "YYYY-MM-DDTHH:mm" on a Kenyan clock. */
+const kenyaStamp = (d: Date) => new Date(d.getTime() + KENYA_OFFSET_MS).toISOString().slice(0, 16);
+
+/** The Kenyan calendar date of a moment, as YYYY-MM-DD. */
 export function toDateKey(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return kenyaStamp(d).slice(0, 10);
+}
+
+/** The moment a Kenyan calendar date starts. */
+export function kenyaDayStart(dateKey: string): Date {
+  return new Date(`${dateKey}T00:00:00+03:00`);
 }
 
 function minutesOf(t: string): number {
@@ -131,9 +147,8 @@ export function slotsForDay(
   booked: string[],
   now = new Date(),
 ): { iso: string; label: string; available: boolean }[] {
-  const [y, m, d] = dateKey.split("-").map(Number);
-  const day = new Date(y, m - 1, d);
-  if (!availability.working_days.includes(day.getDay())) return [];
+  const dayStart = kenyaDayStart(dateKey).getTime();
+  if (!availability.working_days.includes(new Date(`${dateKey}T00:00:00Z`).getUTCDay())) return [];
   if (isBlockedDate(availability, dateKey)) return [];
 
   const step = Math.max(10, availability.slot_minutes + availability.buffer_minutes);
@@ -141,23 +156,17 @@ export function slotsForDay(
   const end = minutesOf(availability.end_time);
   const earliest = now.getTime() + availability.lead_time_hours * 3600_000;
 
-  const takenKeys = new Set(
-    booked.map((b) => {
-      const t = new Date(b);
-      return `${toDateKey(t)}T${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
-    }),
-  );
+  const takenKeys = new Set(booked.map((b) => kenyaStamp(new Date(b))));
   const sameDayCount = booked.filter((b) => toDateKey(new Date(b)) === dateKey).length;
   const dayFull = sameDayCount >= availability.max_per_day;
 
   const out: { iso: string; label: string; available: boolean }[] = [];
   for (let mins = start; mins + availability.slot_minutes <= end; mins += step) {
-    const slot = new Date(y, m - 1, d, Math.floor(mins / 60), mins % 60, 0, 0);
-    const key = `${dateKey}T${String(slot.getHours()).padStart(2, "0")}:${String(slot.getMinutes()).padStart(2, "0")}`;
-    const available = !dayFull && !takenKeys.has(key) && slot.getTime() >= earliest;
+    const slot = new Date(dayStart + mins * 60_000);
+    const available = !dayFull && !takenKeys.has(kenyaStamp(slot)) && slot.getTime() >= earliest;
     out.push({
       iso: slot.toISOString(),
-      label: slot.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }),
+      label: slot.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone: KENYA }),
       available,
     });
   }
@@ -168,13 +177,13 @@ export function slotsForDay(
 export function bookableDays(availability: Availability, booked: string[], now = new Date()) {
   const days: { key: string; label: string; slots: number }[] = [];
   for (let i = 0; i <= availability.horizon_days; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const d = new Date(now.getTime() + i * 86400_000);
     const key = toDateKey(d);
     const slots = slotsForDay(availability, key, booked, now).filter((s) => s.available).length;
     if (!slots) continue;
     days.push({
       key,
-      label: d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }),
+      label: d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: KENYA }),
       slots,
     });
   }
@@ -183,7 +192,7 @@ export function bookableDays(availability: Availability, booked: string[], now =
 
 export function nextAvailableSlot(availability: Availability, booked: string[], now = new Date()) {
   for (let i = 0; i <= availability.horizon_days; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const d = new Date(now.getTime() + i * 86400_000);
     const slot = slotsForDay(availability, toDateKey(d), booked, now).find((s) => s.available);
     if (slot) return slot.iso;
   }
@@ -195,7 +204,7 @@ export function formatViewingTime(iso: string | null | undefined): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
   return d.toLocaleString(undefined, {
-    weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
+    weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: KENYA,
   });
 }
 

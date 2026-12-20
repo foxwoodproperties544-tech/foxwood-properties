@@ -220,8 +220,8 @@ function ViewingDetail() {
                 propertyTitle: viewing.property?.title ?? null,
                 reference: propertyReference(viewing.property?.id ?? null),
                 bookingId: viewing.booking_ref,
-                viewingDate: when ? new Date(when).toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : null,
-                viewingTime: when ? new Date(when).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }) : null,
+                viewingDate: when ? new Date(when).toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Nairobi" }) : null,
+                viewingTime: when ? new Date(when).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi" }) : null,
                 agentName: agent?.full_name ?? null,
               })}
               target="_blank"

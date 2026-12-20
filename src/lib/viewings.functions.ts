@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
   ACTIVE_VIEWING_STATUSES,
   DEFAULT_AVAILABILITY,
+  kenyaDayStart,
   nextAvailableSlot,
   slotsForDay,
   toDateKey,
@@ -185,8 +186,8 @@ export const bookViewing = createServerFn({ method: "POST" })
         .from("viewings").select("requested_at")
         .eq("agent_id", property.owner_id)
         .in("status", ACTIVE_VIEWING_STATUSES)
-        .gte("requested_at", new Date(`${dayKey}T00:00:00`).toISOString())
-        .lte("requested_at", new Date(`${dayKey}T23:59:59`).toISOString());
+        .gte("requested_at", kenyaDayStart(dayKey).toISOString())
+        .lt("requested_at", new Date(kenyaDayStart(dayKey).getTime() + 86400_000).toISOString());
       const valid = slotsForDay(availability, dayKey, (booked ?? []).map((b: any) => b.requested_at))
         .some((s) => s.available && Math.abs(new Date(s.iso).getTime() - slot.getTime()) < 60_000);
       if (!valid) throw new Error("That slot is no longer available. Please pick another time.");
