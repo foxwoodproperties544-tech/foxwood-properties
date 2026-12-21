@@ -11,6 +11,7 @@ import { absoluteUrl } from "@/lib/site-url";
 import { DIRECTORY_CHECKED_ON, companyBySlug, companySlug, removeUrl } from "@/lib/business-directory";
 import { companyPagesQuery, mediaFor, withPage } from "@/lib/company-pages";
 import { useCompanyPage } from "@/hooks/use-company-page";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -104,7 +105,7 @@ function CompanyPage() {
             <div className="flex min-w-0 flex-1 items-start gap-4">
               <CompanyBadge company={c} className="h-20 w-20 text-2xl" />
               <div className="min-w-0">
-                <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{c.name}</h1>
+                <h1 className="text-2xl font-bold leading-tight sm:text-3xl">{c.name}{row?.verified && <VerifiedTick what="company" className="ml-2 text-xs" />}</h1>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {c.categories.map((x) => <span key={x} className="rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">{x}</span>)}
                 </div>

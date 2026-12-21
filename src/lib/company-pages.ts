@@ -16,6 +16,8 @@ export interface CompanyPageRow {
   address: string | null;
   logo_url: string | null;
   photos: string[];
+  /** Set by Foxwood staff after checking the company's papers. */
+  verified?: boolean;
 }
 
 export const MAX_COMPANY_PHOTOS = 5;
@@ -30,7 +32,7 @@ export const companyPagesQuery = queryOptions({
   queryFn: async (): Promise<CompanyPageRow[]> => {
     const { data, error } = await supabase
       .from("company_pages")
-      .select("slug, company, owner_id, about, services, phone, email, website, address, logo_url, photos");
+      .select("slug, company, owner_id, about, services, phone, email, website, address, logo_url, photos, verified");
     if (error) throw error;
     return (data ?? []) as CompanyPageRow[];
   },

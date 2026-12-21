@@ -1049,6 +1049,8 @@ export type Database = {
           services: string | null
           slug: string
           updated_at: string
+          verified: boolean
+          verified_at: string | null
           website: string | null
         }
         ComputedFields: never
@@ -1067,6 +1069,8 @@ export type Database = {
           services?: string | null
           slug: string
           updated_at?: string
+          verified?: boolean
+          verified_at?: string | null
           website?: string | null
         }
         Update: {
@@ -1084,6 +1088,8 @@ export type Database = {
           services?: string | null
           slug?: string
           updated_at?: string
+          verified?: boolean
+          verified_at?: string | null
           website?: string | null
         }
         Relationships: []
@@ -4756,6 +4762,7 @@ export type Database = {
           owner_name: string
           paid_until: string
           slug: string
+          verified: boolean
         }[]
       }
       admin_list_users: {

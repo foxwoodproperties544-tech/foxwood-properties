@@ -4,6 +4,7 @@ import { formatKsh, type Property } from "@/lib/mock-data";
 import { useFavorites } from "@/hooks/use-favorites";
 import { useCompare } from "@/hooks/use-compare";
 import { useListingOwner } from "@/hooks/use-listing-owner";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { normalizedPrice } from "@/lib/measure";
 
 import { LatestPriceChangeBadge } from "@/components/property/PriceChangeBadge";
@@ -64,6 +65,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
                   : owner?.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
               </span>
               <span className="min-w-0 truncate pb-0.5 text-xs font-semibold text-foreground/80">{owner?.name}</span>
+              {owner?.verified && <VerifiedTick showLabel={false} className="mb-0.5 !px-1" />}
             </div>
           )}
           <h3 className="font-semibold text-base leading-snug line-clamp-2">{p.title}</h3>

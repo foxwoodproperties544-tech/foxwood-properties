@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import heroAbout from "@/assets/hero-about.jpg";
 import { absoluteUrl } from "@/lib/site-url";
 import { useCompanyPage } from "@/hooks/use-company-page";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { withPage } from "@/lib/company-pages";
 import { useDirectory } from "@/hooks/use-directory";
 import { trackCompanyClick } from "@/lib/company-clicks";
@@ -161,7 +162,7 @@ function CompanyCard({ company }: { company: DirectoryCompany }) {
     <li className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${c.staffSelected || c.sponsored ? "border-amber-300" : "border-border"}`}>
       <Link {...page} tabIndex={-1} aria-hidden="true"><CompanyCover company={c} /></Link>
       <div className="flex flex-1 flex-col p-5 pt-10">
-      <h2 className="font-semibold leading-snug"><Link {...page} className="hover:text-primary">{c.name}</Link></h2>
+      <h2 className="font-semibold leading-snug"><Link {...page} className="hover:text-primary">{c.name}</Link>{row?.verified && <VerifiedTick what="company" className="ml-1.5" />}</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">{c.services}</p>
 
       <ul className="mt-4 space-y-2 text-sm">

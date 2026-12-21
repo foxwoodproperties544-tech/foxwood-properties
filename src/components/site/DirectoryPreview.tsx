@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { useCompanyPage } from "@/hooks/use-company-page";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { useState } from "react";
 import { ArrowRight, Crown, MapPin, Sparkles, Trophy } from "lucide-react";
 import { CompanyBadge } from "./CompanyBadge";
@@ -57,7 +59,7 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
             >
               <CompanyCover company={c} />
               <span className="flex flex-1 flex-col p-4 pt-9">
-                <span className="block font-semibold leading-snug group-hover:text-primary">{c.name}</span>
+                <span className="block font-semibold leading-snug group-hover:text-primary">{c.name}<CompanyTick name={c.name} /></span>
                 <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">{c.services}</span>
                 <span className="mt-auto flex items-center justify-between gap-2 pt-3 text-xs">
                   <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
@@ -124,4 +126,10 @@ export function DirectoryPreview({ title, subtitle, categories, initial = 7, emb
       </p>
     </section>
   );
+}
+
+/** Verified tick after a company's name, when Foxwood staff have checked it. */
+function CompanyTick({ name }: { name: string }) {
+  const row = useCompanyPage(name);
+  return row?.verified ? <VerifiedTick what="company" showLabel={false} className="ml-1 !px-1" /> : null;
 }

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Check, Pencil, X } from "lucide-react";
@@ -105,12 +106,13 @@ function Companies() {
             {managed.map((m) => (
               <div key={m.slug} className={card}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div><h3 className="font-semibold">{m.company}</h3><p className="text-sm text-muted-foreground">{m.owner_name || "No name"}, {m.owner_email}</p></div>
+                  <div><h3 className="font-semibold">{m.company}{m.verified && <VerifiedTick what="company" className="ml-2" />}</h3><p className="text-sm text-muted-foreground">{m.owner_name || "No name"}, {m.owner_email}</p></div>
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${m.active ? "bg-primary-soft text-primary" : "bg-amber-100 text-amber-900"}`}>{m.active ? `Paid until ${day(m.paid_until)}` : m.paid_until ? `Ended ${day(m.paid_until)}` : "Not paid yet"}</span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <input aria-label={`Receipt code for ${m.company}`} placeholder="M-Pesa or bank receipt code" maxLength={40} value={codes[m.slug] ?? ""} onChange={(e) => setCodes({ ...codes, [m.slug]: e.target.value })} className={input} />
                   <button disabled={act.isPending || (codes[m.slug] ?? "").trim().length < 6} onClick={() => act.mutate({ done: "Payment recorded. One month added.", run: () => supabase.rpc("record_company_payment", { _slug: m.slug, _reference: codes[m.slug] }).then((r) => { if (!r.error) setCodes((x) => ({ ...x, [m.slug]: "" })); return r; }) })} className="btn-primary btn-primary-hover !py-2 text-sm disabled:opacity-50">Record {price}</button>
+                  <button disabled={act.isPending} onClick={() => { if (m.verified || window.confirm(`Show ${m.company} as verified? Only do this after you have checked their company registration and licence papers.`)) act.mutate({ done: m.verified ? "Verified badge removed." : "Marked as verified.", run: () => supabase.from("company_pages").update({ verified: !m.verified }).eq("slug", m.slug) }); }} className="btn-ghost !py-2 text-sm">{m.verified ? "Remove verified badge" : "Mark as verified"}</button>
                   <button disabled={act.isPending} onClick={() => { if (window.confirm(`Remove ${m.owner_email} from ${m.company}? Any paid time left is lost.`)) act.mutate({ done: "Access removed.", run: () => supabase.from("company_pages").update({ owner_id: null }).eq("slug", m.slug) }); }} className="btn-ghost !py-2 text-sm text-destructive">Remove access</button>
                 </div>
               </div>

@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { formatKsh } from "@/lib/mock-data";
 import { fetchPropertyRowById, toProperty } from "@/lib/properties";
 import { coordsFor, osmEmbedUrl, osmLinkUrl } from "@/lib/kenya-locations";
+import { VerifiedTick } from "@/components/site/VerifiedBadge";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Bed, Bath, Maximize, MapPin, Phone, MessageCircle, Share2, Check, ArrowLeft, ExternalLink,
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/properties/$id")({
     if (!row) throw notFound();
     const { data: profile } = await supabase
       .from("public_profiles")
-      .select("full_name, avatar_url, phone, whatsapp, company_name")
+      .select("full_name, avatar_url, phone, whatsapp, company_name, verified")
       .eq("id", row.owner_id).maybeSingle();
 
     const [{ data: vScore }, { data: iScore }] = await Promise.all([
@@ -843,7 +844,7 @@ function MobileCta({ price, priceSuffix, town, area, waContext, waDetails, conta
 }
 
 function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone, contactWhatsapp }:
-  { ownerId: string | null; profile: { full_name: string | null; avatar_url: string | null; phone: string | null; whatsapp?: string | null; company_name: string | null } | null; title: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null }) {
+  { ownerId: string | null; profile: { full_name: string | null; avatar_url: string | null; phone: string | null; whatsapp?: string | null; company_name: string | null; verified?: boolean | null } | null; title: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null }) {
   const name = profile?.full_name ?? "Foxwood Agent";
   const initials = name.split(" ").map((s: string) => s[0]).slice(0, 2).join("").toUpperCase();
   const phone = normalizePhone(contactPhone) ?? normalizePhone(profile?.phone ?? null);
@@ -864,7 +865,7 @@ function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone
           ? <img src={profile.avatar_url} alt={name} className="h-12 w-12 rounded-full object-cover" />
           : <div className="grid h-12 w-12 place-items-center rounded-full bg-primary text-primary-foreground font-bold">{initials || "FA"}</div>}
         <div className="flex-1 min-w-0">
-          <div className="font-semibold text-sm truncate">{name}</div>
+          <div className="font-semibold text-sm truncate">{name}{profile?.verified && <VerifiedTick className="ml-1.5" />}</div>
           <div className="text-xs text-muted-foreground truncate">{profile?.company_name ?? "Kenya"}</div>
         </div>
       </div>
