@@ -92,7 +92,10 @@ async function applyPurchase(
 ) {
     // Apply the purchase effect
     if (txn.purpose === "feature_listing" && txn.property_id && txn.duration_days) {
-      const until = new Date(Date.now() + txn.duration_days * 86400_000).toISOString();
+      // Renewing while still featured adds the month on top of the time left.
+      const { data: cur } = await supabaseAdmin.from("properties").select("featured_until").eq("id", txn.property_id).maybeSingle();
+      const left = cur?.featured_until ? new Date(cur.featured_until).getTime() : 0;
+      const until = new Date(Math.max(Date.now(), left) + txn.duration_days * 86400_000).toISOString();
       await supabaseAdmin.from("properties").update({
         is_featured: true, featured_until: until, featured: true,
       }).eq("id", txn.property_id);

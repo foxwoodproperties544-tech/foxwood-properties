@@ -9,8 +9,8 @@ export type FeaturedPlan = {
 };
 
 export const FEATURED_PLANS: FeaturedPlan[] = [
-  { id: "featured_week", label: "1 week featured", price: 500, days: 7 },
-  { id: "featured_month", label: "1 month featured", price: 1500, days: 30, highlight: true },
+  // One price: KSh 500 for a month at the top. Paying again adds another month.
+  { id: "featured_month", label: "Featured for 1 month", price: 500, days: 30, highlight: true },
 ];
 
 export type TierId = "free" | "basic" | "pro" | "elite";

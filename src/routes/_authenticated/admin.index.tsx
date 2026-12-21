@@ -50,9 +50,8 @@ function Admin() {
 
   const toggleFeatured = useMutation({
     mutationFn: async ({ id, on }: { id: string; on: boolean }) => {
-      const patch: any = { is_featured: on, featured: on };
-      if (on) patch.featured_until = new Date(Date.now() + 30 * 86400_000).toISOString();
-      else patch.featured_until = null;
+      // Featured by an admin, free of charge: it stays until an admin removes it.
+      const patch: any = { is_featured: on, featured: on, featured_until: null };
       const { error } = await supabase.from("properties").update(patch).eq("id", id);
       if (error) throw error;
     },

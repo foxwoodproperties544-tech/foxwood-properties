@@ -33,11 +33,14 @@ function FeatureListing() {
         <h1 className="text-2xl font-bold mt-2">Boost visibility</h1>
         <p className="text-sm text-muted-foreground mt-1 truncate">{prop?.title ?? "Loading…"}</p>
         {prop?.is_featured && prop.featured_until && (
-          <p className="text-xs text-primary mt-2">Already featured until {new Date(prop.featured_until).toLocaleDateString()}</p>
+          <p className="text-sm text-primary mt-2">Featured until {new Date(prop.featured_until).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}. Paying now adds another month after that date.</p>
+        )}
+        {prop?.is_featured && !prop.featured_until && (
+          <p className="text-sm text-primary mt-2">Foxwood is already featuring this listing at no charge.</p>
         )}
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="mt-6 grid gap-3 sm:max-w-sm">
         {FEATURED_PLANS.map((p) => (
           <label key={p.id} className={`rounded-2xl border-2 p-5 cursor-pointer transition ${selected.id === p.id ? "border-primary shadow-glow" : "border-border hover:border-primary/40"} bg-card`}>
             <input type="radio" checked={selected.id === p.id} onChange={() => setSelected(p)} className="sr-only" />
@@ -46,6 +49,7 @@ function FeatureListing() {
               {p.highlight && <span className="text-[10px] font-semibold uppercase text-primary bg-primary-soft px-2 py-0.5 rounded-full">Best value</span>}
             </div>
             <div className="mt-1 text-2xl font-extrabold">KES {p.price.toLocaleString()}</div>
+            <div className="text-xs text-muted-foreground">per month · pay again each month to stay featured</div>
             <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
               <li className="flex gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Top of search results</li>
               <li className="flex gap-1.5"><Check className="h-3.5 w-3.5 text-primary" /> Featured badge on card</li>
@@ -57,7 +61,9 @@ function FeatureListing() {
 
       <div className="mt-6 flex gap-3">
         <button onClick={() => nav({ to: "/dashboard" })} className="btn-ghost">Cancel</button>
-        <button onClick={() => setPay(true)} className="btn-primary btn-primary-hover">Pay with M-Pesa</button>
+        {!(prop?.is_featured && !prop.featured_until) && (
+          <button onClick={() => setPay(true)} className="btn-primary btn-primary-hover">{prop?.is_featured ? "Add another month" : "Pay with M-Pesa"}</button>
+        )}
       </div>
 
       <MpesaModal

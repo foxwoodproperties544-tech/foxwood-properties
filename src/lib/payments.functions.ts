@@ -8,7 +8,7 @@ const paymentsDb = async () =>
 
 const featureSchema = z.object({
   propertyId: z.string().uuid(),
-  planId: z.enum(["featured_week", "featured_month"]),
+  planId: z.enum(["featured_month"]),
   phone: z.string().min(9),
 });
 

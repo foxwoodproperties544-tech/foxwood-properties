@@ -239,7 +239,10 @@ function Dashboard() {
                       <Link to="/dashboard/feature/$id" params={{ id: p.id }} className="btn-ghost !px-3 !py-2 text-secondary" title="Feature this listing"><Star className="h-4 w-4" /></Link>
                     )}
                     {p.status === "published" && p.is_featured && (
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary bg-secondary/10 rounded-full px-2 py-1"><Star className="h-3 w-3 fill-current" /> Featured</span>
+                      <Link to="/dashboard/feature/$id" params={{ id: p.id }} title={(p as any).featured_until ? "Featured: pay KSh 500 to add another month" : "Featured by Foxwood"}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-secondary bg-secondary/10 rounded-full px-2 py-1">
+                        <Star className="h-3 w-3 fill-current" /> Featured{(p as any).featured_until ? ` until ${new Date((p as any).featured_until).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : ""}
+                      </Link>
                     )}
                     {!p.verified && p.status === "published" && (
                       <Link to="/dashboard/verify/$id" params={{ id: p.id }} className="btn-ghost !px-3 !py-2 text-primary" title="Verify listing"><ShieldCheck className="h-4 w-4" /></Link>
