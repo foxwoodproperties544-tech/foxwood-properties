@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { PhotoGrid } from "@/components/listings/PhotoGrid";
 import { startListing, startMessage } from "@/lib/listing-plan";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
@@ -224,18 +225,7 @@ function EditListing() {
             <UploadCloud className="h-6 w-6 text-primary" />
             <span className="text-sm font-semibold">Add more photos</span>
           </label>
-          {(images.length > 0 || uploading > 0) && (
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {images.map((src, i) => (
-                <div key={i} className="group relative aspect-square rounded-xl overflow-hidden border border-border">
-                  <img src={src} alt="" className="h-full w-full object-cover" />
-                  {i === 0 && <span className="absolute top-2 left-2 rounded-full bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5">COVER</span>}
-                  <button onClick={() => setImages(images.filter((_, j) => j !== i))} className="absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-background/95 shadow" aria-label="Remove"><X className="h-3.5 w-3.5" /></button>
-                </div>
-              ))}
-              {Array.from({ length: uploading }).map((_, i) => <div key={`u${i}`} className="aspect-square rounded-xl border grid place-items-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>)}
-            </div>
-          )}
+          <PhotoGrid images={images} onChange={setImages} uploading={uploading} />
         </div>
 
         <div>

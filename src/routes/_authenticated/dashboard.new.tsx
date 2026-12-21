@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link, Navigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { PhotoGrid } from "@/components/listings/PhotoGrid";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
@@ -467,26 +468,7 @@ function NewListing() {
           </label>
           {errors.images && <div data-error="true" className="mt-1 text-xs text-destructive">{errors.images}</div>}
 
-          {(images.length > 0 || uploading > 0) && (
-            <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {images.map((src, i) => (
-                <div key={i} className="group relative aspect-square rounded-xl overflow-hidden border border-border bg-muted">
-                  <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
-                  {i === 0 && <span className="absolute top-2 left-2 rounded-full bg-primary text-primary-foreground text-[10px] font-bold px-2 py-0.5">COVER</span>}
-                  <button type="button" onClick={() => setImages(images.filter((_, j) => j !== i))}
-                    className="absolute top-2 right-2 grid h-7 w-7 place-items-center rounded-full bg-background/95 shadow opacity-0 group-hover:opacity-100 transition"
-                    aria-label="Remove image">
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ))}
-              {Array.from({ length: uploading }).map((_, i) => (
-                <div key={`u-${i}`} className="aspect-square rounded-xl border border-border bg-muted grid place-items-center">
-                  <Loader2 className="h-6 w-6 text-primary animate-spin" />
-                </div>
-              ))}
-            </div>
-          )}
+          <PhotoGrid images={images} onChange={setImages} uploading={uploading} />
           <div className="mt-2 text-xs text-muted-foreground flex items-center gap-1"><ImageIcon className="h-3 w-3" /> The first photo becomes the cover image.</div>
           {duplicateWarnings.length > 0 && (
             <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-800">
