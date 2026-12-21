@@ -6,10 +6,10 @@ import { absoluteUrl, SITE_URL } from "@/lib/site-url";
 import { supportMessageFor, trackSupportClick, whatsappUrl } from "@/lib/support";
 import { buildBreadcrumbs, buildPerson } from "@/lib/structured-data";
 
-const NAME = "Kennedy Mutuku";
-const TITLE = "Kennedy Mutuku — Founder & CEO, Foxwood Properties Ltd";
+const NAME = "Engr. Kennedy Mutua Mutuku";
+const TITLE = "Engr. Kennedy Mutua Mutuku — Founder & CEO, Foxwood Properties Ltd";
 const DESC =
-  "Meet Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd — the entrepreneur building Kenya's most trusted digital property marketplace.";
+  "Meet Engr. Kennedy Mutua Mutuku, Founder and CEO of Foxwood Properties Ltd — the entrepreneur building Kenya's most trusted digital property marketplace.";
 const OG_IMAGE = absoluteUrl("/team/kennedy-mutuku.jpg");
 const CANONICAL = `${SITE_URL}/team/kennedy-mutuku`;
 const WA = supportMessageFor("generic", "I would like to reach the Foxwood Properties leadership team.");
@@ -53,7 +53,7 @@ function CeoPage() {
         imageAlt="Kenyan property skyline"
         size="md"
         eyebrow="Leadership"
-        title="Kennedy Mutuku"
+        title="Engr. Kennedy Mutua Mutuku"
         subtitle="Founder & CEO, Foxwood Properties Ltd — building a property marketplace Kenyans can actually trust."
         actions={
           <>
@@ -65,7 +65,7 @@ function CeoPage() {
 
       <section className="container-page py-16 grid gap-10 md:grid-cols-[1fr_1.6fr]">
         <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft h-fit">
-          <img src="/team/kennedy-mutuku.jpg" alt="Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} className="w-full rounded-2xl object-cover" />
+          <img src="/team/kennedy-mutuku.jpg" alt="Engr. Kennedy Mutua Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} className="w-full rounded-2xl object-cover" />
           <div className="mt-4 text-xl font-bold">{NAME}</div>
           <div className="text-xs text-muted-foreground">Founder &amp; CEO</div>
           <a
@@ -82,7 +82,7 @@ function CeoPage() {
         <div className="space-y-5">
           <h2 className="text-2xl font-extrabold tracking-tight">The story behind Foxwood</h2>
           <p className="text-muted-foreground">
-            Kennedy Mutuku founded Foxwood Properties Ltd after watching too many Kenyans lose money, time and confidence
+            Engr. Kennedy Mutua Mutuku founded Foxwood Properties Ltd after watching too many Kenyans lose money, time and confidence
             to opaque property deals. His answer was a marketplace where every listing is verified, every price change
             is on the record, and every agent has a name, a face and a track record.
           </p>

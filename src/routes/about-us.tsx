@@ -395,7 +395,7 @@ function AboutUs() {
             <p className="mt-3 text-muted-foreground">
               Leading that team is{" "}
               <Link to="/team/kennedy-mutuku" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
-                Kennedy Mutuku
+                Engr. Kennedy Mutua Mutuku
               </Link>
               , Founder &amp; CEO of Foxwood Properties Ltd, whose vision built the marketplace you are using today. He works alongside{" "}
               <Link to="/team/mary-nzioka" className="font-semibold text-primary underline underline-offset-4 hover:text-secondary">
@@ -410,9 +410,9 @@ function AboutUs() {
             <div className="grid gap-5">
               <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
                 <Link to="/team/kennedy-mutuku" className="block">
-                  <img src="/team/kennedy-mutuku.jpg" alt="Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} loading="lazy" className="mx-auto w-full max-w-sm rounded-2xl object-cover" />
+                  <img src="/team/kennedy-mutuku.jpg" alt="Engr. Kennedy Mutua Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} loading="lazy" className="mx-auto w-full max-w-sm rounded-2xl object-cover" />
                 </Link>
-                <div className="mt-4 text-lg font-bold">Kennedy Mutuku</div>
+                <div className="mt-4 text-lg font-bold">Engr. Kennedy Mutua Mutuku</div>
                 <div className="text-xs text-muted-foreground">Founder &amp; CEO, Foxwood Properties Ltd</div>
                 <p className="mt-4 text-sm text-muted-foreground">"Property should be the easiest big decision you ever make — not the scariest."</p>
               </div>
