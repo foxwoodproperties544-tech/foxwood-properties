@@ -1,6 +1,7 @@
 // How agents and companies pay for listings:
 // - 2 free listings once after joining, each live for 10 days;
-// - then listing packages, or the monthly plan (KSh 3,000 for up to 15 live listings, also unlocks a company page).
+// - then listing packages, or the monthly plan (KSh 3,000 for 15 new listings per paid month, kept live while paid;
+//   it also unlocks a company page). A 16th listing in the same month is paid with a package.
 // The database (start_listing, enforce_listing_quota) decides; this file only explains it on screen.
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";

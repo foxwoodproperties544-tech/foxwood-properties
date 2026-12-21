@@ -16,7 +16,7 @@ export const Route = createFileRoute("/listing-packages")({
   head: () => ({
     meta: [
       { title: "Listing Prices and Monthly Plan — Foxwood Properties" },
-      { name: "description", content: "List your first 2 properties free. Then pay per listing package, or KSh 3,000 a month for up to 15 listings. Pay with M-Pesa." },
+      { name: "description", content: "List your first 2 properties free. Then pay per listing package, or KSh 3,000 a month for 15 new listings. Pay with M-Pesa." },
       { property: "og:title", content: "Listing Packages — Foxwood Properties" },
       { property: "og:description", content: "Post a property with the right visibility. Compare listing packages." },
       { property: "og:type", content: "website" },
@@ -45,7 +45,7 @@ function Page() {
     <PackagePageShell
       eyebrow={<><Home className="h-3.5 w-3.5" /> Listing Packages</>}
       title="List your first 2 properties free"
-      subtitle="Then choose the monthly plan for up to 15 listings, or pay per listing package. Pay with M-Pesa."
+      subtitle="Then choose the monthly plan for 15 new listings a month, or pay per listing package. Pay with M-Pesa."
       hero={heroTools}
       crumbs={[{ label: "Home", to: "/" }, { label: "Listing Packages" }]}
       intro={<>Joining is free for agents and companies. Your first {FREE_LISTINGS} listings are free and stay live for {FREE_LISTING_DAYS} days each after approval. After that, the monthly plan is the cheapest way to keep listing; packages suit someone with one or two properties.</>}
@@ -55,7 +55,7 @@ function Page() {
       ctaLabel="List a property"
       faqs={[
         { q: "Is it free to join?", a: "Yes. Signing up as an agent or company is free, and your first 2 listings are free for 10 days each. This is given once per account." },
-        { q: "What does the monthly plan include?", a: "For KSh 3,000 a month you can have up to 15 listings live at the same time. They stay live while you pay each month. The same plan lets you manage your company page in our directory." },
+        { q: "What does the monthly plan include?", a: "For KSh 3,000 a month you can add 15 new listings. They stay live while you keep paying each month. A 16th listing in the same month is paid with a package. The same plan lets you manage your company page in our directory." },
         { q: "How does payment work?", a: "You pay by M-Pesa following the steps on the payment page. Your listing moves into admin review as soon as payment is confirmed." },
         { q: "Does my listing publish immediately?", a: "Once payment is confirmed, our team reviews the listing to confirm quality and accuracy. Approved listings go live within a few hours." },
         { q: "What happens when my package expires?", a: "Your listing is auto-expired at the end of the duration. You can renew from your dashboard to keep it live." },
@@ -77,7 +77,7 @@ function Page() {
           </div>
           <h2 className="mt-3 text-xl font-bold">Monthly plan</h2>
           <p className="mt-1 text-3xl font-black">KSh {MONTHLY_PLAN_PRICE.toLocaleString()}<span className="text-sm font-medium text-muted-foreground"> / month</span></p>
-          <p className="mt-2 text-sm text-muted-foreground">Up to {MONTHLY_PLAN_LISTINGS} listings live at the same time, plus your company page. About <b className="text-foreground">KSh {MONTHLY_PER_LISTING} per listing</b> a month.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{MONTHLY_PLAN_LISTINGS} new listings every month, live while you keep paying, plus your company page. About <b className="text-foreground">KSh {MONTHLY_PER_LISTING} per listing</b> a month.</p>
           <Link to="/dashboard/upgrade" search={{ tier: "monthly" }} className="mt-4 btn-primary btn-primary-hover inline-flex"><Crown className="h-4 w-4" /> Get the monthly plan</Link>
         </div>
       </div>

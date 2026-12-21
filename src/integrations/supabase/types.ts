@@ -2099,6 +2099,31 @@ export type Database = {
         }
         Relationships: []
       }
+      monthly_listing_uses: {
+        Row: {
+          id: number
+          period_start: string
+          property_id: string
+          used_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          period_start: string
+          property_id: string
+          used_at?: string
+          user_id: string
+        }
+        Update: {
+          id?: never
+          period_start?: string
+          property_id?: string
+          used_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mpesa_transactions: {
         Row: {
           ad_campaign_id: string | null
@@ -4896,7 +4921,9 @@ export type Database = {
         }
         Returns: boolean
       }
+      monthly_period_start: { Args: { _user: string }; Returns: string }
       monthly_plan_until: { Args: { _user: string }; Returns: string }
+      monthly_used: { Args: { _user: string }; Returns: number }
       my_company_pages: {
         Args: Record<PropertyKey, never>
         Returns: {

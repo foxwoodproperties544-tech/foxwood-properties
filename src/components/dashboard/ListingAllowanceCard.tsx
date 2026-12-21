@@ -21,7 +21,7 @@ export function ListingAllowanceCard({ compact = false }: { compact?: boolean })
         <Crown className="h-5 w-5 text-primary mt-0.5 shrink-0" />
         <div className="text-sm">
           <p className="font-semibold">Monthly plan until {day(data.planUntil)}</p>
-          <p className="text-muted-foreground">{data.planUsed} of {data.planLimit} listings in use, {left} left. Pay before that date to keep them live.</p>
+          <p className="text-muted-foreground">{data.planUsed} of {data.planLimit} new listings used this month, {left} left. Pay before that date to keep your listings live and get {data.planLimit} new ones.</p>
           {!compact && <Link to="/dashboard/upgrade" search={{ tier: "monthly", mode: "renew" }} className="mt-2 inline-flex text-primary font-semibold">Pay for next month</Link>}
         </div>
       </div>
@@ -39,7 +39,7 @@ export function ListingAllowanceCard({ compact = false }: { compact?: boolean })
         </p>
         <p className="text-muted-foreground">
           {data.freeLeft > 0 && `Each free listing stays live for ${FREE_LISTING_DAYS} days after approval. `}
-          Then choose a package, or the monthly plan: KSh {MONTHLY_PLAN_PRICE.toLocaleString()} for up to {MONTHLY_PLAN_LISTINGS} listings,
+          Then choose a package, or the monthly plan: KSh {MONTHLY_PLAN_PRICE.toLocaleString()} for {MONTHLY_PLAN_LISTINGS} new listings every month,
           about KSh {MONTHLY_PER_LISTING} per listing.
         </p>
         {!compact && (

@@ -55,7 +55,7 @@ function CompanyPageManager() {
       <div className="container-page max-w-lg py-12 text-center">
         <Building2 className="mx-auto h-10 w-10 text-primary" />
         <h1 className="mt-3 text-2xl font-bold">You do not manage a company page yet</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Claim your business first. After we approve it and you pay the monthly plan ({price} a month), you can change the page here and list up to 15 properties. You can also pay to be a Featured company or to hold position 1, 2 or 3 in the directory.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Claim your business first. After we approve it and you pay the monthly plan ({price} a month), you can change the page here and add 15 new listings every month. You can also pay to be a Featured company or to hold position 1, 2 or 3 in the directory.</p>
         <Link to={isAdmin ? "/admin/companies" : "/dashboard/claim-company"} search={isAdmin ? undefined : { company: search.company }} className="btn-primary btn-primary-hover mt-5 inline-flex">{isAdmin ? "Choose a company" : "Claim my business"}</Link>
       </div>
     );
@@ -147,7 +147,7 @@ function BillingCard({ slug, company, paidUntil, active }: { slug: string; compa
         {active ? <CheckCircle2 className="h-5 w-5 text-primary" /> : <Lock className="h-5 w-5 text-amber-600" />}
         {active ? `Paid until ${day(paidUntil!)}` : paidUntil ? `Your month ended on ${day(paidUntil)}` : "One step left: pay for your first month"}
       </h2>
-      <p className="mt-1 text-sm opacity-80">{price} for one month of the monthly plan: your company page plus up to 15 listings. It does not renew by itself: we remind you, and you choose to pay again.{active && " Paying early adds a month to your date."}</p>
+      <p className="mt-1 text-sm opacity-80">{price} for one month of the monthly plan: your company page plus 15 new listings every month. It does not renew by itself: we remind you, and you choose to pay again.{active && " Paying early adds a month to your date."}</p>
 
       {isTillPayment(waiting) ? <div className="mt-4"><TillPayment key={waiting} checkoutRequestId={waiting!} amount={COMPANY_PAGE_PRICE} /></div>
         : waiting ? <p className="mt-4 flex items-center gap-2 text-sm font-semibold"><Loader2 className="h-4 w-4 animate-spin" /> Check your phone and enter your M-Pesa PIN…</p> : (

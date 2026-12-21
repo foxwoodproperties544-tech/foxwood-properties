@@ -153,7 +153,7 @@ function PayForListing() {
       {(planRoom > 0 || (allowance?.freeLeft ?? 0) > 0) && (
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-soft p-5">
           <div>
-            <p className="font-bold">{planRoom > 0 ? `Your monthly plan has room for ${planRoom} more ${planRoom === 1 ? "listing" : "listings"}` : `You have ${allowance!.freeLeft} free ${allowance!.freeLeft === 1 ? "listing" : "listings"} left`}</p>
+            <p className="font-bold">{planRoom > 0 ? `Your monthly plan has ${planRoom} new ${planRoom === 1 ? "listing" : "listings"} left this month` : `You have ${allowance!.freeLeft} free ${allowance!.freeLeft === 1 ? "listing" : "listings"} left`}</p>
             <p className="text-sm text-muted-foreground">{planRoom > 0 ? `Plan paid until ${day(allowance!.planUntil!)}.` : `Free listings stay live for ${FREE_LISTING_DAYS} days after approval.`} Nothing to pay.</p>
           </div>
           <button type="button" disabled={covering} onClick={useAllowance} className="btn-primary btn-primary-hover disabled:opacity-60">{covering && <Loader2 className="h-4 w-4 animate-spin" />} Use it for this property</button>
@@ -167,7 +167,7 @@ function PayForListing() {
               <span className="text-[10px] uppercase font-bold text-primary bg-primary-soft px-2 py-0.5 rounded-full">Best value</span>
               <h2 className="mt-2 text-xl font-bold flex items-center gap-2"><Crown className="h-5 w-5 text-primary" /> Monthly plan</h2>
               <p className="mt-1 text-3xl font-black">KSh {MONTHLY_PLAN_PRICE.toLocaleString()}<span className="text-sm font-medium text-muted-foreground"> / month</span></p>
-              <p className="mt-1 text-sm text-muted-foreground">Up to {MONTHLY_PLAN_LISTINGS} listings live at the same time, for as long as you pay each month. Also lets you manage your company page.</p>
+              <p className="mt-1 text-sm text-muted-foreground">{MONTHLY_PLAN_LISTINGS} new listings every month. Your listings stay live while you keep paying. Also lets you manage your company page. For a 16th listing in the same month, choose a package.</p>
             </div>
             <div className="rounded-xl bg-primary-soft px-4 py-3 text-center">
               <p className="text-xs text-muted-foreground">Per listing</p>

@@ -65,7 +65,7 @@ function Upgrade() {
     mode === "renew" ? "Extend your current plan by another billing cycle."
     : mode === "upgrade" ? "Upgrade takes effect immediately — you're charged the full new-plan price."
     : mode === "downgrade" ? "Downgrade takes effect at the end of your current billing cycle. No refund is issued."
-    : "KSh 3,000 a month for up to 15 listings live at the same time, about KSh 200 per listing. It also lets you manage your company page.";
+    : "KSh 3,000 a month for 15 new listings every month, about KSh 200 per listing. It also lets you manage your company page.";
 
   async function proceed() {
     if (!chosen) return;
