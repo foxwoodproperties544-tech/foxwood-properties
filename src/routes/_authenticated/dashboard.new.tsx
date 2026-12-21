@@ -213,9 +213,12 @@ function NewListing() {
           if (!newErrors[key]) newErrors[key] = issue.message;
         }
       }
-      // County ↔ town validation
-      if (form.county && form.town && !(KENYA_SUBLOCATIONS[form.county] ?? []).includes(form.town)) {
-        newErrors.town = `“${form.town}” is not a known area in ${form.county}. Pick a suggestion or change the county.`;
+      // Areas not in our list are allowed: use our spelling when it matches, otherwise keep what was typed.
+      if (form.county && form.town) {
+        const typed = form.town.trim().replace(/\s+/g, " ");
+        const known = (KENYA_SUBLOCATIONS[form.county] ?? []).find((t) => t.toLowerCase() === typed.toLowerCase());
+        const town = known ?? typed.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+        if (town !== form.town) { form.town = town; setForm((f) => ({ ...f, town })); }
       }
       if (images.length === 0) newErrors.images = "Please add at least one photo";
     } else {

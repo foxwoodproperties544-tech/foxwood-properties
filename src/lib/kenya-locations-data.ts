@@ -271,6 +271,8 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Free Area",
     "Gilgil",
     "Hells Gate",
+    "Kabarak",
+    "Kabazi",
     "Kampi ya Moto",
     "Kaptembwo",
     "Karagita",
@@ -280,6 +282,7 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Kuresoi North",
     "Kuresoi South",
     "Lanet",
+    "Lanet Umoja",
     "London",
     "Mai Mahiu",
     "Maiella",
@@ -292,6 +295,7 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Mwariki",
     "Naivasha",
     "Nakuru CBD",
+    "Nakuru Town",
     "Nakuru Town East",
     "Nakuru Town West",
     "Ngata",
@@ -1480,6 +1484,6 @@ export const KENYA_SUBLOCATIONS: Record<string, string[]> = {
     "Ortum",
     "Sigor (West Pokot)"
   ]
-};;;
+};;;;;
 
 export const KENYA_ALL_LOCATIONS: string[] = Array.from(new Set([...KENYA_COUNTIES, ...Object.values(KENYA_SUBLOCATIONS).flat()])).sort();
