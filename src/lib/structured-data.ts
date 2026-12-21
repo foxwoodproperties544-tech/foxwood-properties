@@ -54,7 +54,7 @@ export function buildPerson(): Json {
     name: CEO_NAME,
     jobTitle: "Founder & Chief Executive Officer",
     url: CEO_URL,
-    image: ABOUT_IMAGE,
+    image: `${SITE_URL}/team/kennedy-mutuku.jpg`,
     description:
       "Kennedy Mutuku is the Founder and CEO of Foxwood Properties Ltd, building Kenya's most trusted digital property marketplace.",
     nationality: { "@type": "Country", name: "Kenya" },

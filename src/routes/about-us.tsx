@@ -409,7 +409,9 @@ function AboutUs() {
           <Reveal delay={120}>
             <div className="grid gap-5">
               <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft">
-                <div className="mx-auto h-28 w-28 rounded-full bg-gradient-to-br from-primary to-secondary grid place-items-center text-primary-foreground text-3xl font-bold">KM</div>
+                <Link to="/team/kennedy-mutuku" className="block">
+                  <img src="/team/kennedy-mutuku.jpg" alt="Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} loading="lazy" className="mx-auto w-full max-w-sm rounded-2xl object-cover" />
+                </Link>
                 <div className="mt-4 text-lg font-bold">Kennedy Mutuku</div>
                 <div className="text-xs text-muted-foreground">Founder &amp; CEO, Foxwood Properties Ltd</div>
                 <p className="mt-4 text-sm text-muted-foreground">"Property should be the easiest big decision you ever make — not the scariest."</p>

@@ -10,7 +10,7 @@ const NAME = "Kennedy Mutuku";
 const TITLE = "Kennedy Mutuku — Founder & CEO, Foxwood Properties Ltd";
 const DESC =
   "Meet Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd — the entrepreneur building Kenya's most trusted digital property marketplace.";
-const OG_IMAGE = absoluteUrl(heroAbout);
+const OG_IMAGE = absoluteUrl("/team/kennedy-mutuku.jpg");
 const CANONICAL = `${SITE_URL}/team/kennedy-mutuku`;
 const WA = supportMessageFor("generic", "I would like to reach the Foxwood Properties leadership team.");
 
@@ -65,7 +65,7 @@ function CeoPage() {
 
       <section className="container-page py-16 grid gap-10 md:grid-cols-[1fr_1.6fr]">
         <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-soft h-fit">
-          <div className="mx-auto h-32 w-32 rounded-full bg-gradient-to-br from-primary to-secondary grid place-items-center text-primary-foreground text-4xl font-bold">KM</div>
+          <img src="/team/kennedy-mutuku.jpg" alt="Kennedy Mutuku, Founder and CEO of Foxwood Properties Ltd, at his desk" width={786} height={715} className="w-full rounded-2xl object-cover" />
           <div className="mt-4 text-xl font-bold">{NAME}</div>
           <div className="text-xs text-muted-foreground">Founder &amp; CEO</div>
           <a
