@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate, Link, notFound } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { startListing, startMessage } from "@/lib/listing-plan";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
 import { ArrowLeft, X, Loader2, UploadCloud, FileText } from "lucide-react";
@@ -137,10 +138,20 @@ function EditListing() {
         lat: form.lat ? Number(form.lat) : null,
         lng: form.lng ? Number(form.lng) : null,
       };
-      if (newStatus) payload.status = newStatus;
+      // Owners send a listing for approval through start_listing, which checks it is paid for.
+      const ownSubmit = newStatus === "pending" && row.owner_id === user.id;
+      if (newStatus && !ownSubmit) payload.status = newStatus;
       const { error } = await supabase.from("properties").update(payload).eq("id", row.id);
       if (error) throw error;
-      toast.success("Listing updated");
+      if (ownSubmit) {
+        const result = await startListing(row.id);
+        if (result === "needs_payment") {
+          toast.info("Changes saved. Choose how to pay for this listing.");
+          nav({ to: "/dashboard/pay/$id", params: { id: row.id } });
+          return;
+        }
+        toast.success(startMessage(result));
+      } else toast.success("Listing updated");
       nav({ to: "/dashboard" });
     } catch (e: any) { toast.error(e.message); }
     finally { setSaving(false); }

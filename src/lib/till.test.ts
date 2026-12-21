@@ -15,6 +15,6 @@ describe("till payments", () => {
     expect(isTillPayment(null)).toBe(false);
   });
   it("names a payment", () => {
-    expect(paymentFor({ purpose: "other", tier: "company_page" })).toBe("Company page, 1 month");
+    expect(paymentFor({ purpose: "other", tier: "company_page" })).toBe("Monthly plan with company page, 1 month");
   });
 });

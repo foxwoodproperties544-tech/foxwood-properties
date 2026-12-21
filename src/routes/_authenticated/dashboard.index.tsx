@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,7 +12,8 @@ import { PageHero } from "@/components/site/PageHero";
 import { RenewPackageDialog } from "@/components/site/RenewPackageDialog";
 import { listMyActiveListingPurchases } from "@/lib/renewals.functions";
 import { useServerFn } from "@tanstack/react-start";
-import { FoundingTierWidget } from "@/components/dashboard/FoundingTierWidget";
+import { ListingAllowanceCard } from "@/components/dashboard/ListingAllowanceCard";
+import { startListing, startMessage } from "@/lib/listing-plan";
 import { FreshnessPrompt, isStale } from "@/components/dashboard/FreshnessPrompt";
 
 import heroTools from "@/assets/hero-tools.jpg";
@@ -26,6 +27,11 @@ export const Route = createFileRoute("/_authenticated/dashboard/")({
 type RangeKey = "7" | "30" | "90" | "all";
 const RANGE_LABELS: Record<RangeKey, string> = { "7": "Last 7 days", "30": "Last 30 days", "90": "Last 90 days", all: "All time" };
 
+const STATUS_LABEL: Record<string, string> = {
+  pending: "Waiting for approval", pending_payment: "Needs payment", draft: "Draft", rejected: "Rejected",
+  expired: "Ended", archived: "Ended", sold: "Sold",
+};
+
 function sinceIso(range: RangeKey): string | null {
   if (range === "all") return null;
   const d = new Date();
@@ -37,6 +43,7 @@ function Dashboard() {
   const { user } = useAuth();
   const { isAgent, isAdmin, loading: rolesLoading } = useRoles();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const [range, setRange] = useState<RangeKey>("30");
   const [renewFor, setRenewFor] = useState<{ purchase: any; property: any } | null>(null);
   const listPurchasesFn = useServerFn(listMyActiveListingPurchases);
@@ -99,11 +106,13 @@ function Dashboard() {
   });
 
   const renew = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("properties").update({ status: "pending", published_at: null }).eq("id", id);
-      if (error) throw error;
+    mutationFn: async (id: string) => ({ id, result: await startListing(id) }),
+    onSuccess: ({ id, result }) => {
+      qc.invalidateQueries({ queryKey: ["my-properties"] });
+      qc.invalidateQueries({ queryKey: ["listing-allowance"] });
+      if (result === "needs_payment") { navigate({ to: "/dashboard/pay/$id", params: { id } }); return; }
+      toast.success(startMessage(result));
     },
-    onSuccess: () => { toast.success("Listing sent for re-review"); qc.invalidateQueries({ queryKey: ["my-properties"] }); },
     onError: (e: any) => toast.error(e.message),
   });
 
@@ -145,7 +154,7 @@ function Dashboard() {
         actions={<Link to="/dashboard/new" className="btn-secondary !py-2 !px-4 text-sm"><PlusCircle className="h-4 w-4" /> Post a new listing</Link>}
       />
       <div className="container-page py-10">
-        <FoundingTierWidget />
+        <ListingAllowanceCard />
         <div className="mt-8 flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-lg font-bold flex items-center gap-2"><TrendingUp className="h-5 w-5 text-primary" /> Insights</h2>
         <div className="inline-flex rounded-full border border-border bg-background p-1">
@@ -209,14 +218,14 @@ function Dashboard() {
               const f = insights.data?.favsByProp[p.id] ?? 0;
               return (
                 <div key={p.id} className="rounded-xl border border-border bg-card p-4 hover:shadow-soft hover:border-primary/30 transition-all">
-                 <div className="flex items-center gap-4">
+                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-4">
                   <img src={p.images[0] ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=200"} alt="" className="h-16 w-24 rounded-lg object-cover shrink-0" />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold truncate">{p.title}</h3>
                       <span className="rounded-full bg-primary-soft text-primary text-xs px-2 py-0.5 font-semibold">{p.category}</span>
-                      {p.status !== "published" && <span className={`rounded-full text-xs px-2 py-0.5 font-semibold ${p.status === "pending" ? "bg-secondary/15 text-secondary" : "bg-destructive/10 text-destructive"}`}>{p.status}</span>}
+                      {p.status !== "published" && <span className={`rounded-full text-xs px-2 py-0.5 font-semibold ${p.status === "pending" ? "bg-secondary/15 text-secondary" : "bg-destructive/10 text-destructive"}`}>{STATUS_LABEL[p.status] ?? p.status}</span>}
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5 truncate">{p.area ? `${p.area}, ` : ""}{p.town}</div>
                     <div className="mt-1 flex items-center gap-3 flex-wrap">
@@ -225,7 +234,7 @@ function Dashboard() {
                       <span className="inline-flex items-center gap-1 text-xs text-secondary"><Heart className="h-3.5 w-3.5" /> {f}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                  <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end w-full sm:w-auto">
                     {p.status === "published" && !p.is_featured && (
                       <Link to="/dashboard/feature/$id" params={{ id: p.id }} className="btn-ghost !px-3 !py-2 text-secondary" title="Feature this listing"><Star className="h-4 w-4" /></Link>
                     )}
@@ -243,7 +252,7 @@ function Dashboard() {
                     {p.status === "pending_payment" && (
                       <Link to="/dashboard/pay/$id" params={{ id: p.id }} className="btn-primary btn-primary-hover !px-3 !py-2 text-xs" title="Pay to publish">Pay to publish</Link>
                     )}
-                    {(p.status === "rejected" || p.status === "draft") && (
+                    {(p.status === "rejected" || p.status === "draft" || p.status === "expired" || p.status === "archived") && (
                       <button onClick={() => renew.mutate(p.id)} className="btn-ghost !px-3 !py-2 text-primary" title="Submit for review"><RefreshCw className="h-4 w-4" /></button>
                     )}
                     {purchasesByProp.get(p.id) && (

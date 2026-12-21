@@ -4,9 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
-import { X, UploadCloud, Loader2, ImageIcon, Info, FileText, Crown, AlertTriangle } from "lucide-react";
+import { X, UploadCloud, Loader2, ImageIcon, Info, FileText, AlertTriangle } from "lucide-react";
 import { z } from "zod";
 import { SupportBanner } from "@/components/site/SupportBanner";
+import { ListingAllowanceCard } from "@/components/dashboard/ListingAllowanceCard";
+import { startListing, startMessage } from "@/lib/listing-plan";
 import { PROFILE_COMPLETENESS_COLUMNS, missingProfileFields } from "@/lib/profile-completeness";
 import { ListingQualityCard } from "@/components/listings/ListingQualityCard";
 import { ListingDetailsFields } from "@/components/listings/ListingDetailsFields";
@@ -80,9 +82,6 @@ function NewListing() {
     contact_phone: "", contact_whatsapp: "",
     video_url: "", tour_url: "", lat: "", lng: "",
   });
-  const [foundingStatus, setFoundingStatus] = useState<{
-    isFounding: boolean; quota: number; used: number; remaining: number; atQuota: boolean;
-  } | null>(null);
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
   const [missingFields, setMissingFields] = useState<string[]>([]);
   // Listings without their own number show the owner's profile number to visitors.
@@ -103,24 +102,6 @@ function NewListing() {
       // Trust the stored flag when set; otherwise fall back to the same rules
       // the database uses so a freshly-filled profile isn't blocked by a stale row.
       setProfileComplete(!!(prof as any)?.profile_completed_at || missing.length === 0);
-      const active =
-        prof?.tier === "founding" &&
-        (!prof.tier_expires_at || new Date(prof.tier_expires_at).getTime() > Date.now());
-      if (!active) { setFoundingStatus(null); return; }
-      const quota = Number(prof?.listing_quota ?? 0);
-      const { count } = await supabase
-        .from("properties")
-        .select("id", { count: "exact", head: true })
-        .eq("owner_id", user.id)
-        .in("status", ["pending", "published"]);
-      const used = count ?? 0;
-      setFoundingStatus({
-        isFounding: true,
-        quota,
-        used,
-        remaining: Math.max(0, quota - used),
-        atQuota: quota > 0 && used >= quota,
-      });
     })();
   }, [user]);
 
@@ -297,46 +278,14 @@ function NewListing() {
         toast.success("Listing submitted. Approve it here to put it on the website.");
         navigate({ to: "/admin" });
       } else {
-        // Founding-tier agents get their first N listings free (quota from plan).
-        // Beyond quota, they must choose a paid package like anyone else.
-        const { data: prof } = await supabase
-          .from("profiles").select("tier, tier_expires_at, listing_quota").eq("id", user.id).maybeSingle();
-        const compActive = prof?.tier === "founding" &&
-          (!prof.tier_expires_at || new Date(prof.tier_expires_at).getTime() > Date.now());
-        const quota = Number(prof?.listing_quota ?? 0);
-        let usedCount = 0;
-        if (compActive && quota > 0) {
-          const { count } = await supabase
-            .from("properties")
-            .select("id", { count: "exact", head: true })
-            .eq("owner_id", user.id)
-            .in("status", ["pending", "published"])
-            .neq("id", inserted!.id);
-          usedCount = count ?? 0;
-        }
-        if (compActive && quota > 0 && usedCount < quota) {
-          await supabase.from("properties").update({ status: "pending" }).eq("id", inserted!.id);
-          const nowUsed = usedCount + 1;
-          const remaining = Math.max(0, quota - nowUsed);
-          // Notify agent when they hit the quota with this submission
-          if (remaining === 0) {
-            await supabase.from("notifications").insert({
-              user_id: user.id,
-              type: "founding_quota_reached",
-              title: `You've used all ${quota} free founding listings`,
-              body: `Great work! To publish any additional listing, choose a paid package. Founding listings already submitted will continue through review.`,
-              link: "/dashboard/upgrade",
-            });
-          }
-          toast.success(`Listing submitted — awaiting admin approval (${nowUsed}/${quota} free listings used)`);
-          navigate({ to: "/dashboard" });
-        } else {
-          if (compActive) {
-            toast.info(`You've used all ${quota} free founding listings — choose a package to publish this one`);
-          } else {
-            toast.success("Listing created — choose a package to publish");
-          }
+        // A free listing or the monthly plan sends it straight for approval; otherwise the owner chooses how to pay.
+        const result = await startListing(inserted!.id);
+        if (result === "needs_payment") {
+          toast.info("Listing saved. Choose how to pay for it.");
           navigate({ to: "/dashboard/pay/$id", params: { id: inserted!.id } });
+        } else {
+          toast.success(startMessage(result));
+          navigate({ to: "/dashboard" });
         }
 
 
@@ -390,37 +339,7 @@ function NewListing() {
         </div>
       )}
 
-      {foundingStatus?.atQuota && (
-
-        <div className="mt-4 rounded-2xl border border-secondary/30 bg-secondary/10 p-4 flex items-start gap-3">
-          <AlertTriangle className="h-5 w-5 text-secondary mt-0.5 shrink-0" />
-          <div className="flex-1">
-            <div className="font-semibold text-secondary">
-              You've used all {foundingStatus.quota} free founding listings
-            </div>
-            <p className="text-sm text-foreground/80 mt-1">
-              You can still create a listing, but it won't be published until you choose a paid
-              package. Pick a plan first for the smoothest flow.
-            </p>
-            <div className="mt-3 flex gap-2 flex-wrap">
-              <Link to="/dashboard/upgrade" className="btn-primary btn-primary-hover text-sm">
-                <Crown className="h-4 w-4" /> Choose a plan
-              </Link>
-              <Link to="/listing-packages" className="btn-ghost text-sm">See packages</Link>
-            </div>
-          </div>
-        </div>
-      )}
-      {foundingStatus && !foundingStatus.atQuota && foundingStatus.remaining <= 2 && (
-        <div className="mt-4 rounded-2xl border border-primary/20 bg-primary-soft/40 p-3 text-xs text-primary flex items-start gap-2">
-          <Info className="h-4 w-4 mt-0.5 shrink-0" />
-          <span>
-            {foundingStatus.remaining} free founding listing{foundingStatus.remaining === 1 ? "" : "s"} left.
-            After that you'll need a paid package to publish more.
-          </span>
-        </div>
-      )}
-
+      {!isAdmin && <div className="mt-4"><ListingAllowanceCard /></div>}
 
       <form onSubmit={(e) => save("submit", e)} className="mt-8 space-y-6" noValidate>
         <div>

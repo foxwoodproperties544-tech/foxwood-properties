@@ -65,7 +65,7 @@ function Upgrade() {
     mode === "renew" ? "Extend your current plan by another billing cycle."
     : mode === "upgrade" ? "Upgrade takes effect immediately — you're charged the full new-plan price."
     : mode === "downgrade" ? "Downgrade takes effect at the end of your current billing cycle. No refund is issued."
-    : "Unlock more listings, featured slots, and verified badge.";
+    : "KSh 3,000 a month for up to 15 listings live at the same time, about KSh 200 per listing. It also lets you manage your company page.";
 
   async function proceed() {
     if (!chosen) return;
@@ -122,7 +122,7 @@ function Upgrade() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3 max-w-md">
             {filteredPlans.map((t) => (
               <label key={t.id} className={`relative rounded-2xl border-2 p-5 cursor-pointer transition ${selected === t.slug ? "border-primary shadow-glow" : "border-border hover:border-primary/40"} bg-card`}>
                 <input type="radio" name="tier" checked={selected === t.slug} onChange={() => setSelected(t.slug)} className="sr-only" />

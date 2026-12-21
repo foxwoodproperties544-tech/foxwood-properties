@@ -96,6 +96,10 @@ async function applyPurchase(
       await supabaseAdmin.from("properties").update({
         is_featured: true, featured_until: until, featured: true,
       }).eq("id", txn.property_id);
+    } else if (txn.purpose === "upgrade_tier" && txn.tier === "monthly") {
+      // The KSh 3,000 monthly plan: one more month for listings and any company page this person manages.
+      const { error } = await supabaseAdmin.rpc("extend_monthly_plan", { _user: txn.user_id });
+      if (error) console.error("[payments] monthly plan not applied", txn.id, error.message);
     } else if (txn.purpose === "upgrade_tier" && txn.tier) {
       const { data: plan } = await supabaseAdmin
         .from("tier_plans").select("*").eq("slug", txn.tier).maybeSingle();
@@ -205,6 +209,7 @@ async function applyPurchase(
         await supabaseAdmin.from("mpesa_transactions").update({ package_until: expires }).eq("id", txn.id);
         await supabaseAdmin.from("properties").update({
           status: "pending",
+          listing_plan: null,
           featured: pkg?.is_featured ?? false,
           is_featured: pkg?.is_featured ?? false,
           featured_until: pkg?.is_featured ? expires : null,

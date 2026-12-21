@@ -15,7 +15,8 @@ export const isMpesaCode = (s: string) => /^[A-Z][A-Z0-9]{9}$/.test(cleanMpesaCo
 
 /** What a payment is for, in plain words. */
 export function paymentFor(t: { purpose: string; tier?: string | null }): string {
-  if (t.tier === "company_page") return "Company page, 1 month";
+  if (t.tier === "company_page") return "Monthly plan with company page, 1 month";
+  if (t.purpose === "upgrade_tier" && t.tier === "monthly") return "Monthly plan, 1 month";
   const position = positionFromMarker(t.tier);
   if (position) return `${POSITIONS[position].name}, 1 month`;
   if (t.tier === "agent_verification_sub") return "Verified badge, 30 days";

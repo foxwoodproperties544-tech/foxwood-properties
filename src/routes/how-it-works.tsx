@@ -71,7 +71,7 @@ const TRACKS: { key: "buyer" | "renter" | "agent"; label: string; blurb: string;
       { icon: Users2, title: "Create your account", body: "Sign up and complete your agent profile — bio, base town, services, service areas and verified contact details." },
       { icon: BadgeCheck, title: "Get verified", body: "Subscribe to verification to earn the Verified badge, directory placement and stronger buyer trust." },
       { icon: PlusCircle, title: "Add your listing", body: "Upload photos, a video tour, location pin, documents, features and amenities. Drafts can be saved as you go." },
-      { icon: CreditCard, title: "Choose a package", body: "Pick a listing package or subscription and pay by M-Pesa. Founding agents get their first listings free." },
+      { icon: CreditCard, title: "Choose a package", body: "Your first 2 listings are free for 10 days each. After that, pay per listing package, or take the KSh 3,000 monthly plan for up to 15 listings." },
       { icon: ShieldCheck, title: "Admin approval", body: "Our team reviews every listing for accuracy and duplicates before it goes live — usually within one business day." },
       { icon: TrendingUp, title: "Manage leads & close", body: "Every enquiry becomes a lead in your CRM. Assign, follow up, track conversions and monitor traffic insights." },
     ],

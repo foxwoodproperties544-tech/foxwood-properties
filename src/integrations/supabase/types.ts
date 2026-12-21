@@ -1503,6 +1503,25 @@ export type Database = {
         }
         Relationships: []
       }
+      free_listing_uses: {
+        Row: {
+          property_id: string
+          used_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          property_id: string
+          used_at?: string
+          user_id: string
+        }
+        Update: {
+          property_id?: string
+          used_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       health_checks: {
         Row: {
           id: string
@@ -2685,6 +2704,7 @@ export type Database = {
           is_featured: boolean
           last_confirmed_at: string | null
           lat: number | null
+          listing_plan: string | null
           listing_type: string | null
           lng: number | null
           open_house_at: string | null
@@ -2736,6 +2756,7 @@ export type Database = {
           is_featured?: boolean
           last_confirmed_at?: string | null
           lat?: number | null
+          listing_plan?: string | null
           listing_type?: string | null
           lng?: number | null
           open_house_at?: string | null
@@ -2786,6 +2807,7 @@ export type Database = {
           is_featured?: boolean
           last_confirmed_at?: string | null
           lat?: number | null
+          listing_plan?: string | null
           listing_type?: string | null
           lng?: number | null
           open_house_at?: string | null
@@ -4852,6 +4874,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      extend_monthly_plan: { Args: { _user: string }; Returns: string }
       generate_referral_code: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -4873,6 +4896,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      monthly_plan_until: { Args: { _user: string }; Returns: string }
       my_company_pages: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4883,6 +4907,7 @@ export type Database = {
         }[]
       }
       my_company_report: { Args: { _slug: string }; Returns: Json }
+      my_listing_allowance: { Args: Record<PropertyKey, never>; Returns: Json }
       owns_property_image_path: { Args: { _name: string }; Returns: boolean }
       package_slots: {
         Args: { _user: string }
@@ -4958,6 +4983,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      start_listing: { Args: { _property: string }; Returns: string }
       submit_company_claim: {
         Args: {
           _company: string

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,12 +10,18 @@ import { isTillPayment } from "@/lib/till";
 import { getMyPackageSlots, usePackageSlotForListing } from "@/lib/till-payments.functions";
 import { TillPayment, useTillMode } from "@/components/site/TillPayment";
 import { toast } from "sonner";
-import { Check, Loader2, Star, Phone, ShieldCheck, Sparkles } from "lucide-react";
+import { Check, Crown, Loader2, Star, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
+import { MpesaModal } from "@/components/site/MpesaModal";
+import { startTierUpgrade } from "@/lib/payments.functions";
+import {
+  FREE_LISTING_DAYS, MONTHLY_PER_LISTING, MONTHLY_PLAN_LISTINGS, MONTHLY_PLAN_PRICE, MONTHLY_PLAN_SLUG,
+  day, listingAllowanceQuery, packageRange, perListingMonth, startListing, startMessage,
+} from "@/lib/listing-plan";
 
 export const Route = createFileRoute("/_authenticated/dashboard/pay/$id")({
   component: PayForListing,
-  head: () => ({ meta: [{ title: "Choose a package — Foxwood Properties" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Pay for your listing — Foxwood Properties" }, { name: "robots", content: "noindex" }] }),
 });
 
 function Row({ ok, label }: { ok: boolean; label: string }) {
@@ -62,11 +68,30 @@ function PayForListing() {
     finally { setCovering(false); }
   }
 
+  // Free listings left, or a monthly plan with room, send the listing for approval without paying.
+  const qc = useQueryClient();
+  const { data: allowance } = useQuery(listingAllowanceQuery(user?.id));
+  const planRoom = allowance?.planUntil ? allowance.planLimit - allowance.planUsed : 0;
+  const [planPay, setPlanPay] = useState(false);
+  const tierFn = useServerFn(startTierUpgrade);
+  async function useAllowance() {
+    setCovering(true);
+    try {
+      const r = await startListing(id);
+      qc.invalidateQueries({ queryKey: ["listing-allowance"] });
+      if (r === "needs_payment") { toast.error("Nothing left to cover this listing. Please choose a package or the monthly plan."); return; }
+      toast.success(startMessage(r));
+      nav({ to: "/dashboard" });
+    } catch (e: any) { toast.error(e?.message ?? "Could not send this listing"); }
+    finally { setCovering(false); }
+  }
+
   const { data: pkgs, isLoading } = useQuery({
     queryKey: ["active-packages"],
     queryFn: () => listActivePackages(),
   });
 
+  const range = packageRange(pkgs as any);
   const activePkg = pkgs?.find((p: any) => p.id === selected);
 
   async function pay() {
@@ -116,7 +141,7 @@ function PayForListing() {
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary bg-primary-soft rounded-full px-3 py-1">
             <Sparkles className="h-3.5 w-3.5" /> Publish your listing
           </div>
-          <h1 className="text-3xl font-bold mt-2">Choose a listing package</h1>
+          <h1 className="text-3xl font-bold mt-2">Choose how to pay for this listing</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {prop?.title ? <>For <span className="font-medium text-foreground">{prop.title}</span>. </> : null}
             Payment unlocks admin review — once approved your property goes live.
@@ -124,6 +149,53 @@ function PayForListing() {
         </div>
         <Link to="/dashboard" className="btn-ghost text-sm self-start">Save & do this later</Link>
       </div>
+
+      {(planRoom > 0 || (allowance?.freeLeft ?? 0) > 0) && (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-soft p-5">
+          <div>
+            <p className="font-bold">{planRoom > 0 ? `Your monthly plan has room for ${planRoom} more ${planRoom === 1 ? "listing" : "listings"}` : `You have ${allowance!.freeLeft} free ${allowance!.freeLeft === 1 ? "listing" : "listings"} left`}</p>
+            <p className="text-sm text-muted-foreground">{planRoom > 0 ? `Plan paid until ${day(allowance!.planUntil!)}.` : `Free listings stay live for ${FREE_LISTING_DAYS} days after approval.`} Nothing to pay.</p>
+          </div>
+          <button type="button" disabled={covering} onClick={useAllowance} className="btn-primary btn-primary-hover disabled:opacity-60">{covering && <Loader2 className="h-4 w-4 animate-spin" />} Use it for this property</button>
+        </div>
+      )}
+
+      {!allowance?.planUntil && (
+        <div className="mt-6 rounded-2xl border-2 border-primary bg-card p-5 md:p-6 shadow-lg">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="text-[10px] uppercase font-bold text-primary bg-primary-soft px-2 py-0.5 rounded-full">Best value</span>
+              <h2 className="mt-2 text-xl font-bold flex items-center gap-2"><Crown className="h-5 w-5 text-primary" /> Monthly plan</h2>
+              <p className="mt-1 text-3xl font-black">KSh {MONTHLY_PLAN_PRICE.toLocaleString()}<span className="text-sm font-medium text-muted-foreground"> / month</span></p>
+              <p className="mt-1 text-sm text-muted-foreground">Up to {MONTHLY_PLAN_LISTINGS} listings live at the same time, for as long as you pay each month. Also lets you manage your company page.</p>
+            </div>
+            <div className="rounded-xl bg-primary-soft px-4 py-3 text-center">
+              <p className="text-xs text-muted-foreground">Per listing</p>
+              <p className="text-2xl font-black text-primary">KSh {MONTHLY_PER_LISTING}</p>
+              <p className="text-xs text-muted-foreground">a month</p>
+            </div>
+          </div>
+          {range && (
+            <p className="mt-3 text-sm">
+              With packages, one listing for a month costs KSh {range.min.toLocaleString()} to KSh {range.max.toLocaleString()}.
+              {" "}{MONTHLY_PLAN_LISTINGS} listings with the cheapest package would cost about KSh {(range.min * MONTHLY_PLAN_LISTINGS).toLocaleString()} a month.
+            </p>
+          )}
+          <button type="button" onClick={() => setPlanPay(true)} className="mt-4 btn-primary btn-primary-hover"><Crown className="h-4 w-4" /> Get the monthly plan</button>
+          <p className="mt-2 text-xs text-muted-foreground">After we confirm your payment, come back here and press “Use it for this property”.</p>
+        </div>
+      )}
+
+      <MpesaModal
+        open={planPay}
+        onClose={() => setPlanPay(false)}
+        title="Monthly plan, 1 month"
+        amountKes={MONTHLY_PLAN_PRICE}
+        initiate={async (phone) => tierFn({ data: { tier: MONTHLY_PLAN_SLUG, phone } })}
+        onSuccess={() => { setPlanPay(false); qc.invalidateQueries({ queryKey: ["listing-allowance"] }); }}
+      />
+
+      {slots.length > 0 || pkgs?.length ? <h2 className="mt-10 text-lg font-bold">Or pay for this listing with a package</h2> : null}
 
       {slots.map((s) => (
         <div key={s.txnId} className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary-soft p-5">
@@ -153,7 +225,7 @@ function PayForListing() {
               <div className="mt-2 text-3xl font-black">
                 {Number(p.price) === 0 ? "Free" : `KSh ${Number(p.price).toLocaleString()}`}
               </div>
-              <div className="text-xs text-muted-foreground">{p.duration_days} days</div>
+              <div className="text-xs text-muted-foreground">{p.duration_days} days · about KSh {perListingMonth(p).toLocaleString()} per listing a month</div>
               {p.description && <p className="text-xs text-muted-foreground mt-3">{p.description}</p>}
               <div className="mt-4 space-y-1.5">
                 <Row ok={true} label={`${p.max_listings} listing${p.max_listings > 1 ? "s" : ""}`} />
