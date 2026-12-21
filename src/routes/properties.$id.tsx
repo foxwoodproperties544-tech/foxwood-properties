@@ -91,21 +91,7 @@ export const Route = createFileRoute("/properties/$id")({
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [
-        { type: "application/ld+json", children: JSON.stringify({
-          "@context": "https://schema.org", "@type": "Product",
-          name: p.title, description: desc, image: p.images ?? [p.image],
-          category: `${p.category} — ${p.type}`,
-          offers: { "@type": "Offer", price: p.price, priceCurrency: "KES", availability: "https://schema.org/InStock", url },
-          brand: { "@type": "Organization", name: "Foxwood Properties" },
-          additionalProperty: [
-            loaderData.verificationScore
-              ? { "@type": "PropertyValue", name: "Foxwood Verification Score", value: loaderData.verificationScore, maxValue: 100, unitText: "percent" }
-              : null,
-            loaderData.investmentScore != null
-              ? { "@type": "PropertyValue", name: "Foxwood Investment Score", value: loaderData.investmentScore, maxValue: 10 }
-              : null,
-          ].filter(Boolean),
-        }) },
+        // A property for sale is not a shop product, so only RealEstateListing markup is used (Google flagged Product markup here).
         { type: "application/ld+json", children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "RealEstateListing",
