@@ -1,6 +1,8 @@
 import { createFileRoute, useParams, useNavigate, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useRoles } from "@/hooks/use-role";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { FEATURED_PLANS } from "@/lib/pricing";
@@ -16,9 +18,22 @@ export const Route = createFileRoute("/_authenticated/dashboard/feature/$id")({
 function FeatureListing() {
   const { id } = useParams({ from: "/_authenticated/dashboard/feature/$id" });
   const nav = useNavigate();
-  const [selected, setSelected] = useState(FEATURED_PLANS[1]);
+  const [selected, setSelected] = useState(FEATURED_PLANS[0]);
   const [pay, setPay] = useState(false);
   const startFn = useServerFn(startFeaturedPayment);
+  const { isAdmin } = useRoles();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  // Admins feature any listing free of charge, with no end date.
+  async function adminFeature(on: boolean) {
+    setBusy(true);
+    const { error } = await supabase.from("properties").update({ is_featured: on, featured: on, featured_until: null }).eq("id", id);
+    setBusy(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success(on ? "Listing featured. It stays featured until you remove it." : "Listing is no longer featured.");
+    qc.invalidateQueries({ queryKey: ["prop-min", id] });
+    qc.invalidateQueries({ queryKey: ["my-properties"] });
+  }
 
   const { data: prop } = useQuery({
     queryKey: ["prop-min", id],
@@ -39,6 +54,18 @@ function FeatureListing() {
           <p className="text-sm text-primary mt-2">Foxwood is already featuring this listing at no charge.</p>
         )}
       </div>
+
+      {isAdmin && (
+        <div className="mt-6 rounded-2xl border border-primary/30 bg-primary-soft p-5">
+          <p className="font-semibold">Admin: feature this listing free</p>
+          <p className="text-sm text-muted-foreground">No payment needed. It stays featured until you remove it.</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {!prop?.is_featured || prop.featured_until
+              ? <button type="button" disabled={busy} onClick={() => adminFeature(true)} className="btn-primary btn-primary-hover disabled:opacity-60"><Star className="h-4 w-4" /> Feature free</button>
+              : <button type="button" disabled={busy} onClick={() => adminFeature(false)} className="btn-ghost disabled:opacity-60">Remove featured</button>}
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-3 sm:max-w-sm">
         {FEATURED_PLANS.map((p) => (
