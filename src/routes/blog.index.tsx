@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import heroBlog from "@/assets/hero-blog.jpg";
 import blogPlaceholder from "@/assets/blog-placeholder.jpg";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/blog/")({
       { name: "twitter:image", content: OG_IMAGE },
     ],
   }),
-  errorComponent: () => <div className="container-page py-24 text-center"><h1 className="text-2xl font-bold">Couldn't load blog</h1></div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   notFoundComponent: () => <div className="container-page py-24 text-center">Not found.</div>,
   component: Blog,
 });

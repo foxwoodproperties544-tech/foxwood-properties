@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchPropertiesByOwner } from "@/lib/properties";
 import { PropertyCard } from "@/components/site/PropertyCard";
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/agents/$id")({
         ]
       : [{ title: "Agent not found" }, { name: "robots", content: "noindex" }],
   }),
-  errorComponent: () => <div className="container-page py-24 text-center"><h1 className="text-2xl font-bold">Something went wrong</h1></div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   notFoundComponent: () => (
     <div className="container-page py-24 text-center">
       <h1 className="text-2xl font-bold">Agent not found</h1>

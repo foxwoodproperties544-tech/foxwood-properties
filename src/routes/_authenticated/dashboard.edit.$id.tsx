@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link, notFound } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PhotoGrid } from "@/components/listings/PhotoGrid";
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/dashboard/edit/$id")({
       <Link to="/dashboard" className="btn-primary btn-primary-hover mt-6 inline-flex">Back to dashboard</Link>
     </div>
   ),
-  errorComponent: () => <div className="container-page py-20 text-center"><h1 className="text-2xl font-bold">Something went wrong</h1></div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   component: EditListing,
 });
 

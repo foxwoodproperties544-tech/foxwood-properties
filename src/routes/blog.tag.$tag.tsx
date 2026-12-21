@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import heroBlog from "@/assets/hero-blog.jpg";
 import blogPlaceholder from "@/assets/blog-placeholder.jpg";
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/blog/tag/$tag")({
       ],
     };
   },
-  errorComponent: () => <div className="container-page py-24 text-center"><h1 className="text-2xl font-bold">Couldn't load tag</h1></div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   notFoundComponent: () => <div className="container-page py-24 text-center">Tag not found.</div>,
   component: TagPage,
 });

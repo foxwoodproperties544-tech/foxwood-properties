@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/faq")({
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/faq` }],
   }),
-  errorComponent: () => <div className="container-page py-24 text-center">Couldn't load FAQs.</div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   notFoundComponent: () => <div className="container-page py-24 text-center">Not found.</div>,
   component: FAQPage,
 });

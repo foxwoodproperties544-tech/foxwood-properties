@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PageError, isStaleVersionError } from "@/components/site/PageError";
 import {
   Outlet,
   Link,
@@ -40,22 +41,9 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
-  return (
-    <div className="flex min-h-[70vh] items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something went wrong. You can try refreshing.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="btn-primary btn-primary-hover">Try again</button>
-          <a href="/" className="btn-ghost">Go home</a>
-        </div>
-      </div>
-    </div>
-  );
+function ErrorComponent({ error }: { error: unknown; reset: () => void }) {
+  useEffect(() => { if (!isStaleVersionError(error)) reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
+  return <PageError error={error} />;
 }
 
 const LazyErrorComponent = lazy(() => Promise.resolve({ default: ErrorComponent }));
@@ -153,6 +141,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // After an update, an open tab may ask for files that no longer exist: reload once to get the new version.
+  useEffect(() => {
+    const onStale = (e: Event) => {
+      e.preventDefault();
+      try { if (sessionStorage.getItem("fw-reloaded-for-update") === location.pathname) return; sessionStorage.setItem("fw-reloaded-for-update", location.pathname); } catch { /* reload anyway */ }
+      location.reload();
+    };
+    window.addEventListener("vite:preloadError", onStale);
+    return () => window.removeEventListener("vite:preloadError", onStale);
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>

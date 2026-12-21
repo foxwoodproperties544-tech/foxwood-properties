@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { PageError } from "@/components/site/PageError";
 import { useEffect, useState } from "react";
 import { getPostBySlug, listRelated, listRecentPosts, listPopularPosts, listCategoriesWithCounts, listAllTags, getAuthor } from "@/lib/blog";
 import { fetchPublishedProperties } from "@/lib/properties";
@@ -102,7 +103,7 @@ export const Route = createFileRoute("/blog/$slug")({
       ],
     };
   },
-  errorComponent: () => <div className="container-page py-24 text-center"><h1 className="text-2xl font-bold">Couldn't load post</h1></div>,
+  errorComponent: ({ error }) => <PageError error={error} />,
   pendingComponent: BlogPostSkeleton,
   pendingMs: 200,
   pendingMinMs: 400,
