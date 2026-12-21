@@ -37,7 +37,7 @@ export const Route = createFileRoute("/market-reports")({
       { property: "og:title", content: "Kenya Property Market Reports | Foxwood Properties" },
       {
         property: "og:description",
-        content: "Median prices, supply and days on market for property across Kenya, updated daily.",
+        content: "Median prices, supply and days on market for property across Kenya, updated every hour.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,7 +89,7 @@ function MarketReportsPage() {
         <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Market intelligence</p>
         <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">Kenya property market reports</h1>
         <p className="mt-2 text-muted-foreground">
-          Median asking prices, supply and time on market across counties and towns — recalculated every day from live
+          Median asking prices, supply and time on market across counties and towns — recalculated every hour from live
           Foxwood listings.
         </p>
       </header>
