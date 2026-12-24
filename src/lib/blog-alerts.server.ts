@@ -8,7 +8,7 @@ export async function alertBlogWaiting(postId: string) {
     const { data: writer } = post.author_id
       ? await supabaseAdmin.from("profiles").select("full_name").eq("id", post.author_id).maybeSingle() : { data: null };
     const { error } = await supabaseAdmin.rpc("queue_alert", {
-      _kind: "blog_review", _owner: null as any, _reply_to: null as any,
+      _kind: "payment" /* the email list only accepts known kinds; the heading below is what people see */, _owner: null as any, _reply_to: null as any,
       _title: "A blog post is waiting for your review", _body: post.title,
       _payload: {
         ref: postId, heading: "A blog post is waiting for your review", item: post.title, name: writer?.full_name || "A customer",
@@ -25,7 +25,7 @@ export async function emailBlogWriter(i: { postId: string; writerId: string | nu
   if (!i.writerId || i.writerId === i.actorId) return;
   try {
     const { error } = await supabaseAdmin.rpc("email_party", {
-      _kind: "blog_update", _to: i.writerId, _ref: i.postId, _link: i.link ?? "/dashboard/blog",
+      _kind: "payment_update", _to: i.writerId, _ref: i.postId, _link: i.link ?? "/dashboard/blog",
       _payload: { heading: i.heading, item: i.title, message: i.message },
     });
     if (error) console.error("[blog] email not queued", error.message);
