@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { renderMarkdown } from "@/lib/markdown";
-import { blogSlug, seoChecks, youtubeId } from "@/lib/blog-seo";
-import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine, CheckCircle2, Circle } from "lucide-react";
+import { blogSlug, overallLight, readabilityChecks, seoChecks, youtubeId, type Light, type SeoCheck } from "@/lib/blog-seo";
+import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine } from "lucide-react";
 
 export type BlogValue = {
   title: string;
@@ -86,8 +86,10 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
   const label = "text-sm font-semibold";
   const hint = "mt-1 text-xs text-muted-foreground";
   const optional = <span className="font-normal text-muted-foreground">(optional)</span>;
-  const checks = seoChecks(initial);
-  const done = checks.filter((c) => c.ok).length;
+  // Typing stays smooth: the checks catch up a moment later on long articles.
+  const settled = useDeferredValue(initial);
+  const seo = useMemo(() => seoChecks(settled), [settled]);
+  const readability = useMemo(() => readabilityChecks(settled.content), [settled.content]);
   const topics = !initial.category || TOPICS.some(([v]) => v === initial.category)
     ? TOPICS : [...TOPICS, [initial.category, initial.category] as [string, string]];
   return (
@@ -218,24 +220,8 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
         </p>
       </div>
 
-      <section className="rounded-xl border border-border bg-card p-5" aria-label="SEO check">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">SEO check</h2>
-          <span className="text-sm font-semibold text-muted-foreground">{done} of {checks.length} done</span>
-        </div>
-        <p className={hint}>These help Google understand the article. You can publish without all of them.</p>
-        <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {checks.map((c) => (
-            <li key={c.tip} className="flex items-start gap-2 text-sm">
-              {c.ok
-                ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-label="Done" />
-                : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-label="To do" />}
-              <span><span className="font-medium">{c.label}</span>
-                {!c.ok && <span className="block text-xs text-muted-foreground">{c.tip}</span>}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <CheckPanel title="SEO check" note="These help people find the article on Google. You can publish without all of them." checks={seo} />
+      <CheckPanel title="Readability check" note="These help visitors read the article easily." checks={readability} />
 
       <div>
         <label className={label}>Cover photo</label>
@@ -289,5 +275,43 @@ function ToolbarBtn({ onClick, icon: Icon, label }: { onClick: () => void; icon:
       className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted">
       <Icon className="h-4 w-4" /> {label}
     </button>
+  );
+}
+
+const LIGHTS: Record<Light, { dot: string; heading: string; overall: string }> = {
+  bad: { dot: "bg-red-600", heading: "Problems", overall: "Needs work" },
+  ok: { dot: "bg-amber-500", heading: "Can be better", overall: "OK" },
+  good: { dot: "bg-green-600", heading: "Good", overall: "Good" },
+};
+
+function CheckPanel({ title, note, checks }: { title: string; note: string; checks: SeoCheck[] }) {
+  const overall = LIGHTS[overallLight(checks)];
+  return (
+    <section className="rounded-xl border border-border bg-card p-5" aria-label={title}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold">{title}</h2>
+        <span className="inline-flex items-center gap-2 text-sm font-semibold">
+          <span className={`h-3 w-3 rounded-full ${overall.dot}`} aria-hidden="true" /> {overall.overall}
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">{note}</p>
+      {(["bad", "ok", "good"] as const).map((light) => {
+        const group = checks.filter((c) => c.light === light);
+        if (!group.length) return null;
+        return (
+          <div key={light} className="mt-4">
+            <h3 className="text-sm font-bold">{LIGHTS[light].heading} ({group.length})</h3>
+            <ul className="mt-2 grid gap-x-6 gap-y-2 md:grid-cols-2">
+              {group.map((c) => (
+                <li key={c.label} className="flex items-start gap-2.5 text-sm">
+                  <span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${LIGHTS[light].dot}`} aria-hidden="true" />
+                  <span><span className="font-semibold">{c.label}:</span> <span className="text-muted-foreground">{c.tip}</span></span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </section>
   );
 }

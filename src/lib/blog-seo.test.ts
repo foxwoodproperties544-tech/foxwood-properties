@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { readingMinutes, seoChecks, wordCount, youtubeId } from "./blog-seo";
+import { overallLight, readabilityChecks, readingMinutes, seoChecks, wordCount, youtubeId } from "./blog-seo";
 
 const base = { title: "", keyphrase: "", slug: "", excerpt: "", content: "", cover_image: "", seo_title: "", seo_description: "" };
-const ok = (v: Partial<typeof base>, label: string) => seoChecks({ ...base, ...v }).find((c) => c.label.startsWith(label))?.ok;
+const seo = (v: Partial<typeof base>, label: string) => seoChecks({ ...base, ...v }).find((c) => c.label === label)?.light;
+const read = (md: string, label: string) => readabilityChecks(md).find((c) => c.label === label)?.light;
+const filler = (n: number) => "word ".repeat(n).trim() + ".";
 
 describe("blog seo", () => {
   it("counts only words readers see", () => {
@@ -10,16 +12,57 @@ describe("blog seo", () => {
     expect(wordCount("")).toBe(0);
     expect(readingMinutes("word ".repeat(1000))).toBe(5);
   });
-  it("matches whole keyphrases and uses it for a blank address", () => {
-    const v = { keyphrase: "Plots in Katani", title: "Plots in Katani: a buyer's guide", content: "Plots in Katani are popular.\n\n## Why plots in Katani\n" };
-    for (const l of ["Keyphrase in the title", "Keyphrase in the web", "Keyphrase near", "Keyphrase in a heading"]) expect(ok(v, l)).toBe(true);
-    expect(ok({ keyphrase: "land", title: "Landlords guide" }, "Keyphrase in the title")).toBe(false);
+  it("needs a keyphrase", () => expect(seo({}, "Keyphrase length")).toBe("bad"));
+  it("grades the title", () => {
+    const k = { keyphrase: "plots in Katani" };
+    expect(seo({ ...k, title: "Plots in Katani: a guide" }, "Keyphrase in title")).toBe("good");
+    expect(seo({ ...k, title: "The plots in Katani guide" }, "Keyphrase in title")).toBe("good");
+    expect(seo({ ...k, title: "Buying plots in Katani" }, "Keyphrase in title")).toBe("ok");
+    expect(seo({ ...k, title: "Katani: plots to buy" }, "Keyphrase in title")).toBe("ok");
+    expect(seo({ ...k, title: "Land in Katani" }, "Keyphrase in title")).toBe("bad");
+    expect(seo({ keyphrase: "land", title: "Landlords guide" }, "Keyphrase in title")).toBe("bad");
   });
-  it("skips keyphrase checks without one", () => expect(ok({}, "Keyphrase in the title")).toBeUndefined());
-  it("tells links from photos and flags file names", () => {
-    expect(ok({ content: "[x](/properties)" }, "Link to")).toBe(true);
-    expect(ok({ content: "![x](/a.png)" }, "Link to")).toBe(false);
-    expect(ok({ content: "![IMG_1.jpg](/a.jpg)" }, "Photos")).toBe(false);
+  it("grades the introduction and accepts plurals", () => {
+    const k = { keyphrase: "plot in Katani" };
+    expect(seo({ ...k, content: "## Hello\n\nPlots in Katani are popular." }, "Keyphrase in introduction")).toBe("good");
+    expect(seo({ ...k, content: "Plots sell fast. Katani is growing." }, "Keyphrase in introduction")).toBe("ok");
+    expect(seo({ ...k, content: "Hello there.\n\nPlots in Katani." }, "Keyphrase in introduction")).toBe("bad");
+  });
+  it("grades density", () => {
+    const d = (times: number, rest: number) => seo({ keyphrase: "katani", content: `${"Katani. ".repeat(times)}${filler(rest)}` }, "Keyphrase density");
+    expect(d(1, 399)).toBe("bad"); expect(d(4, 396)).toBe("good"); expect(d(20, 380)).toBe("bad"); expect(d(1, 50)).toBe("good");
+  });
+  it("grades headings, summary, length and width", () => {
+    const k = { keyphrase: "katani" };
+    expect(seo({ ...k, content: "## Katani\n\na\n\n## Roads\n\nb" }, "Keyphrase in headings")).toBe("good");
+    expect(seo({ ...k, content: "## Katani\n\na\n\n## Katani roads\n\nb" }, "Keyphrase in headings")).toBe("bad");
+    expect([120, 121, 156, 157].map((x) => seo({ excerpt: "x".repeat(x) }, "Summary length"))).toEqual(["ok", "good", "good", "ok"]);
+    expect([249, 250, 299, 300].map((x) => seo({ content: filler(x) }, "Text length"))).toEqual(["bad", "ok", "ok", "good"]);
+    expect(seo({ title: "x".repeat(90) }, "Title width")).toBe("bad");
+  });
+  it("tells links and photos apart", () => {
+    const c = { keyphrase: "katani", content: "[Katani](/properties) [law](https://ardhi.go.ke) ![Katani plot](/a.png)" };
+    expect(seo(c, "Internal links")).toBe("good"); expect(seo(c, "Outbound links")).toBe("good");
+    expect(seo(c, "Competing links")).toBe("bad"); expect(seo(c, "Keyphrase in photo descriptions")).toBe("good");
+    const cover = { keyphrase: "katani", title: "Katani", cover_image: "/c.jpg" };
+    expect(seo(cover, "Photos")).toBe("good"); expect(seo(cover, "Keyphrase in photo descriptions")).toBe("bad");
+    expect(seo({ content: "![x](/a.png)" }, "Internal links")).toBe("bad");
+    expect(seo({ content: "![IMG_1.jpg](/a.jpg)" }, "Photo descriptions")).toBe("ok");
+    expect(seo({ content: "[x](https://notfoxwoodproperties.co.ke/)" }, "Internal links")).toBe("bad");
+  });
+  it("grades readability", () => {
+    expect(readabilityChecks("Hi")).toHaveLength(1);
+    expect(read(filler(301), "Subheading distribution")).toBe("bad");
+    expect(read(`${filler(280)}\n\n## Next\n\n${filler(320)}`, "Subheading distribution")).toBe("ok");
+    expect(read(filler(151), "Paragraph length")).toBe("ok");
+    expect(read("We buy land in Kenya today. We sell land in Kenya too. We build homes for families.", "Sentence beginnings")).toBe("bad");
+    expect(read("The plot was sold by our team in Nairobi. The house was built in Karen last year.", "Passive voice")).toBe("bad");
+    expect(read("Our team sold the plot in Nairobi. The road is very good and the red soil is rich.", "Passive voice")).toBe("good");
+    expect(read("The price is KSh. 500 for Dr. Mutua and Engr. Kennedy in the big office today.", "Sentence beginnings")).toBe("good");
+  });
+  it("gives one light for a group", () => {
+    expect(overallLight([{ light: "good", label: "", tip: "" }])).toBe("good");
+    expect(overallLight([{ light: "bad", label: "", tip: "" }])).toBe("bad");
   });
   it("reads YouTube links", () => {
     expect(youtubeId("https://youtu.be/dQw4w9WgXcQ?t=1")).toBe("dQw4w9WgXcQ");
