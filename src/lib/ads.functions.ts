@@ -232,7 +232,7 @@ export const adminApproveCampaign = createServerFn({ method: "POST" })
       admin_notes: null,
     }).eq("id", data.id);
     if (error) throw error;
-    await context.supabase.from("notifications").insert({
+    await (await import("@/integrations/supabase/client.server")).supabaseAdmin.from("notifications").insert({
       user_id: c.owner_id,
       type: "ad_approved",
       title: "Your ad is live",
@@ -262,7 +262,7 @@ export const adminRejectCampaign = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw error;
     if (c) {
-      await context.supabase.from("notifications").insert({
+      await (await import("@/integrations/supabase/client.server")).supabaseAdmin.from("notifications").insert({
         user_id: c.owner_id,
         type: "ad_rejected",
         title: "Ad rejected",

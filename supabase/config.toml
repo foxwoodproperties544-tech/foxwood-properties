@@ -3,3 +3,7 @@ project_id = "gtmcxqdasrntpwxiamis"
 # Takes no input and only sends what is already queued.
 [functions.send-alerts]
 verify_jwt = false
+
+# Takes no input and only sends what is already queued.
+[functions.send-push]
+verify_jwt = false

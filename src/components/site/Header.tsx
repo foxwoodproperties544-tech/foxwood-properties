@@ -1,3 +1,4 @@
+import { unlinkPush } from "@/lib/push";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Logo } from "./Logo";
 import { useEffect, useRef, useState } from "react";
@@ -166,6 +167,7 @@ export function Header() {
   async function signOut() {
     await qc.cancelQueries();
     qc.clear();
+    await unlinkPush();
     await supabase.auth.signOut();
     toast.success("Signed out");
     navigate({ to: "/auth", replace: true });

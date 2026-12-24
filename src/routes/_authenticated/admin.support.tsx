@@ -169,15 +169,7 @@ function TicketsPanel() {
     setSaving(false);
     if (error) { toast.error(error.message); return; }
 
-    // Notify the ticket author
-    await supabase.from("notifications").insert({
-      user_id: active.user_id,
-      type: `support_${newStatus}`,
-      title: `Support: ${newStatus.replace("_", " ")}`,
-      body: reply.trim() ? `Foxwood support replied to "${active.subject}"` : `Your ticket "${active.subject}" is ${newStatus.replace("_", " ")}.`,
-      link: "/help-center",
-    });
-
+    // The database tells the person who asked, on the website and on their devices.
     toast.success("Ticket updated");
     setActive(null);
     load();
@@ -347,10 +339,6 @@ function ChatsPanel({ adminUserId }: { adminUserId: string }) {
       session_id: active.id, sender_id: adminUserId, sender_role: "admin", body,
     });
     if (error) { toast.error(error.message); setText(body); }
-    // Notify the customer
-    await supabase.from("notifications").insert({
-      user_id: active.user_id, type: "chat_reply", title: "Foxwood support replied", body,
-    });
     setSending(false);
   };
 

@@ -31,6 +31,15 @@ export function LiveChatWidget() {
   const [loading, setLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  // A "Foxwood replied" notification opens the chat directly.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("chat") !== "open") return;
+    setOpen(true);
+    url.searchParams.delete("chat");
+    window.history.replaceState(window.history.state, "", url);
+  }, []);
+
   // Availability polling (every 60s)
   useEffect(() => {
     let cancelled = false;

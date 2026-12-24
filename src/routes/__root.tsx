@@ -19,6 +19,7 @@ import { InstallAppBanner } from "../components/site/InstallAppBanner";
 import { FloatingWhatsApp } from "../components/site/FloatingWhatsApp";
 import { MobileTabBar } from "../components/site/MobileTabBar";
 
+import { PushKeeper } from "../components/site/PushNotifications";
 import { LiveChatWidget } from "../components/site/LiveChatWidget";
 import { TosAcceptBanner } from "../components/site/TosAcceptBanner";
 import { VisitCounter } from "../components/site/VisitCounter";
@@ -161,6 +162,7 @@ function RootComponent() {
           <Footer />
           <CookieBanner />
           <InstallAppBanner />
+          <PushKeeper />
           <FloatingWhatsApp />
           <LiveChatWidget />
           <MobileTabBar />

@@ -1,3 +1,4 @@
+import { PushSettings } from "@/components/site/PushNotifications";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -202,6 +203,7 @@ function Account() {
               <button onClick={() => markAllRead.mutate()} className="text-xs text-primary font-semibold">Mark all read</button>
             )}
           </div>
+          <PushSettings />
           {notifs.isLoading ? (
             <p className="text-sm text-muted-foreground">Loading…</p>
           ) : (notifs.data?.length ?? 0) === 0 ? (
@@ -210,7 +212,9 @@ function Account() {
             <ul className="space-y-3">
               {notifs.data!.map((n: any) => (
                 <li key={n.id} className={`text-sm border-l-2 pl-3 ${n.read ? "border-border" : "border-secondary"}`}>
-                  <div className="font-medium">{n.title}</div>
+                  {n.link?.startsWith("/")
+                    ? <a href={n.link} onClick={() => { if (!n.read) void supabase.from("notifications").update({ read: true }).eq("id", n.id).then(() => {}); }} className="font-medium text-primary hover:underline">{n.title}</a>
+                    : <div className="font-medium">{n.title}</div>}
                   {n.body && <div className="text-xs text-muted-foreground mt-0.5">{n.body}</div>}
                   <div className="text-[10px] text-muted-foreground mt-1">{new Date(n.created_at).toLocaleString()}</div>
                 </li>

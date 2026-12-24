@@ -1,6 +1,8 @@
+import { PushInvite } from "@/components/site/PushNotifications";
+import { isInstalledApp, unlinkPush } from "@/lib/push";
 import { foxwoodWhatsappLink } from "@/lib/whatsapp";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import { supabase } from "@/integrations/supabase/client";
@@ -135,6 +137,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const sections = useNav();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  // Inside the installed app the invitation floats on every page instead.
+  const [inApp, setInApp] = useState(true);
+  useEffect(() => setInApp(isInstalledApp()), []);
 
   const roleLabel = isAdmin ? "Admin" : isAgent ? "Agent" : "Customer";
 
@@ -148,7 +153,15 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     refetchInterval: 60_000,
   });
 
+  // The number on the app icon follows the bell.
+  useEffect(() => {
+    if (unread === undefined) return;
+    const nav = navigator as { setAppBadge?: (n: number) => Promise<void> };
+    nav.setAppBadge?.(unread).catch(() => {});
+  }, [unread]);
+
   async function signOut() {
+    await unlinkPush();
     await supabase.auth.signOut();
     toast.success("Signed out");
     window.location.href = "/";
@@ -250,7 +263,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <div className="p-4 lg:p-6">{children}</div>
+          <div className="p-4 lg:p-6">{!inApp && <PushInvite />}{children}</div>
         </div>
       </div>
     </div>

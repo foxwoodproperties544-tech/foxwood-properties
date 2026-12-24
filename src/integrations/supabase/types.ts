@@ -4974,6 +4974,10 @@ export type Database = {
           total: number
         }[]
       }
+      push_public_key: { Args: never; Returns: string }
+      remove_push_subscription: { Args: { _endpoint: string }; Returns: undefined }
+      save_push_subscription: { Args: { _auth: string; _device: string; _endpoint: string; _p256dh: string }; Returns: undefined }
+      send_test_notification: { Args: never; Returns: undefined }
       queue_alert: {
         Args: {
           _admins?: boolean
