@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { overallLight, readabilityChecks, readingMinutes, seoChecks, wordCount, youtubeId } from "./blog-seo";
 
-const base = { title: "", keyphrase: "", slug: "", excerpt: "", content: "", cover_image: "", seo_title: "", seo_description: "" };
+const base = { title: "", keyphrase: "", slug: "", excerpt: "", content: "", cover_image: "", cover_alt: "", seo_title: "", seo_description: "" };
 const seo = (v: Partial<typeof base>, label: string) => seoChecks({ ...base, ...v }).find((c) => c.label === label)?.light;
 const read = (md: string, label: string) => readabilityChecks(md).find((c) => c.label === label)?.light;
 const filler = (n: number) => "word ".repeat(n).trim() + ".";
@@ -46,6 +46,7 @@ describe("blog seo", () => {
     expect(seo(c, "Competing links")).toBe("bad"); expect(seo(c, "Keyphrase in photo descriptions")).toBe("good");
     const cover = { keyphrase: "katani", title: "Katani", cover_image: "/c.jpg" };
     expect(seo(cover, "Photos")).toBe("good"); expect(seo(cover, "Keyphrase in photo descriptions")).toBe("good");
+    expect(seo({ ...cover, cover_alt: "A red gate" }, "Keyphrase in photo descriptions")).toBe("ok");
     expect(seo({ content: "![x](/a.png)" }, "Internal links")).toBe("bad");
     expect(seo({ content: "![IMG_1.jpg](/a.jpg)" }, "Photo descriptions")).toBe("ok");
     expect(seo({ content: "[x](https://notfoxwoodproperties.co.ke/)" }, "Internal links")).toBe("bad");

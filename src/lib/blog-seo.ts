@@ -4,7 +4,7 @@
  */
 export type SeoInput = {
   title: string; keyphrase: string; slug: string; excerpt: string; content: string;
-  cover_image: string; seo_title: string; seo_description: string;
+  cover_image: string; cover_alt: string; seo_title: string; seo_description: string;
 };
 export type Light = "good" | "ok" | "bad";
 export type SeoCheck = { light: Light; label: string; tip: string };
@@ -203,8 +203,8 @@ export function seoChecks(v: SeoInput): SeoCheck[] {
   else add("bad", "Outbound links", "Link to a useful page on another website, such as a government site.");
 
   // Images
-  // The website describes the cover photo with the post title.
-  const alts = [...photos, ...(v.cover_image ? [v.title] : [])];
+  // Without its own description, the cover photo is described by the post title.
+  const alts = [...photos, ...(v.cover_image ? [v.cover_alt.trim() || v.title] : [])];
   if (alts.length) add("good", "Photos", plural(alts.length, "photo") + ".");
   else add("bad", "Photos", "Add a photo.");
   if (!alts.length) add("bad", "Keyphrase in photo descriptions", "Add a photo and describe it using the keyphrase.");

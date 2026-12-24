@@ -36,6 +36,7 @@ const draftSchema = z.object({
   category: z.string().min(2).max(60).default("guides"),
   tags: z.array(z.string().max(40)).max(20).default([]),
   cover_image: z.string().max(1000).regex(/^(https?:\/\/|\/(?!\/))\S+$/, "The cover photo address is not valid").optional().nullable(),
+  cover_alt: z.string().max(200).optional().nullable(),
   seo_title: z.string().max(120).optional().nullable(),
   seo_description: z.string().max(300).optional().nullable(),
   reading_minutes: z.coerce.number().int().min(1).max(120).default(5),
@@ -151,6 +152,7 @@ export const saveBlogDraft = createServerFn({ method: "POST" })
       category: data.category,
       tags: data.tags,
       cover_image: data.cover_image?.trim() || null,
+      cover_alt: data.cover_alt?.trim() || null,
       seo_title: data.seo_title?.trim() || null,
       seo_description: data.seo_description?.trim() || null,
       reading_minutes: data.reading_minutes,
@@ -167,6 +169,48 @@ export const saveBlogDraft = createServerFn({ method: "POST" })
       postId = inserted.id;
     }
     return { id: postId, slug };
+  });
+
+/** Admin: every post on the website, newest first. */
+export const adminListAllBlogPosts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data, error } = await context.supabase
+      .from("blog_posts")
+      .select("id, slug, title, status, category, published_at, expires_at, created_at, package_id")
+      .limit(1000);
+    if (error) throw error;
+    const when = (p: { published_at: string | null; created_at: string }) => new Date(p.published_at ?? p.created_at).getTime();
+    return (data ?? []).sort((a, b) => when(b) - when(a));
+  });
+
+/** Admin: show a post on the website or hide it. */
+export const adminSetBlogStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), status: z.enum(["published", "draft"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: old, error: readError } = await context.supabase
+      .from("blog_posts").select("published_at, expires_at").eq("id", data.id).maybeSingle();
+    if (readError) throw readError;
+    if (!old) throw new Error("Post not found");
+    const now = new Date().toISOString();
+    const { error } = await context.supabase.from("blog_posts").update(
+      data.status === "draft" ? { status: "draft" } : {
+        status: "published",
+        published_at: old.published_at ?? now,
+        expires_at: old.expires_at && old.expires_at > now ? old.expires_at : null,
+        reviewed_at: now, reviewed_by: context.userId,
+      }).eq("id", data.id);
+    if (error) throw error;
+    const { writeAudit } = await import("./audit.server");
+    await writeAudit({
+      actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
+      action: data.status === "published" ? "blog.publish" : "blog.hide", entityType: "blog_post", entityId: data.id,
+      summary: data.status === "published" ? "Published blog post" : "Moved blog post to draft",
+    });
+    return { ok: true };
   });
 
 /** Admin: create or update any post, live or draft. No package or review needed. */
@@ -196,6 +240,7 @@ export const adminSaveBlogPost = createServerFn({ method: "POST" })
     const fields = {
       title: data.title.trim(), slug, excerpt: data.excerpt?.trim() || null, content: data.content,
       category: data.category, tags: data.tags, cover_image: data.cover_image?.trim() || null,
+      cover_alt: data.cover_alt?.trim() || null,
       seo_title: data.seo_title?.trim() || null, seo_description: data.seo_description?.trim() || null,
       reading_minutes: data.reading_minutes,
       ...(data.status === "keep" ? {} : { status: data.status }),
@@ -478,8 +523,15 @@ export const adminDeleteBlogPost = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { error } = await context.supabase.from("blog_posts").delete().eq("id", data.id);
+    const { data: gone, error } = await context.supabase.from("blog_posts").delete().eq("id", data.id).select("title, slug");
     if (error) throw error;
+    if (!gone?.length) throw new Error("This post was already deleted");
+    const { writeAudit } = await import("./audit.server");
+    await writeAudit({
+      actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
+      action: "blog.delete", entityType: "blog_post", entityId: data.id,
+      summary: `Deleted blog post: ${gone[0].title}`, metadata: { slug: gone[0].slug },
+    });
     return { ok: true };
   });
 

@@ -7,6 +7,7 @@ export interface BlogPost {
   excerpt: string | null;
   content: string;
   cover_image: string | null;
+  cover_alt?: string | null;
   category: string;
   tags: string[];
   author_id: string | null;

@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { listMyBlogPosts } from "@/lib/blog-submission.functions";
 import { PlusCircle, FileText, Clock, CheckCircle2, XCircle, AlertTriangle, Archive, ExternalLink, Pencil, CreditCard, RefreshCw } from "lucide-react";
+import { AdminBlogTable } from "@/components/blog/AdminBlogTable";
 import { RenewPackageDialog } from "@/components/site/RenewPackageDialog";
 
 export const Route = createFileRoute("/_authenticated/dashboard/blog/")({
@@ -26,9 +27,15 @@ const STATUS_META: Record<string, { label: string; icon: any; className: string 
 };
 
 function MyBlogPage() {
+  const { isAdmin, loading } = useRoles();
+  if (loading) return <div className="text-sm text-muted-foreground">Loading…</div>;
+  return isAdmin ? <AdminBlogTable /> : <WriterPosts />;
+}
+
+/** What a writer who is not an admin sees: only their own posts. */
+function WriterPosts() {
   const qc = useQueryClient();
   const listFn = useServerFn(listMyBlogPosts);
-  const { isAdmin } = useRoles();
   const [renewFor, setRenewFor] = useState<any | null>(null);
   const { data: posts, isLoading } = useQuery({
     queryKey: ["my-blog-posts"],
@@ -40,7 +47,7 @@ function MyBlogPage() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold">My blog posts</h1>
-          <p className="text-sm text-muted-foreground mt-1">{isAdmin ? "Write, edit and publish articles." : "Write articles, choose a package, and submit for admin review."}</p>
+          <p className="text-sm text-muted-foreground mt-1">Write articles, choose a package, and submit for admin review.</p>
         </div>
         <Link to="/dashboard/blog/new" className="btn-primary btn-primary-hover inline-flex items-center gap-2">
           <PlusCircle className="h-4 w-4" /> Write a blog
@@ -64,8 +71,8 @@ function MyBlogPage() {
             {posts.map((p: any) => {
               const meta = STATUS_META[p.status] ?? STATUS_META.draft;
               const Icon = meta.icon;
-              const canEdit = isAdmin || ["draft", "changes_requested", "rejected"].includes(p.status);
-              const needsPayment = !isAdmin && ["draft", "changes_requested", "rejected", "expired"].includes(p.status);
+              const canEdit = ["draft", "changes_requested", "rejected"].includes(p.status);
+              const needsPayment = ["draft", "changes_requested", "rejected", "expired"].includes(p.status);
               return (
                 <div key={p.id} className="p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4">
                   <div className="flex-1 min-w-0">
@@ -107,7 +114,7 @@ function MyBlogPage() {
                         <CreditCard className="h-3.5 w-3.5" /> {p.status === "expired" ? "Renew" : "Choose package & submit"}
                       </Link>
                     )}
-                    {!isAdmin && ["published", "approved"].includes(p.status) && (
+                    {["published", "approved"].includes(p.status) && (
                       <button onClick={() => setRenewFor(p)} className="btn-ghost text-sm inline-flex items-center gap-1">
                         <RefreshCw className="h-3.5 w-3.5" /> Manage plan
                       </button>

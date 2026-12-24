@@ -32,7 +32,7 @@ function toValue(post: any | null, today: string): BlogValue {
   return {
     title: post?.title ?? "", keyphrase: post ? readKey(post.id) : "", slug: post?.slug ?? "",
     excerpt: post?.excerpt ?? "", content: post?.content ?? "", category: post?.category ?? "",
-    tags: (post?.tags ?? []).join(", "), cover_image: post?.cover_image ?? "",
+    tags: (post?.tags ?? []).join(", "), cover_image: post?.cover_image ?? "", cover_alt: post?.cover_alt ?? "",
     seo_title: post?.seo_title ?? "", seo_description: post?.seo_description ?? "",
     // A new or draft post is offered as Published: it only goes live when Save is pressed.
     status: !post || post.status === "draft" ? "published" : post.status,
@@ -71,7 +71,7 @@ export function BlogForm({ post, isAdmin }: { post: any | null; isAdmin: boolean
       title: v.title, slug: v.slug || blogSlug(v.keyphrase) || undefined, excerpt: v.excerpt || undefined,
       content: v.content, category: v.category || "guides",
       tags: v.tags.split(",").map((t) => t.trim()).filter(Boolean),
-      cover_image: v.cover_image || undefined, seo_title: v.seo_title || undefined,
+      cover_image: v.cover_image || undefined, cover_alt: (v.cover_image && v.cover_alt) || undefined, seo_title: v.seo_title || undefined,
       seo_description: v.seo_description || undefined, reading_minutes: readingMinutes(v.content),
     };
     const res: any = isAdmin
@@ -119,6 +119,7 @@ export function BlogForm({ post, isAdmin }: { post: any | null; isAdmin: boolean
       const res = await queue(status);
       touched.current = false;
       qc.invalidateQueries({ queryKey: ["my-blog-posts"] });
+      qc.invalidateQueries({ queryKey: ["admin-all-blog-posts"] });
       qc.invalidateQueries({ queryKey: ["my-blog-post", res.id] });
       if (kind === "main" && !isAdmin) {
         toast.success("Now choose a package to publish");

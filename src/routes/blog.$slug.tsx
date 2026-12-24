@@ -57,6 +57,7 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
         { property: "og:image", content: image },
+        { property: "og:image:alt", content: post.cover_alt || post.title },
         { property: "article:published_time", content: post.published_at ?? "" },
         { property: "article:section", content: post.category },
         { name: "twitter:card", content: "summary_large_image" },
@@ -226,7 +227,7 @@ function PostPage() {
           {date && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{date}</span>}
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.reading_minutes} min read</span>
         </div>
-        <img src={cover} alt={post.cover_image ? post.title : ""} width={1600} height={700} fetchPriority="high" decoding="async"
+        <img src={cover} alt={post.cover_image ? post.cover_alt || post.title : ""} width={1600} height={700} fetchPriority="high" decoding="async"
           className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover md:aspect-[21/9]" />
       </header>
 

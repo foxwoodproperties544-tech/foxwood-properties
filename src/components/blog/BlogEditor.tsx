@@ -15,6 +15,7 @@ export type BlogValue = {
   category: string;
   tags: string;
   cover_image: string;
+  cover_alt: string;
   seo_title: string;
   seo_description: string;
   status: string;
@@ -126,8 +127,9 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
       // Read the newest text: the writer may have kept typing during the upload.
       const now = latest.current;
       if (into === "cover") {
-        onChange({ ...now, cover_image: url });
-        toast.success("Cover photo added");
+        onChange({ ...now, cover_image: url, cover_alt: "" });
+        toast.success("Cover photo added. Now describe it.");
+        setTimeout(() => document.getElementById("blog-cover-alt")?.focus(), 150);
       } else {
         const code = photoCode("", "", url);
         const box = document.getElementById("blog-content") as HTMLTextAreaElement | null;
@@ -323,7 +325,7 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
         {initial.cover_image ? (
           <div className="mt-1 relative">
             <img src={initial.cover_image} alt="" className="w-full h-64 object-cover rounded-xl" />
-            <button type="button" onClick={() => set("cover_image", "")}
+            <button type="button" onClick={() => onChange({ ...initial, cover_image: "", cover_alt: "" })}
               className="absolute top-3 right-3 rounded-full bg-black/60 text-white text-xs font-semibold px-3 py-1">Remove</button>
           </div>
         ) : (
@@ -334,7 +336,15 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
               onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f, "cover"); e.currentTarget.value = ""; }} />
           </label>
         )}
-        <p className={hint}>JPG, PNG or WebP. The article title is used as its description.</p>
+        <p className={hint}>JPG, PNG or WebP.</p>
+        {initial.cover_image && (
+          <div className="mt-3">
+            <label className={label} htmlFor="blog-cover-alt">Cover photo description</label>
+            <input id="blog-cover-alt" value={initial.cover_alt} maxLength={200} onChange={(e) => set("cover_alt", e.target.value)}
+              placeholder="e.g. Buyer checking a title deed at a land office in Nairobi" className={field} />
+            <p className={hint}>Say what the photo shows. If you leave this empty, the article title is used.</p>
+          </div>
+        )}
       </div>
 
       <div>
