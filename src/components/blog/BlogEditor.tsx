@@ -2,25 +2,40 @@ import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { renderMarkdown } from "@/lib/markdown";
-import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine } from "lucide-react";
+import { blogSlug, seoChecks, youtubeId } from "@/lib/blog-seo";
+import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine, CheckCircle2, Circle } from "lucide-react";
 
-type Props = {
-  initial: {
-    title: string;
-    slug: string;
-    excerpt: string;
-    content: string;
-    category: string;
-    tags: string;
-    cover_image: string;
-    seo_title: string;
-    seo_description: string;
-    reading_minutes: number;
-  };
-  onChange: (v: Props["initial"]) => void;
+export type BlogValue = {
+  title: string;
+  keyphrase: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  category: string;
+  tags: string;
+  cover_image: string;
+  seo_title: string;
+  seo_description: string;
+  status: string;
+  date: string;
 };
 
-const CATEGORIES = ["guides", "market-updates", "investment", "lifestyle", "legal", "news"];
+type Props = {
+  initial: BlogValue;
+  onChange: (v: BlogValue) => void;
+  /** Admins choose the status and date themselves. */
+  isAdmin: boolean;
+  /** The post's web address is already public. */
+  isLive: boolean;
+  /** Set when the post is in a stage other than draft or published. */
+  otherStatus?: { value: string; label: string };
+  today: string;
+};
+
+const TOPICS: [string, string][] = [
+  ["guides", "Guides"], ["market-updates", "Market updates"], ["market-reports", "Market reports"],
+  ["investment", "Investment"], ["lifestyle", "Lifestyle"], ["legal", "Legal"], ["news", "News"],
+];
 
 function insertAt(text: string, sel: [number, number], before: string, after = "", placeholder = "") {
   const [s, e] = sel;
@@ -31,14 +46,14 @@ function insertAt(text: string, sel: [number, number], before: string, after = "
   };
 }
 
-export function BlogEditor({ initial, onChange }: Props) {
+export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, today }: Props) {
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
   const html = useMemo(() => (tab === "preview" ? renderMarkdown(initial.content || "*Nothing to preview yet.*") : ""), [tab, initial.content]);
 
-  function set<K extends keyof Props["initial"]>(k: K, v: Props["initial"][K]) {
+  function set<K extends keyof BlogValue>(k: K, v: BlogValue[K]) {
     onChange({ ...initial, [k]: v });
   }
 
@@ -61,7 +76,7 @@ export function BlogEditor({ initial, onChange }: Props) {
       const { data: pub } = supabase.storage.from("blog-images").getPublicUrl(path);
       const url = pub.publicUrl;
       if (into === "cover") set("cover_image", url);
-      else wrap(`![alt text](${url})`, "", "");
+      else wrap(`![describe this photo](${url})`, "", "");
       toast.success("Image uploaded");
     } catch (e: any) { toast.error(e.message ?? "Upload failed"); }
     finally { setLoad(false); }
@@ -69,6 +84,12 @@ export function BlogEditor({ initial, onChange }: Props) {
 
   const field = "mt-1 w-full rounded-lg border border-border bg-field px-3 py-2.5 text-base";
   const label = "text-sm font-semibold";
+  const hint = "mt-1 text-xs text-muted-foreground";
+  const optional = <span className="font-normal text-muted-foreground">(optional)</span>;
+  const checks = seoChecks(initial);
+  const done = checks.filter((c) => c.ok).length;
+  const topics = !initial.category || TOPICS.some(([v]) => v === initial.category)
+    ? TOPICS : [...TOPICS, [initial.category, initial.category] as [string, string]];
   return (
     // One wide column, top to bottom, so the article box gets the full width of the page.
     <div className="space-y-5">
@@ -81,50 +102,59 @@ export function BlogEditor({ initial, onChange }: Props) {
         />
       </div>
 
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <label className={label} htmlFor="blog-keyphrase">Keyphrase {optional}</label>
+          <input id="blog-keyphrase" value={initial.keyphrase} onChange={(e) => set("keyphrase", e.target.value)} maxLength={100} className={field} />
+          <p className={hint}>The words people type into Google. For example: plots for sale in Katani.</p>
+        </div>
+        <div>
+          <label className={label} htmlFor="blog-slug">Web address name {optional}</label>
+          <input id="blog-slug" value={initial.slug} maxLength={96}
+            onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
+            placeholder={blogSlug(initial.keyphrase || initial.title)} className={field} />
+          <p className={hint}>
+            {isLive
+              ? "This post is live. If you change its address, the old link stops working."
+              : "The end of the link. Keep it to 3 to 5 words. Leave blank to use the keyphrase."}
+          </p>
+        </div>
+        <div>
+          <label className={label} htmlFor="blog-topic">Topic</label>
+          <select id="blog-topic" value={initial.category} onChange={(e) => set("category", e.target.value)} className={field}>
+            <option value="">Choose a topic</option>
+            {topics.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>
+          <p className={hint}>Visitors use topics to find similar articles.</p>
+        </div>
+        {isAdmin && (
+          <>
+            <div>
+              <label className={label} htmlFor="blog-date">Date</label>
+              <input id="blog-date" type="date" max={today} value={initial.date} onChange={(e) => set("date", e.target.value)} className={field} />
+              <p className={hint}>The date readers see on the article.</p>
+            </div>
+            <div>
+              <label className={label} htmlFor="blog-status">Status</label>
+              <select id="blog-status" value={initial.status} onChange={(e) => set("status", e.target.value)} className={field}>
+                {otherStatus && <option value={otherStatus.value}>{otherStatus.label} (no change)</option>}
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+              <p className={hint}>Published shows it on the website when you save. Draft keeps it hidden.</p>
+            </div>
+          </>
+        )}
+      </div>
+
       <div>
-        <label className={label}>Summary</label>
-        <textarea
+        <label className={label} htmlFor="blog-summary">Summary</label>
+        <textarea id="blog-summary"
           value={initial.excerpt} onChange={(e) => set("excerpt", e.target.value)}
           rows={2} maxLength={400}
           placeholder="One or two sentences shown on the blog list and when the link is shared."
           className={field}
         />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-[1fr_1fr_160px]">
-        <div>
-          <label className={label}>Category</label>
-          <select value={initial.category} onChange={(e) => set("category", e.target.value)} className={field}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className={label}>Tags <span className="font-normal text-muted-foreground">(separate with commas)</span></label>
-          <input value={initial.tags} onChange={(e) => set("tags", e.target.value)} placeholder="kenya, land, kiambu" className={field} />
-        </div>
-        <div>
-          <label className={label}>Reading minutes</label>
-          <input type="number" min={1} max={120} value={initial.reading_minutes}
-            onChange={(e) => set("reading_minutes", Number(e.target.value))} className={field} />
-        </div>
-      </div>
-
-      <div>
-        <label className={label}>Cover photo</label>
-        {initial.cover_image ? (
-          <div className="mt-1 relative">
-            <img src={initial.cover_image} alt="Cover" className="w-full h-64 object-cover rounded-xl" />
-            <button type="button" onClick={() => set("cover_image", "")}
-              className="absolute top-3 right-3 rounded-full bg-black/60 text-white text-xs font-semibold px-3 py-1">Remove</button>
-          </div>
-        ) : (
-          <label className="mt-1 flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed border-border cursor-pointer hover:bg-muted/50">
-            {uploadingCover ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImageIcon className="h-7 w-7 text-muted-foreground" />}
-            <span className="mt-2 text-sm text-muted-foreground">Click to upload a cover photo (wide photos look best)</span>
-            <input type="file" accept="image/*" className="hidden"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f, "cover"); e.currentTarget.value = ""; }} />
-          </label>
-        )}
       </div>
 
       <div>
@@ -145,7 +175,12 @@ export function BlogEditor({ initial, onChange }: Props) {
               />
               <ToolbarBtn onClick={() => wrap("\n| Col A | Col B |\n| --- | --- |\n| Cell | Cell |\n")} icon={Table} label="Table" />
               <ToolbarBtn
-                onClick={() => { const url = prompt("YouTube link"); if (!url) return; wrap(`\n\n@[youtube](${url})\n\n`); }}
+                onClick={() => {
+                  const url = prompt("YouTube link"); if (!url) return;
+                  const id = youtubeId(url);
+                  if (!id) return void toast.error("That does not look like a YouTube link");
+                  wrap(`\n\n[youtube:${id}]\n\n`);
+                }}
                 icon={Youtube} label="YouTube"
               />
               <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted cursor-pointer">
@@ -183,17 +218,55 @@ export function BlogEditor({ initial, onChange }: Props) {
         </p>
       </div>
 
+      <section className="rounded-xl border border-border bg-card p-5" aria-label="SEO check">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-bold">SEO check</h2>
+          <span className="text-sm font-semibold text-muted-foreground">{done} of {checks.length} done</span>
+        </div>
+        <p className={hint}>These help Google understand the article. You can publish without all of them.</p>
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          {checks.map((c) => (
+            <li key={c.tip} className="flex items-start gap-2 text-sm">
+              {c.ok
+                ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-label="Done" />
+                : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-label="To do" />}
+              <span><span className="font-medium">{c.label}</span>
+                {!c.ok && <span className="block text-xs text-muted-foreground">{c.tip}</span>}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div>
+        <label className={label}>Cover photo</label>
+        {initial.cover_image ? (
+          <div className="mt-1 relative">
+            <img src={initial.cover_image} alt="Cover" className="w-full h-64 object-cover rounded-xl" />
+            <button type="button" onClick={() => set("cover_image", "")}
+              className="absolute top-3 right-3 rounded-full bg-black/60 text-white text-xs font-semibold px-3 py-1">Remove</button>
+          </div>
+        ) : (
+          <label className="mt-1 flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed border-border cursor-pointer hover:bg-muted/50">
+            {uploadingCover ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImageIcon className="h-7 w-7 text-muted-foreground" />}
+            <span className="mt-2 text-sm text-muted-foreground">Click to upload a cover photo (wide photos look best)</span>
+            <input type="file" accept="image/*" className="hidden"
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f, "cover"); e.currentTarget.value = ""; }} />
+          </label>
+        )}
+      </div>
+
+      <div>
+        <label className={label} htmlFor="blog-tags">Tags {optional}</label>
+        <input id="blog-tags" value={initial.tags} onChange={(e) => set("tags", e.target.value)} placeholder="kenya, land, kiambu" className={field} />
+        <p className={hint}>Separate them with commas.</p>
+      </div>
+
       <div className="rounded-xl border border-border bg-card p-5 space-y-4">
         <div>
           <div className="text-sm font-bold">Google settings <span className="font-normal text-muted-foreground">(optional)</span></div>
           <p className="text-xs text-muted-foreground">How the post appears in Google search. Leave blank to use the title and summary.</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <label className={label}>Web address name</label>
-            <input value={initial.slug} onChange={(e) => set("slug", e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"))}
-              placeholder="made from the title" maxLength={120} className={field} />
-          </div>
+        <div>
           <div>
             <label className={label}>Title in Google</label>
             <input value={initial.seo_title} onChange={(e) => set("seo_title", e.target.value)}

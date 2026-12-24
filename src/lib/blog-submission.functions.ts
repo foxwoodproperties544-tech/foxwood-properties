@@ -169,6 +169,69 @@ export const saveBlogDraft = createServerFn({ method: "POST" })
     return { id: postId, slug };
   });
 
+/** Admin: create or update any post, live or draft. No package or review needed. */
+export const adminSaveBlogPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => draftSchema.extend({
+    status: z.enum(["published", "draft", "keep"]),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const nairobiDay = (d: Date) => new Date(d.getTime() + 3 * 3600_000).toISOString().slice(0, 10);
+    const today = nairobiDay(new Date());
+    if (data.date && data.date > today) throw new Error("The date cannot be in the future");
+
+    const { data: old, error: readError } = data.id
+      ? await context.supabase.from("blog_posts")
+          .select("id, slug, status, published_at, expires_at, package_id").eq("id", data.id).maybeSingle()
+      : { data: null, error: null };
+    if (readError) throw readError;
+    if (data.id && !old) throw new Error("Post not found");
+
+    // A blank address never changes the link of a post that already has one live.
+    const slug = !data.slug && old?.status === "published"
+      ? old.slug
+      : await uniqueSlug(context.supabase, data.slug || data.title, old?.id);
+    const fields = {
+      title: data.title.trim(), slug, excerpt: data.excerpt?.trim() || null, content: data.content,
+      category: data.category, tags: data.tags, cover_image: data.cover_image?.trim() || null,
+      seo_title: data.seo_title?.trim() || null, seo_description: data.seo_description?.trim() || null,
+      reading_minutes: data.reading_minutes,
+      ...(data.status === "keep" ? {} : { status: data.status }),
+    };
+
+    let live = {};
+    if (data.status === "published") {
+      const day = data.date ?? today;
+      const sameDay = old?.published_at && nairobiDay(new Date(old.published_at)) === day;
+      const paidUntil = old?.package_id && old.expires_at && new Date(old.expires_at) > new Date() ? old.expires_at : null;
+      live = {
+        published_at: sameDay ? old!.published_at
+          : day === today ? new Date().toISOString() : new Date(`${day}T09:00:00+03:00`).toISOString(),
+        expires_at: paidUntil,
+        reviewed_at: new Date().toISOString(), reviewed_by: context.userId,
+      };
+    }
+
+    const q = old
+      ? context.supabase.from("blog_posts").update({ ...fields, ...live }).eq("id", old.id)
+      : context.supabase.from("blog_posts").insert({
+          ...fields, ...live, status: data.status === "published" ? "published" : "draft", author_id: context.userId,
+        });
+    const { data: row, error } = await q.select("id, slug, status").single();
+    if (error) throw error;
+
+    if (data.status === "published" && old?.status !== "published") {
+      const { writeAudit } = await import("./audit.server");
+      await writeAudit({
+        actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
+        action: "blog.publish", entityType: "blog_post", entityId: row.id, summary: "Published blog post",
+      });
+    }
+    return row;
+  });
+
 /** Author: list my posts */
 export const listMyBlogPosts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -312,7 +375,7 @@ export const adminApproveBlogPost = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { data: post } = await context.supabase
       .from("blog_posts")
-      .select("id, author_id, expires_at, package_id, blog_packages!blog_post_purchases_package_id_fkey(duration_days, is_sponsored)")
+      .select("id, author_id, expires_at, package_id, blog_packages(duration_days, is_sponsored)")
       .eq("id", data.id).maybeSingle();
     if (!post) throw new Error("Not found");
 
@@ -480,7 +543,7 @@ export const adminMarkBlogPurchasePaid = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { data: purch } = await context.supabase
-      .from("blog_post_purchases").select("*, blog_packages!blog_post_purchases_package_id_fkey(duration_days, is_sponsored)")
+      .from("blog_post_purchases").select("*, blog_packages(duration_days, is_sponsored)")
       .eq("id", data.purchaseId).maybeSingle();
     if (!purch) throw new Error("Purchase not found");
     const days = (purch as any).blog_packages?.duration_days ?? 30;
