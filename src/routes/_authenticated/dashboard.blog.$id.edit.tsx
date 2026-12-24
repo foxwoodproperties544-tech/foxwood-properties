@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyBlogPost, saveBlogDraft } from "@/lib/blog-submission.functions";
 import { BlogEditor } from "@/components/blog/BlogEditor";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { toast } from "sonner";
 import { Loader2, Save, Send, Eye, FileText, CheckCircle2, Clock } from "lucide-react";
 
@@ -104,14 +103,14 @@ function EditBlogPost() {
     else nav({ to: "/dashboard/blog/$id/pay", params: { id: savedId } });
   }
 
-  if (!state) return <DashboardShell><div className="text-sm text-muted-foreground">Loading…</div></DashboardShell>;
+  if (!state) return <><div className="text-sm text-muted-foreground">Loading…</div></>;
 
   const meta = STATUS_META[post?.status ?? "draft"] ?? STATUS_META.draft;
   const StatusIcon = meta.icon;
   const savedLabel = autoSaving ? "Autosaving…" : lastSavedAt ? `Saved ${lastSavedAt.toLocaleTimeString()}` : "All changes saved";
 
   return (
-    <DashboardShell>
+    <>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
@@ -158,6 +157,6 @@ function EditBlogPost() {
           <BlogEditor initial={state} onChange={setState} />
         </fieldset>
       </div>
-    </DashboardShell>
+    </>
   );
 }

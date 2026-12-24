@@ -5,7 +5,6 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   adminListTierPlans, adminUpsertTierPlan, adminToggleTierPlan, adminDeleteTierPlan,
 } from "@/lib/tier-plans.functions";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
@@ -73,11 +72,11 @@ function AdminTierPlans() {
     onError: (e: any) => toast.error(e.message ?? "Delete failed"),
   });
 
-  if (loading) return <DashboardShell><div>Loading…</div></DashboardShell>;
-  if (!isAdmin) return <DashboardShell><div className="text-sm text-destructive">Admins only.</div></DashboardShell>;
+  if (loading) return <><div>Loading…</div></>;
+  if (!isAdmin) return <><div className="text-sm text-destructive">Admins only.</div></>;
 
   return (
-    <DashboardShell>
+    <>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Agent tier plans</h1>
@@ -164,6 +163,6 @@ function AdminTierPlans() {
           </div>
         </div>
       )}
-    </DashboardShell>
+    </>
   );
 }

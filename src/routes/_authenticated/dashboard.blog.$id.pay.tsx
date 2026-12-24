@@ -6,7 +6,6 @@ import { listBlogPackages, startBlogSubmissionPayment, getMyBlogPost } from "@/l
 import { getPaymentStatus } from "@/lib/payments.functions";
 import { isTillPayment } from "@/lib/till";
 import { TillPayment, useTillMode } from "@/components/site/TillPayment";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { toast } from "sonner";
 import { Check, Loader2, Star, Phone, ShieldCheck, Sparkles } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
@@ -73,7 +72,7 @@ function PayForBlog() {
   }
 
   return (
-    <DashboardShell>
+    <>
       <div className="mb-4">
         <SupportBanner context="payment" whatsappMessage="Hello Foxwood Properties, I need help completing a blog package payment." />
       </div>
@@ -153,6 +152,6 @@ function PayForBlog() {
           </>)}
         </div>
       )}
-    </DashboardShell>
+    </>
   );
 }

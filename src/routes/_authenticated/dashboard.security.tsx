@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { ShieldCheck, Smartphone, Trash2, KeyRound, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -73,7 +72,7 @@ function SecurityPage() {
   const hasMfa = verified.length > 0;
 
   return (
-    <DashboardShell>
+    <>
       <div className="max-w-3xl space-y-6">
         <header>
           <h1 className="text-2xl font-bold flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-primary" /> Account security</h1>
@@ -153,6 +152,6 @@ function SecurityPage() {
           </ul>
         </section>
       </div>
-    </DashboardShell>
+    </>
   );
 }

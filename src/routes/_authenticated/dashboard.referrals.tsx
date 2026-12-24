@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Users2, Copy, Share2, Gift, Check } from "lucide-react";
 import { toast } from "sonner";
 
@@ -57,7 +56,7 @@ function ReferralsPage() {
   }
 
   return (
-    <DashboardShell>
+    <>
       <div className="space-y-6">
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary bg-primary-soft rounded-full px-3 py-1">
@@ -106,6 +105,6 @@ function ReferralsPage() {
           )}
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

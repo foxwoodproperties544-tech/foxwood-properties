@@ -5,7 +5,6 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   adminListBlogPackages, adminUpsertBlogPackage, adminToggleBlogPackage, adminDeleteBlogPackage,
 } from "@/lib/blog-submission.functions";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
 import { Loader2, Plus, Pencil, Trash2, ToggleLeft, ToggleRight } from "lucide-react";
@@ -57,11 +56,11 @@ function AdminBlogPackages() {
     onError: (e: any) => toast.error(e.message ?? "Save failed"),
   });
 
-  if (loading) return <DashboardShell><div>Loading…</div></DashboardShell>;
-  if (!isAdmin) return <DashboardShell><div className="text-sm text-destructive">Admins only.</div></DashboardShell>;
+  if (loading) return <><div>Loading…</div></>;
+  if (!isAdmin) return <><div className="text-sm text-destructive">Admins only.</div></>;
 
   return (
-    <DashboardShell>
+    <>
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Blog packages</h1>
@@ -149,7 +148,7 @@ function AdminBlogPackages() {
       )}
 
       <style>{`.input { width: 100%; border-radius: 0.5rem; border: 1px solid hsl(var(--border)); background: hsl(var(--background)); padding: 0.5rem 0.75rem; font-size: 0.875rem; }`}</style>
-    </DashboardShell>
+    </>
   );
 }
 

@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { saveBlogDraft } from "@/lib/blog-submission.functions";
 import { BlogEditor } from "@/components/blog/BlogEditor";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { toast } from "sonner";
 import { Loader2, Save, Send, Eye, FileText } from "lucide-react";
 import { SupportBanner } from "@/components/site/SupportBanner";
@@ -79,7 +78,7 @@ function NewBlogPost() {
     : lastSavedAt ? `Saved ${lastSavedAt.toLocaleTimeString()}` : "Not saved yet";
 
   return (
-    <DashboardShell>
+    <>
       <div className="mb-4">
         <SupportBanner context="blog" whatsappMessage="Hello Foxwood Properties, I need help submitting a blog post." />
       </div>
@@ -115,6 +114,6 @@ function NewBlogPost() {
       <div className="mt-6">
         <BlogEditor initial={state} onChange={setState} />
       </div>
-    </DashboardShell>
+    </>
   );
 }

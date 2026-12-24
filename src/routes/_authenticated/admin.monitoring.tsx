@@ -2,7 +2,6 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { getSystemMetrics, exportDataBackup } from '@/lib/monitoring.functions';
-import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { 
   Activity, 
   ShieldCheck, 
@@ -49,21 +48,21 @@ function MonitoringPage() {
 
   if (isLoading) {
     return (
-      <DashboardShell>
+      <>
         <div className="p-8">
           <h1 className="text-2xl font-bold mb-6">System Monitoring</h1>
           <div className="flex items-center justify-center h-64">
             <RefreshCw className="h-8 w-8 animate-spin text-primary" />
           </div>
         </div>
-      </DashboardShell>
+      </>
     );
   }
 
   const uptime = data?.stats?.uptime || 0;
 
   return (
-    <DashboardShell>
+    <>
       <div className="p-8 space-y-6">
         <h1 className="text-2xl font-bold">System Monitoring</h1>
         
@@ -187,6 +186,6 @@ function MonitoringPage() {
           </div>
         </div>
       </div>
-    </DashboardShell>
+    </>
   );
 }

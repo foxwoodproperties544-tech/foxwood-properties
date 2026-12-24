@@ -8,7 +8,6 @@ import {
   adminArchiveBlogPost, adminDeleteBlogPost, adminEditBlogPost,
   adminBlogStats, adminRunBlogPlagiarismCheck,
 } from "@/lib/blog-submission.functions";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { useRoles } from "@/hooks/use-role";
 import { toast } from "sonner";
 import { renderMarkdown } from "@/lib/markdown";
@@ -48,13 +47,13 @@ function AdminBlog() {
   });
   const { data: stats } = useQuery({ queryKey: ["admin-blog-stats"], enabled: isAdmin, queryFn: () => statsFn() });
 
-  if (loading) return <DashboardShell><div>Loading…</div></DashboardShell>;
-  if (!isAdmin) return <DashboardShell><div className="text-sm text-destructive">Admins only.</div></DashboardShell>;
+  if (loading) return <><div>Loading…</div></>;
+  if (!isAdmin) return <><div className="text-sm text-destructive">Admins only.</div></>;
 
   if (openId) return <AdminBlogDetail id={openId} onBack={() => { setOpenId(null); qc.invalidateQueries({ queryKey: ["admin-blog-subs"] }); qc.invalidateQueries({ queryKey: ["admin-blog-stats"] }); }} />;
 
   return (
-    <DashboardShell>
+    <>
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Blog submissions</h1>
@@ -106,7 +105,7 @@ function AdminBlog() {
           </div>
         )}
       </div>
-    </DashboardShell>
+    </>
   );
 }
 
@@ -155,10 +154,10 @@ function AdminBlogDetail({ id, onBack }: { id: string; onBack: () => void }) {
     onError: (e: any) => toast.error(e.message ?? "Failed"),
   });
 
-  if (isLoading || !post) return <DashboardShell><div className="text-sm text-muted-foreground">Loading…</div></DashboardShell>;
+  if (isLoading || !post) return <><div className="text-sm text-muted-foreground">Loading…</div></>;
 
   return (
-    <DashboardShell>
+    <>
       <button onClick={onBack} className="btn-ghost inline-flex items-center gap-2 text-sm mb-4">
         <ArrowLeft className="h-4 w-4" /> Back to list
       </button>
@@ -248,7 +247,7 @@ function AdminBlogDetail({ id, onBack }: { id: string; onBack: () => void }) {
           <PlagiarismPanel post={post} runPlag={runPlag} qc={qc} id={id} />
         </aside>
       </div>
-    </DashboardShell>
+    </>
   );
 }
 

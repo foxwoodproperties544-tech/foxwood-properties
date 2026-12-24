@@ -3,7 +3,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { listMyBlogPosts } from "@/lib/blog-submission.functions";
-import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { PlusCircle, FileText, Clock, CheckCircle2, XCircle, AlertTriangle, Archive, ExternalLink, Pencil, CreditCard, RefreshCw } from "lucide-react";
 import { RenewPackageDialog } from "@/components/site/RenewPackageDialog";
 
@@ -35,7 +34,7 @@ function MyBlogPage() {
   });
 
   return (
-    <DashboardShell>
+    <>
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold">My blog posts</h1>
@@ -130,6 +129,6 @@ function MyBlogPage() {
           onSuccess={() => qc.invalidateQueries({ queryKey: ["my-blog-posts"] })}
         />
       )}
-    </DashboardShell>
+    </>
   );
 }
