@@ -170,7 +170,7 @@ export function BlogForm({ post, isAdmin }: { post: any | null; isAdmin: boolean
           <p className="text-sm text-muted-foreground mt-1">
             {readOnly ? "This post is locked (already submitted or published)."
               : isDraft ? "Your draft saves by itself as you type."
-              : "Changes show on the website after you press the green button."}
+              : "Changes show on the website after you save."}
           </p>
         </div>
         {buttons}
