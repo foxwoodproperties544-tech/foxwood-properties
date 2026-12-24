@@ -186,10 +186,10 @@ function AdminBlogDetail({ id, onBack }: { id: string; onBack: () => void }) {
             </div>
           ) : (
             <>
-              <h1 className="mt-2 text-3xl font-bold">{post.title}</h1>
+              <h1 className="mt-2 text-3xl font-bold text-primary">{post.title}</h1>
               {post.excerpt && <p className="mt-2 text-muted-foreground">{post.excerpt}</p>}
               {post.cover_image && <img src={post.cover_image} alt="Cover" className="mt-4 w-full rounded-xl border border-border" />}
-              <div className="prose prose-sm max-w-none mt-6"
+              <div className="blog-article mt-6"
                 dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content || "") }} />
             </>
           )}

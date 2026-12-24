@@ -6,7 +6,6 @@ import { fetchPublishedProperties } from "@/lib/properties";
 import { renderMarkdown, extractHeadings } from "@/lib/markdown";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
 import heroBlog from "@/assets/hero-blog.jpg";
-import { PageHero } from "@/components/site/PageHero";
 import { PropertyCard } from "@/components/site/PropertyCard";
 import { TableOfContents } from "@/components/site/TableOfContents";
 import { ReadingProgress } from "@/components/site/ReadingProgress";
@@ -200,25 +199,7 @@ function PostPage() {
   return (
     <>
       <ReadingProgress />
-      <PageHero
-        image={cover}
-        size="sm"
-        eyebrow={<span className="capitalize">{post.category.replace("-", " ")}</span>}
-        title={post.title}
-        subtitle={post.excerpt ?? undefined}
-      >
-        <div className="flex flex-wrap items-center gap-4 text-sm text-white/85">
-          {author && (
-            <Link to="/blog/author/$id" params={{ id: author.id }} className="flex items-center gap-1.5 hover:underline">
-              <User className="h-4 w-4" />{author.full_name}
-            </Link>
-          )}
-          {date && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{date}</span>}
-          <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.reading_minutes} min read</span>
-        </div>
-      </PageHero>
-
-      <div className="container-page py-6">
+      <div className="container-page pt-6">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li><Link to="/" className="hover:text-primary">Home</Link></li>
@@ -229,6 +210,25 @@ function PostPage() {
           </ol>
         </nav>
       </div>
+
+      <header className="container-page pt-6 pb-8">
+        <Link to="/blog/category/$category" params={{ category: post.category }} className="inline-block rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+          {post.category.replace(/-/g, " ")}
+        </Link>
+        <h1 className="mt-4 max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-primary sm:text-4xl md:text-5xl">{post.title}</h1>
+        {post.excerpt && <p className="mt-4 max-w-3xl text-base text-muted-foreground md:text-lg">{post.excerpt}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+          {author && (
+            <Link to="/blog/author/$id" params={{ id: author.id }} className="flex items-center gap-1.5 hover:underline">
+              <User className="h-4 w-4" />{author.full_name}
+            </Link>
+          )}
+          {date && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{date}</span>}
+          <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.reading_minutes} min read</span>
+        </div>
+        <img src={cover} alt="" width={1600} height={700} fetchPriority="high" decoding="async"
+          className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover md:aspect-[21/9]" />
+      </header>
 
       <div className="container-page pb-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Main */}
@@ -243,7 +243,7 @@ function PostPage() {
             </div>
           )}
 
-          <article className="prose-content max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
+          <article className="blog-article max-w-none" dangerouslySetInnerHTML={{ __html: html }} />
 
           {post.tags.length > 0 && (
             <div className="mt-10 flex flex-wrap gap-2">

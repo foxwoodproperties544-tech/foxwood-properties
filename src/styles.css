@@ -327,6 +327,38 @@ button:hover:focus-visible,
 
 
 
+/* Blog articles: H2 in the primary colour, H3 in the secondary colour. */
+.blog-article h1,
+.blog-article h2 {
+  color: var(--color-primary);
+}
+.blog-article h3 {
+  color: var(--color-secondary);
+}
+.blog-article h1,
+.blog-article h2,
+.blog-article h3 {
+  position: relative;
+  line-height: 1.25;
+}
+.blog-article h1,
+.blog-article h2 {
+  margin-top: 2.5rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+.blog-article h3 {
+  margin-top: 1.75rem;
+  font-size: 1.3125rem;
+  font-weight: 700;
+}
+/* The hover # sits beside the heading, so headings line up with the text. */
+.blog-article :is(h1, h2, h3, h4) > a:first-child[href^="#"] {
+  position: absolute;
+  right: 100%;
+  margin-right: 0.35rem;
+}
+
 /* Quantum Lovable - watermark removal */
 #lovable-badge {
   display: none !important;

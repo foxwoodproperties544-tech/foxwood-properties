@@ -1,7 +1,8 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState, type ClipboardEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { renderMarkdown } from "@/lib/markdown";
+import { isArticlePaste, readPaste } from "@/lib/blog-paste";
 import { blogSlug, overallLight, readabilityChecks, seoChecks, youtubeId, type Light, type SeoCheck } from "@/lib/blog-seo";
 import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine } from "lucide-react";
 
@@ -63,6 +64,46 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
     const res = insertAt(initial.content, [ta.selectionStart, ta.selectionEnd], before, after, placeholder);
     set("content", res.text);
     requestAnimationFrame(() => { ta.focus(); ta.selectionStart = ta.selectionEnd = res.cursor; });
+  }
+
+  /** A finished article pasted in is split into title, headings, paragraphs and lists. */
+  function onPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const htmlText = e.clipboardData.getData("text/html");
+    const plain = e.clipboardData.getData("text/plain");
+    if (!isArticlePaste(htmlText, plain)) return;
+    const ta = e.currentTarget;
+    const before = initial;
+    const [from, to] = [ta.selectionStart, ta.selectionEnd];
+    const whole = !(before.content.slice(0, from) + before.content.slice(to)).trim();
+    let art: ReturnType<typeof readPaste>;
+    try { art = readPaste(htmlText, plain, whole); } catch { return; }
+    if (!art.content.trim()) return;
+    e.preventDefault();
+
+    if (whole) {
+      const lines = art.title && before.title.trim() && before.title.trim() !== art.title ? `The title you typed was kept.` : "";
+      onChange({
+        ...before,
+        content: art.content,
+        title: before.title.trim() ? before.title : art.title.slice(0, 200),
+        keyphrase: before.keyphrase || (art.extras.keyphrase ?? "").slice(0, 100),
+        slug: before.slug || (art.extras.slug ? blogSlug(art.extras.slug.replace(/^.*\/(?=[^/]+\/?$)/, "")) : ""),
+        seo_title: before.seo_title || (art.extras.seo_title ?? "").slice(0, 120),
+        seo_description: before.seo_description || (art.extras.seo_description ?? "").slice(0, 300),
+      });
+      setTab("preview");
+      if (lines) toast.info(lines);
+    } else {
+      const head = before.content.slice(0, from).replace(/\s+$/, "");
+      const tail = before.content.slice(to).replace(/^\s+/, "");
+      onChange({ ...before, content: [head, art.content, tail].filter(Boolean).join("\n\n") });
+    }
+    toast.success(`Pasted: ${art.headings} heading${art.headings === 1 ? "" : "s"} and ${art.paragraphs} paragraph${art.paragraphs === 1 ? "" : "s"} found`, {
+      description: whole ? "This is how readers will see it. Press Write to change anything." : undefined,
+      action: { label: "Undo", onClick: () => { onChange(before); setTab("write"); } },
+      duration: 10000,
+    });
+    if (art.photosLeftOut) toast.info("Photos are not copied when you paste. Add them with the Photo button.", { duration: 10000 });
   }
 
   async function uploadImage(file: File, into: "content" | "cover") {
@@ -206,17 +247,19 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
 
           {tab === "write" ? (
             <textarea
-              id="blog-content" value={initial.content} onChange={(e) => set("content", e.target.value)}
-              placeholder="Start writing your article here. Use the buttons above for headings, bold text, lists, links and photos."
+              id="blog-content" value={initial.content} onChange={(e) => set("content", e.target.value)} onPaste={onPaste}
+              placeholder="Paste your finished article here, or start writing. Headings, paragraphs and lists are found for you."
               className="block w-full min-h-[65vh] bg-field px-5 py-4 text-base leading-relaxed focus:outline-none resize-y"
             />
           ) : (
-            <div className="prose prose-base max-w-none px-6 py-5 bg-background min-h-[65vh]"
-              dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="bg-background px-6 py-5 min-h-[65vh]">
+              {initial.title && <h1 className="text-3xl font-extrabold leading-tight text-primary md:text-4xl">{initial.title}</h1>}
+              <div className="blog-article" dangerouslySetInnerHTML={{ __html: html }} />
+            </div>
           )}
         </div>
         <p className="mt-1.5 text-xs text-muted-foreground">
-          The title above is the main heading. In the article, a line starting with ## is a heading and ### a smaller heading; - starts a list item; **text** is bold.
+          The title above is the main heading (H1). In the article, ## starts a heading (H2), ### starts a smaller heading (H3), - starts a list item and **text** is bold. Press Preview to see the colours.
         </p>
       </div>
 

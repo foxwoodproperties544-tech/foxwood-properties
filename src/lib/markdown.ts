@@ -84,11 +84,11 @@ export function renderMarkdown(md: string): string {
   const out: string[] = [];
   const seen = new Map<string, number>();
   let i = 0;
-  const flushList = (buf: string[], ordered: boolean) => {
+  const flushList = (buf: string[], ordered: boolean, start = 1) => {
     if (!buf.length) return;
     const tag = ordered ? "ol" : "ul";
     const cls = ordered ? "list-decimal" : "list-disc";
-    out.push(`<${tag} class="${cls} pl-6 my-4 space-y-1.5 text-foreground/90">`);
+    out.push(`<${tag}${start > 1 ? ` start="${start}"` : ""} class="${cls} pl-6 my-4 space-y-1.5 text-foreground/90">`);
     for (const item of buf) out.push(`<li>${inline(item)}</li>`);
     out.push(`</${tag}>`);
   };
@@ -154,8 +154,9 @@ export function renderMarkdown(md: string): string {
     }
     if (/^\s*\d+\.\s+/.test(line)) {
       const buf: string[] = [];
+      const start = parseInt(line.trim(), 10);
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { buf.push(lines[i].replace(/^\s*\d+\.\s+/, "")); i++; }
-      flushList(buf, true); continue;
+      flushList(buf, true, start); continue;
     }
 
     // paragraph
