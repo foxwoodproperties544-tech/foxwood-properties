@@ -1,7 +1,7 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { PageError } from "@/components/site/PageError";
 import { useEffect, useState } from "react";
-import { getPostBySlug, listRelated, listRecentPosts, listPopularPosts, listCategoriesWithCounts, listAllTags, getAuthor, TEAM_AUTHOR_ID } from "@/lib/blog";
+import { getPostBySlug, listRelated, listRecentPosts, listPopularPosts, listCategoriesWithCounts, listAllTags, getAuthor, TEAM_AUTHOR_ID, movedTo } from "@/lib/blog";
 import { fetchPublishedProperties } from "@/lib/properties";
 import { renderMarkdown, extractHeadings } from "@/lib/markdown";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
@@ -19,7 +19,13 @@ import { Calendar, Clock, ArrowLeft, User, Building2, Phone, ListPlus, Search, F
 export const Route = createFileRoute("/blog/$slug")({
   loader: async ({ params }) => {
     const post = await getPostBySlug(params.slug);
-    if (!post) throw notFound();
+    if (!post) {
+      // A live article always wins; only a missing one is sent on.
+      const target = movedTo(params.slug);
+      if (target) throw redirect({ to: "/blog/$slug", params: { slug: target }, statusCode: 301 });
+      if (target === "") throw redirect({ to: "/blog", statusCode: 301 });
+      throw notFound();
+    }
     const [related, recent, popular, categories, tags, author, allProps] = await Promise.all([
       listRelated(post, 4),
       listRecentPosts(6, post.id),

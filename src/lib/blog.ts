@@ -123,6 +123,22 @@ export async function listAllTags(): Promise<string[]> {
   return [...set].sort();
 }
 
+/** Old article addresses that people may still open from Google. "" opens the main blog page. */
+const MOVED: Record<string, string> = {
+  "start-airbnb-business-kenya": "airbnb-business-in-kenya",
+  "airbnb-hosting-kenya-guide": "airbnb-business-in-kenya",
+  "how-to-verify-land-ownership-2": "how-to-verify-land-ownership",
+  "buying-land-in-kenya-checklist": "how-to-verify-land-ownership",
+  "renting-in-nairobi-2026-budget": "",
+  "commercial-vs-residential-investment": "",
+  "mortgage-guide-kenya": "",
+  "off-plan-vs-ready-property": "",
+  "diaspora-buying-property-kenya": "",
+  "best-neighbourhoods-nairobi-families": "",
+};
+/** Where an old address leads now, or null when it never moved. */
+export const movedTo = (slug: string): string | null => (Object.hasOwn(MOVED, slug) ? MOVED[slug] : null);
+
 /** Articles from Foxwood's own account, and older ones with no writer, are signed by the team, not a person. */
 export const TEAM_AUTHOR_ID = "2caa55f4-251a-456f-9fac-00a167547fdb";
 const TEAM: AuthorProfile = {
