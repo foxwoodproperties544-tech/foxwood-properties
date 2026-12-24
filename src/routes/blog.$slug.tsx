@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { PageError } from "@/components/site/PageError";
 import { useEffect, useState } from "react";
-import { getPostBySlug, listRelated, listRecentPosts, listPopularPosts, listCategoriesWithCounts, listAllTags, getAuthor } from "@/lib/blog";
+import { getPostBySlug, listRelated, listRecentPosts, listPopularPosts, listCategoriesWithCounts, listAllTags, getAuthor, TEAM_AUTHOR_ID } from "@/lib/blog";
 import { fetchPublishedProperties } from "@/lib/properties";
 import { renderMarkdown, extractHeadings } from "@/lib/markdown";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
@@ -279,9 +279,11 @@ function PostPage() {
                     <Link to="/blog/author/$id" params={{ id: author.id }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
                       All articles by this author →
                     </Link>
+                    {author.id !== TEAM_AUTHOR_ID && (
                     <Link to="/agents/$id" params={{ id: author.id }} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
                       View listings →
                     </Link>
+                    )}
                   </div>
                 </div>
               </div>

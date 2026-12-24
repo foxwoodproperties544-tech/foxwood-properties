@@ -123,8 +123,15 @@ export async function listAllTags(): Promise<string[]> {
   return [...set].sort();
 }
 
+/** Articles from Foxwood's own account, and older ones with no writer, are signed by the team, not a person. */
+export const TEAM_AUTHOR_ID = "2caa55f4-251a-456f-9fac-00a167547fdb";
+const TEAM: AuthorProfile = {
+  id: TEAM_AUTHOR_ID, full_name: "Foxwood Team", avatar_url: null, company_name: "Foxwood Properties Ltd",
+  bio: "Property guides and market news from the team at Foxwood Properties.",
+};
+
 export async function getAuthor(id: string | null): Promise<AuthorProfile | null> {
-  if (!id) return null;
+  if (!id || id === TEAM_AUTHOR_ID) return TEAM;
   const { data } = await supabase.from("public_profiles")
     .select("id,full_name,avatar_url,bio,company_name").eq("id", id).maybeSingle();
   return (data as AuthorProfile | null) ?? null;
@@ -132,8 +139,10 @@ export async function getAuthor(id: string | null): Promise<AuthorProfile | null
 
 /** Published posts written by one author, newest first. */
 export async function listPostsByAuthor(authorId: string, limit = 60): Promise<BlogPost[]> {
-  const { data, error } = await supabase.from("blog_posts").select("*")
-    .eq("status", "published").eq("author_id", authorId)
+  const q = supabase.from("blog_posts").select("*").eq("status", "published");
+  const { data, error } = await (authorId === TEAM_AUTHOR_ID
+    ? q.or(`author_id.eq.${TEAM_AUTHOR_ID},author_id.is.null`)
+    : q.eq("author_id", authorId))
     .order("published_at", { ascending: false }).limit(limit);
   if (error) throw error;
   return (data ?? []) as BlogPost[];
@@ -150,18 +159,18 @@ export async function listAuthorsWithCounts(): Promise<AuthorSummary[]> {
     .select("author_id, published_at").eq("status", "published");
   const stats = new Map<string, { count: number; latest: string | null }>();
   for (const r of (data ?? []) as { author_id: string | null; published_at: string | null }[]) {
-    if (!r.author_id) continue;
-    const cur = stats.get(r.author_id) ?? { count: 0, latest: null };
+    const writer = r.author_id ?? TEAM_AUTHOR_ID;
+    const cur = stats.get(writer) ?? { count: 0, latest: null };
     cur.count += 1;
     if (r.published_at && (!cur.latest || r.published_at > cur.latest)) cur.latest = r.published_at;
-    stats.set(r.author_id, cur);
+    stats.set(writer, cur);
   }
   const ids = [...stats.keys()];
   if (ids.length === 0) return [];
   const { data: profiles } = await supabase.from("public_profiles")
     .select("id,full_name,avatar_url,bio,company_name").in("id", ids);
   return (profiles ?? []).map((p) => ({
-    ...(p as AuthorProfile),
+    ...((p as AuthorProfile).id === TEAM_AUTHOR_ID ? TEAM : (p as AuthorProfile)),
     post_count: stats.get((p as AuthorProfile).id)?.count ?? 0,
     latest_at: stats.get((p as AuthorProfile).id)?.latest ?? null,
   })).sort((a, b) => b.post_count - a.post_count);

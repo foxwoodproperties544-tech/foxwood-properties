@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import heroBlog from "@/assets/hero-blog.jpg";
 import blogPlaceholder from "@/assets/blog-placeholder.jpg";
 import { PageHero } from "@/components/site/PageHero";
-import { getAuthor, listPostsByAuthor, type BlogPost } from "@/lib/blog";
+import { getAuthor, listPostsByAuthor, TEAM_AUTHOR_ID, type BlogPost } from "@/lib/blog";
 import { SITE_URL, absoluteUrl } from "@/lib/site-url";
 import { Calendar, Clock, ArrowRight, Building2, PenLine } from "lucide-react";
 
@@ -42,12 +42,12 @@ export const Route = createFileRoute("/blog/author/$id")({
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Person",
+            "@type": params.id === TEAM_AUTHOR_ID ? "Organization" : "Person",
             name,
             description: author.bio ?? undefined,
             image: author.avatar_url ?? undefined,
             url: `${SITE_URL}/blog/author/${params.id}`,
-            worksFor: author.company_name
+            worksFor: params.id === TEAM_AUTHOR_ID ? undefined : author.company_name
               ? { "@type": "Organization", name: author.company_name }
               : { "@type": "Organization", name: "Foxwood Properties" },
           }),
@@ -100,7 +100,7 @@ function AuthorPage() {
             )}
             {author.bio && <p className="mt-3 text-sm text-foreground/90 leading-relaxed">{author.bio}</p>}
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link to="/agents/$id" params={{ id: author.id }} className="btn-ghost text-sm">View agent profile</Link>
+              {author.id !== TEAM_AUTHOR_ID && <Link to="/agents/$id" params={{ id: author.id }} className="btn-ghost text-sm">View agent profile</Link>}
               <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
                 <PenLine className="h-4 w-4" /> {posts.length} article{posts.length === 1 ? "" : "s"}
               </span>
