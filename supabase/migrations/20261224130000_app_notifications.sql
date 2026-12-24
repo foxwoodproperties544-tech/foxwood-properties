@@ -65,7 +65,7 @@ begin
   if (select count(*) from public.notifications where user_id = auth.uid() and type = 'test' and created_at > now() - interval '1 hour') >= 5 then
     raise exception 'You have sent several tests. Please try again in an hour.';
   end if;
-  delete from public.notifications where user_id = auth.uid() and type = 'test';
+  delete from public.notifications where user_id = auth.uid() and type = 'test' and created_at < now() - interval '1 hour';
   insert into public.notifications (user_id, type, title, body, link)
   values (auth.uid(), 'test', 'Foxwood notifications work', 'You will get alerts like this one on this device.', '/dashboard/account');
 end $$;
