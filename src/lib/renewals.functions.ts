@@ -148,9 +148,10 @@ export const renewOrUpgradeBlog = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { initiateStkPush, normalizeKePhone } = await import("./mpesa.server");
     const { data: post } = await context.supabase
-      .from("blog_posts").select("id, author_id, title").eq("id", data.postId).maybeSingle();
+      .from("blog_posts").select("id, author_id, title, status, published_at").eq("id", data.postId).maybeSingle();
     if (!post) throw new Error("Post not found");
     if (post.author_id !== context.userId) throw new Error("Not your post");
+    if (!post.published_at || !["published", "expired"].includes(post.status)) throw new Error("Only a post that has been live can be renewed.");
     const { data: pkg } = await context.supabase
       .from("blog_packages").select("*").eq("id", data.packageId).eq("active", true).maybeSingle();
     if (!pkg) throw new Error("Package unavailable");

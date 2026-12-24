@@ -60,7 +60,7 @@ export function BlogForm({ post, isAdmin }: { post: any | null; isAdmin: boolean
   const touched = useRef(false);
   latest.current = state;
 
-  const isDraft = ["draft", "changes_requested", "rejected"].includes(stored);
+  const isDraft = ["draft", "pending_payment", "changes_requested", "rejected"].includes(stored);
   const readOnly = !isAdmin && !isDraft;
   const longEnough = state.title.trim().length >= 3 && state.content.trim().length >= 20;
 
@@ -122,7 +122,7 @@ export function BlogForm({ post, isAdmin }: { post: any | null; isAdmin: boolean
       qc.invalidateQueries({ queryKey: ["admin-all-blog-posts"] });
       qc.invalidateQueries({ queryKey: ["my-blog-post", res.id] });
       if (kind === "main" && !isAdmin) {
-        toast.success("Now choose a package to publish");
+        
         return void nav({ to: "/dashboard/blog/$id/pay", params: { id: res.id } });
       }
       toast.success(status === "published" ? "Your post is live" : status === "draft" ? "Draft saved" : "Changes saved");

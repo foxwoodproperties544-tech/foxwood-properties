@@ -18,6 +18,7 @@ export interface BlogPost {
   seo_description: string | null;
   view_count: number;
   is_sponsored?: boolean;
+  is_featured?: boolean;
   blog_packages?: { is_featured?: boolean; priority_placement?: boolean; badge_color?: string | null; name?: string } | null;
   created_at: string;
   updated_at: string;
@@ -43,6 +44,9 @@ export interface AuthorProfile {
   company_name: string | null;
 }
 
+/** Featured by an admin, or by the package the writer paid for. */
+export const isFeaturedPost = (p: Pick<BlogPost, "is_featured" | "blog_packages">) => !!(p.is_featured || p.blog_packages?.is_featured);
+
 /**
  * Public: published posts, ordered by tier so Sponsored → Featured → Basic,
  * then by recency. Sponsorship is stored on the post; featured comes from the
@@ -60,6 +64,7 @@ export async function listPublishedPosts(
   if (opts.tag) q = q.contains("tags", [opts.tag]);
   const { data, error } = await q
     .order("is_sponsored", { ascending: false })
+    .order("is_featured", { ascending: false })
     .order("published_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
@@ -68,7 +73,7 @@ export async function listPublishedPosts(
   rows.sort((a, b) => {
     const rank = (r: any) =>
       (r.is_sponsored ? 3 : 0) +
-      (r.blog_packages?.is_featured ? 2 : 0) +
+      (isFeaturedPost(r) ? 2 : 0) +
       (r.blog_packages?.priority_placement ? 1 : 0);
     const d = rank(b) - rank(a);
     if (d !== 0) return d;

@@ -79,7 +79,9 @@ export async function settleTillPayment(i: { id: string; code: string; approve: 
       heading: i.approve ? "Payment received, thank you" : "We could not confirm your payment",
       item: paymentFor(txn), paid: `KSh ${Number(txn.amount).toLocaleString("en-KE")}`, receipt: i.code,
       message: i.approve
-        ? txn.purpose === "listing_package" ? "Your listing is now with Foxwood for approval." : "Your payment is confirmed and your order is being processed."
+        ? txn.purpose === "listing_package" ? "Your listing is now with Foxwood for approval."
+          : txn.purpose === "blog_submission" && !(txn.metadata as { renewal?: boolean } | null)?.renewal ? "Your blog post is now with Foxwood for review. We will email you when it is live."
+          : "Your payment is confirmed and your order is being processed."
         : reason,
     },
   });
@@ -246,9 +248,10 @@ async function applyPurchase(
       const { data: pkg } = await supabaseAdmin
         .from("blog_packages").select("*").eq("id", txn.package_id).maybeSingle();
       const days = pkg?.duration_days ?? txn.duration_days ?? 30;
-      if (meta?.renewal) {
-        const { data: cur } = await supabaseAdmin
-          .from("blog_posts").select("expires_at").eq("id", postId).maybeSingle();
+      const { data: cur } = await supabaseAdmin
+        .from("blog_posts").select("expires_at, published_at").eq("id", postId).maybeSingle();
+      // Only a post that Foxwood already approved once can go straight back live.
+      if (meta?.renewal && cur?.published_at) {
         const base = meta.mode === "renew" && cur?.expires_at && new Date(cur.expires_at).getTime() > Date.now()
           ? new Date(cur.expires_at).getTime() : Date.now();
         const expires = new Date(base + days * 86400_000).toISOString();
@@ -268,6 +271,8 @@ async function applyPurchase(
           package_id: txn.package_id, status: "pending_review", submitted_at: new Date().toISOString(), expires_at: expires,
           is_sponsored: pkg?.is_sponsored ?? false,
         }).eq("id", postId);
+        const { alertBlogWaiting } = await import("./blog-alerts.server");
+        await alertBlogWaiting(postId);
       }
     }
 

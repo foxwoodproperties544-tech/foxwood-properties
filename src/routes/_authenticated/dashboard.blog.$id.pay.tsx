@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { listBlogPackages, startBlogSubmissionPayment, getMyBlogPost } from "@/lib/blog-submission.functions";
+import { listBlogPackages, startBlogSubmissionPayment, getMyBlogPost, resubmitBlogPost, listBlogPostPurchases } from "@/lib/blog-submission.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { getPaymentStatus } from "@/lib/payments.functions";
 import { isTillPayment } from "@/lib/till";
 import { TillPayment, useTillMode } from "@/components/site/TillPayment";
@@ -40,6 +41,37 @@ function PayForBlog() {
   const { data: post } = useQuery({ queryKey: ["my-blog-post", id], queryFn: () => load({ data: { id } }) });
   const { data: pkgs, isLoading } = useQuery({ queryKey: ["blog-packages"], queryFn: () => packagesFn() });
 
+  const qc = useQueryClient();
+  const purchasesFn = useServerFn(listBlogPostPurchases);
+  const resubmit = useServerFn(resubmitBlogPost);
+  const [sending, setSending] = useState(false);
+  const { data: purchases } = useQuery({ queryKey: ["blog-purchases", id], queryFn: () => purchasesFn({ data: { postId: id } }) });
+  const { data: waiting, isLoading: waitingLoading } = useQuery({
+    queryKey: ["blog-waiting-payment", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mpesa_transactions").select("checkout_request_id, amount, claimed_code")
+        .eq("blog_post_id", id).eq("status", "pending").not("claimed_code", "is", null)
+        .order("created_at", { ascending: false }).limit(1);
+      if (error) throw error;
+      return data[0] ?? null;
+    },
+  });
+  const paid = post?.status !== "expired" && !!purchases?.some((p: any) => p.status === "active");
+  const sent = !!post && ["paid", "pending_review", "approved", "published", "archived"].includes(post.status);
+  const ready = !!post && !!purchases && !waitingLoading;
+
+  async function sendAgain() {
+    setSending(true);
+    try {
+      await resubmit({ data: { postId: id } });
+      qc.invalidateQueries({ queryKey: ["my-blog-posts"] });
+      qc.invalidateQueries({ queryKey: ["my-blog-post", id] });
+      toast.success("Sent to Foxwood for review");
+      nav({ to: "/dashboard/blog" });
+    } catch (e: any) { toast.error(e?.message ?? "That did not work. Please try again."); }
+    finally { setSending(false); }
+  }
+
   const activePkg = pkgs?.find((p: any) => p.id === selected);
 
   async function pay() {
@@ -48,7 +80,8 @@ function PayForBlog() {
     try {
       const res: any = await start({ data: { postId: id, packageId: activePkg.id, phone: phone || "0700000000" } });
       if (res.free) {
-        toast.success("Submitted for admin review");
+        toast.success("Sent to Foxwood for review");
+        qc.invalidateQueries({ queryKey: ["my-blog-posts"] });
         nav({ to: "/dashboard/blog" });
         return;
       }
@@ -71,6 +104,29 @@ function PayForBlog() {
     } catch (e: any) { toast.error(e.message ?? "Payment failed"); }
   }
 
+  if (!ready) return <div className="text-sm text-muted-foreground">Loading…</div>;
+  if (sent || waiting || paid) {
+    return (
+      <div className="max-w-2xl rounded-2xl border border-border bg-card p-6">
+        <h1 className="text-2xl font-bold">{sent ? (post.status === "published" ? "This post is live" : "Your post is with Foxwood") : waiting ? "We are checking your payment" : "Your post is already paid for"}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">{post.title}</span>.{" "}
+          {sent ? "There is nothing more to pay or send."
+            : waiting ? `We have your M-Pesa code ${waiting.claimed_code}. When the payment is confirmed, your post goes for review and we email you.`
+            : "Send it to Foxwood for review. You do not pay again."}
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          {!sent && !waiting && (
+            <button type="button" onClick={sendAgain} disabled={sending} className="btn-primary btn-primary-hover inline-flex items-center gap-2 text-sm">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />} Send for review
+            </button>
+          )}
+          <Link to="/dashboard/blog" className="btn-ghost text-sm">Back to my blogs</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="mb-4">
@@ -84,7 +140,7 @@ function PayForBlog() {
           <h1 className="text-2xl font-bold mt-2">Choose a blog package</h1>
           <p className="text-sm text-muted-foreground mt-1">
             {post?.title && <>For <span className="font-medium text-foreground">{post.title}</span>. </>}
-            Payment unlocks admin review — once approved, your article is published.
+            After payment, Foxwood reviews your article. Your days start when it goes live.
           </p>
         </div>
         <Link to="/dashboard/blog" className="btn-ghost text-sm self-start">Back to my blogs</Link>
@@ -128,7 +184,7 @@ function PayForBlog() {
             <Star className="h-4 w-4 text-primary" /> {activePkg.name} · {Number(activePkg.price) === 0 ? "Free" : `KSh ${Number(activePkg.price).toLocaleString()}`}
           </div>
           {isTillPayment(pending) ? (
-            <div className="mt-4"><TillPayment key={pending} checkoutRequestId={pending!} amount={Number(activePkg.price)} /></div>
+            <div className="mt-4"><TillPayment key={pending} checkoutRequestId={pending!} amount={Number(activePkg.price)} onSent={() => qc.invalidateQueries({ queryKey: ["blog-waiting-payment", id] })} /></div>
           ) : (<>
           {Number(activePkg.price) > 0 && (
             <>

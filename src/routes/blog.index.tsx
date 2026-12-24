@@ -5,7 +5,7 @@ import heroBlog from "@/assets/hero-blog.jpg";
 import blogPlaceholder from "@/assets/blog-placeholder.jpg";
 import { PageHero } from "@/components/site/PageHero";
 import { absoluteUrl } from "@/lib/site-url";
-import { listPublishedPosts, getAuthor, type BlogPost, type AuthorProfile } from "@/lib/blog";
+import { listPublishedPosts, getAuthor, isFeaturedPost, type BlogPost, type AuthorProfile } from "@/lib/blog";
 import { Calendar, Clock, ArrowRight, User } from "lucide-react";
 
 const OG_IMAGE = absoluteUrl(heroBlog);
@@ -104,7 +104,7 @@ function FeaturedPost({ p, authorMap }: { p: BlogPost; authorMap: Map<string, Au
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
           <span className="absolute top-4 left-4 rounded-full bg-secondary text-secondary-foreground text-xs font-bold uppercase tracking-wider px-3 py-1">
-            {p.is_sponsored ? "Sponsored" : "Featured"}
+            {p.is_sponsored ? "Sponsored" : isFeaturedPost(p) ? "Featured" : "Latest"}
           </span>
         </div>
         <div className="flex flex-col justify-center p-6 sm:p-10 gap-4">
@@ -150,8 +150,8 @@ function PostCard({ p, authorMap }: { p: BlogPost; authorMap: Map<string, Author
           <span className="absolute top-3 left-3 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 capitalize shadow-soft">
             {p.category.replace("-", " ")}
           </span>
-          {p.is_sponsored && (
-            <span className="absolute top-3 right-3 rounded-full bg-secondary text-white text-[10px] font-bold uppercase px-2 py-0.5">Sponsored</span>
+          {(p.is_sponsored || isFeaturedPost(p)) && (
+            <span className="absolute top-3 right-3 rounded-full bg-secondary text-white text-[10px] font-bold uppercase px-2 py-0.5">{p.is_sponsored ? "Sponsored" : "Featured"}</span>
           )}
         </div>
         <div className="flex flex-1 flex-col p-5">

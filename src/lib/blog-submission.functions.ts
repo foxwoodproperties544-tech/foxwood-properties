@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { liveUntil } from "./blog-live";
 
 /** Payment records can only be written by the server. */
 const paymentsDb = async () =>
@@ -127,12 +128,17 @@ export const adminDeleteBlogPackage = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Author: create or update a draft. Only allowed on draft/changes_requested/rejected. */
+/** Keeps the purchase record's end date the same as the post's. */
+async function syncPurchase(supabase: any, postId: string, until: string | null) {
+  if (until) await supabase.from("blog_post_purchases").update({ expires_at: until }).eq("post_id", postId).eq("status", "active");
+}
+
+/** Author: create or update a draft, before it is sent for review. */
 export const saveBlogDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => draftSchema.parse(d))
   .handler(async ({ data, context }) => {
-    const editableStatuses = ["draft", "changes_requested", "rejected"];
+    const editableStatuses = ["draft", "pending_payment", "changes_requested", "rejected"];
     let postId = data.id ?? null;
 
     if (postId) {
@@ -178,7 +184,7 @@ export const adminListAllBlogPosts = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     const { data, error } = await context.supabase
       .from("blog_posts")
-      .select("id, slug, title, status, category, published_at, expires_at, created_at, package_id")
+      .select("id, slug, title, status, category, published_at, expires_at, created_at, package_id, is_featured, is_sponsored, blog_packages(name, is_featured)")
       .limit(1000);
     if (error) throw error;
     const when = (p: { published_at: string | null; created_at: string }) => new Date(p.published_at ?? p.created_at).getTime();
@@ -192,23 +198,51 @@ export const adminSetBlogStatus = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { data: old, error: readError } = await context.supabase
-      .from("blog_posts").select("published_at, expires_at").eq("id", data.id).maybeSingle();
+      .from("blog_posts").select("title, author_id, status, package_id, submitted_at, published_at, expires_at, blog_packages(duration_days)").eq("id", data.id).maybeSingle();
     if (readError) throw readError;
     if (!old) throw new Error("Post not found");
     const now = new Date().toISOString();
+    const until = liveUntil(old, old.blog_packages?.duration_days);
     const { error } = await context.supabase.from("blog_posts").update(
       data.status === "draft" ? { status: "draft" } : {
         status: "published",
         published_at: old.published_at ?? now,
-        expires_at: old.expires_at && old.expires_at > now ? old.expires_at : null,
+        expires_at: until,
         reviewed_at: now, reviewed_by: context.userId,
       }).eq("id", data.id);
     if (error) throw error;
+    if (data.status === "published" && old.status !== "published") {
+      await syncPurchase(context.supabase, data.id, until);
+      const { emailBlogWriter } = await import("./blog-alerts.server");
+      await emailBlogWriter({
+        postId: data.id, writerId: old.author_id, actorId: context.userId, title: old.title,
+        heading: "Your blog post is live", message: "Foxwood has published your article. Thank you for writing with us.",
+      });
+    }
     const { writeAudit } = await import("./audit.server");
     await writeAudit({
       actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
       action: data.status === "published" ? "blog.publish" : "blog.hide", entityType: "blog_post", entityId: data.id,
       summary: data.status === "published" ? "Published blog post" : "Moved blog post to draft",
+    });
+    return { ok: true };
+  });
+
+/** Admin: put a post first on the blog and on the home page, free of charge, until it is switched off. */
+export const adminSetBlogFeatured = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), featured: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { data: row, error } = await context.supabase.from("blog_posts")
+      .update({ is_featured: data.featured }).eq("id", data.id).select("title").maybeSingle();
+    if (error) throw error;
+    if (!row) throw new Error("Post not found");
+    const { writeAudit } = await import("./audit.server");
+    await writeAudit({
+      actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
+      action: data.featured ? "blog.feature" : "blog.unfeature", entityType: "blog_post", entityId: data.id,
+      summary: `${data.featured ? "Featured" : "Stopped featuring"} blog post: ${row.title}`,
     });
     return { ok: true };
   });
@@ -228,7 +262,7 @@ export const adminSaveBlogPost = createServerFn({ method: "POST" })
 
     const { data: old, error: readError } = data.id
       ? await context.supabase.from("blog_posts")
-          .select("id, slug, status, published_at, expires_at, package_id").eq("id", data.id).maybeSingle()
+          .select("id, slug, status, author_id, submitted_at, published_at, expires_at, package_id, blog_packages(duration_days)").eq("id", data.id).maybeSingle()
       : { data: null, error: null };
     if (readError) throw readError;
     if (data.id && !old) throw new Error("Post not found");
@@ -250,11 +284,10 @@ export const adminSaveBlogPost = createServerFn({ method: "POST" })
     if (data.status === "published") {
       const day = data.date ?? today;
       const sameDay = old?.published_at && nairobiDay(new Date(old.published_at)) === day;
-      const paidUntil = old?.package_id && old.expires_at && new Date(old.expires_at) > new Date() ? old.expires_at : null;
       live = {
         published_at: sameDay ? old!.published_at
           : day === today ? new Date().toISOString() : new Date(`${day}T09:00:00+03:00`).toISOString(),
-        expires_at: paidUntil,
+        expires_at: old ? liveUntil(old, old.blog_packages?.duration_days) : null,
         reviewed_at: new Date().toISOString(), reviewed_by: context.userId,
       };
     }
@@ -268,6 +301,14 @@ export const adminSaveBlogPost = createServerFn({ method: "POST" })
     if (error) throw error;
 
     if (data.status === "published" && old?.status !== "published") {
+      if (old) {
+        await syncPurchase(context.supabase, old.id, (live as { expires_at?: string | null }).expires_at ?? null);
+        const { emailBlogWriter } = await import("./blog-alerts.server");
+        await emailBlogWriter({
+          postId: old.id, writerId: old.author_id, actorId: context.userId, title: fields.title,
+          heading: "Your blog post is live", message: "Foxwood has published your article. Thank you for writing with us.",
+        });
+      }
       const { writeAudit } = await import("./audit.server");
       await writeAudit({
         actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
@@ -321,8 +362,17 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
     if (!post) throw new Error("Post not found");
     if (post.author_id !== context.userId) throw new Error("Not your post");
     if (!["draft", "pending_payment", "changes_requested", "rejected", "expired"].includes(post.status)) {
-      throw new Error(`Cannot pay while status is ${post.status}`);
+      throw new Error("This post was already sent to Foxwood.");
     }
+    // Never charge twice: a paid post goes straight back for review.
+    if (post.status !== "expired") {
+      const { data: paid } = await context.supabase.from("blog_post_purchases").select("id")
+        .eq("post_id", post.id).eq("status", "active").limit(1);
+      if (paid?.length) throw new Error("This post is already paid for. Press Send for review.");
+    }
+    const { data: checking } = await context.supabase.from("mpesa_transactions").select("id")
+      .eq("blog_post_id", post.id).eq("status", "pending").not("claimed_code", "is", null).limit(1);
+    if (checking?.length) throw new Error("Foxwood is still checking your last payment for this post.");
 
     const { data: pkg } = await context.supabase
       .from("blog_packages").select("*").eq("id", data.packageId).eq("active", true).maybeSingle();
@@ -341,6 +391,8 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
         submitted_at: new Date().toISOString(), expires_at: expires,
         is_sponsored: pkg.is_sponsored ?? false,
       }).eq("id", post.id);
+      const { alertBlogWaiting } = await import("./blog-alerts.server");
+      await alertBlogWaiting(post.id);
       return { free: true };
     }
 
@@ -376,6 +428,27 @@ export const startBlogSubmissionPayment = createServerFn({ method: "POST" })
     }).eq("id", post.id);
 
     return { checkoutRequestId: stk.CheckoutRequestID, customerMessage: stk.CustomerMessage, free: false };
+  });
+
+/** Author: send a post that is already paid for back to Foxwood, after changes. No new payment. */
+export const resubmitBlogPost = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ postId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: post } = await context.supabase
+      .from("blog_posts").select("id, author_id, status, published_at").eq("id", data.postId).maybeSingle();
+    if (!post || post.author_id !== context.userId) throw new Error("Post not found");
+    if (!["draft", "changes_requested", "rejected"].includes(post.status)) throw new Error("This post was already sent to Foxwood.");
+    const { data: paid } = await context.supabase.from("blog_post_purchases").select("id")
+      .eq("post_id", post.id).eq("status", "active").limit(1);
+    if (!paid?.length) throw new Error("Choose a package first.");
+    const { error } = await (await paymentsDb()).from("blog_posts").update({
+      status: "pending_review", ...(post.published_at ? {} : { submitted_at: new Date().toISOString() }),
+    }).eq("id", post.id);
+    if (error) throw error;
+    const { alertBlogWaiting } = await import("./blog-alerts.server");
+    await alertBlogWaiting(post.id);
+    return { ok: true };
   });
 
 /** Admin: list submissions by status */
@@ -420,16 +493,11 @@ export const adminApproveBlogPost = createServerFn({ method: "POST" })
     await assertAdmin(context.supabase, context.userId);
     const { data: post } = await context.supabase
       .from("blog_posts")
-      .select("id, author_id, expires_at, package_id, blog_packages(duration_days, is_sponsored)")
+      .select("id, title, author_id, status, submitted_at, published_at, expires_at, package_id, blog_packages(duration_days)")
       .eq("id", data.id).maybeSingle();
     if (!post) throw new Error("Not found");
 
-    // Ensure expires_at is set (fallback 30d)
-    let expiresAt = post.expires_at;
-    if (!expiresAt) {
-      const days = (post as any).blog_packages?.duration_days ?? 30;
-      expiresAt = new Date(Date.now() + days * 86400_000).toISOString();
-    }
+    const expiresAt = liveUntil(post, post.blog_packages?.duration_days);
 
     const { error } = await context.supabase.from("blog_posts").update({
       status: "published",
@@ -441,14 +509,13 @@ export const adminApproveBlogPost = createServerFn({ method: "POST" })
     }).eq("id", data.id);
     if (error) throw error;
 
-    if (post.author_id) {
-      await context.supabase.from("notifications").insert({
-        user_id: post.author_id, type: "blog_approved",
-        title: "Your blog post is live",
-        body: "Your submission has been approved and published.",
-        link: "/dashboard/blog",
-      });
-    }
+    await syncPurchase(context.supabase, data.id, expiresAt);
+
+    const { emailBlogWriter } = await import("./blog-alerts.server");
+    await emailBlogWriter({
+      postId: data.id, writerId: post.author_id, actorId: context.userId, title: post.title,
+      heading: "Your blog post is live", message: "Foxwood has approved and published your article. Thank you for writing with us.",
+    });
     const { writeAudit } = await import("./audit.server");
     await writeAudit({
       actorId: context.userId, actorEmail: (context.claims as any)?.email ?? null,
@@ -464,17 +531,17 @@ export const adminRejectBlogPost = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), notes: z.string().min(3).max(1000) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data: post } = await context.supabase.from("blog_posts").select("author_id").eq("id", data.id).maybeSingle();
+    const { data: post } = await context.supabase.from("blog_posts").select("author_id, title").eq("id", data.id).maybeSingle();
     const { error } = await context.supabase.from("blog_posts").update({
       status: "rejected", reviewed_at: new Date().toISOString(),
       reviewed_by: context.userId, admin_notes: data.notes,
     }).eq("id", data.id);
     if (error) throw error;
-    if (post?.author_id) {
-      await context.supabase.from("notifications").insert({
-        user_id: post.author_id, type: "blog_rejected",
-        title: "Your blog post was rejected",
-        body: data.notes, link: "/dashboard/blog",
+    if (post) {
+      const { emailBlogWriter } = await import("./blog-alerts.server");
+      await emailBlogWriter({
+        postId: data.id, writerId: post.author_id, actorId: context.userId, title: post.title,
+        heading: "We could not publish your blog post", message: `${data.notes}\n\nYou can change the article and send it again. You do not pay again.`,
       });
     }
     const { writeAudit } = await import("./audit.server");
@@ -492,17 +559,17 @@ export const adminRequestBlogRevisions = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), notes: z.string().min(3).max(1000) }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data: post } = await context.supabase.from("blog_posts").select("author_id").eq("id", data.id).maybeSingle();
+    const { data: post } = await context.supabase.from("blog_posts").select("author_id, title").eq("id", data.id).maybeSingle();
     const { error } = await context.supabase.from("blog_posts").update({
       status: "changes_requested", reviewed_at: new Date().toISOString(),
       reviewed_by: context.userId, admin_notes: data.notes,
     }).eq("id", data.id);
     if (error) throw error;
-    if (post?.author_id) {
-      await context.supabase.from("notifications").insert({
-        user_id: post.author_id, type: "blog_changes_requested",
-        title: "Revisions requested on your blog post",
-        body: data.notes, link: "/dashboard/blog",
+    if (post) {
+      const { emailBlogWriter } = await import("./blog-alerts.server");
+      await emailBlogWriter({
+        postId: data.id, writerId: post.author_id, actorId: context.userId, title: post.title,
+        heading: "Please change your blog post", message: `${data.notes}\n\nEdit the article, then send it for review again. You do not pay again.`,
       });
     }
     return { ok: true };

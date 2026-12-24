@@ -4,7 +4,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import heroBlog from "@/assets/hero-blog.jpg";
 import blogPlaceholder from "@/assets/blog-placeholder.jpg";
 import { PageHero } from "@/components/site/PageHero";
-import { listPublishedPosts, type BlogPost } from "@/lib/blog";
+import { listPublishedPosts, isFeaturedPost, type BlogPost } from "@/lib/blog";
 import { Calendar, Clock, ArrowRight, Tag as TagIcon } from "lucide-react";
 
 const qo = (tag: string) =>
@@ -64,7 +64,7 @@ function Card({ p }: { p: BlogPost }) {
         <div className="relative aspect-[16/10] overflow-hidden bg-muted">
           <img src={img} alt={p.title} loading="lazy" decoding="async"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-          {p.is_sponsored && <span className="absolute top-3 left-3 rounded-full bg-secondary text-white px-2 py-0.5 text-[10px] font-bold uppercase">Sponsored</span>}
+          {(p.is_sponsored || isFeaturedPost(p)) && <span className="absolute top-3 left-3 rounded-full bg-secondary text-white px-2 py-0.5 text-[10px] font-bold uppercase">{p.is_sponsored ? "Sponsored" : "Featured"}</span>}
         </div>
         <div className="p-5">
           <h3 className="font-bold text-lg leading-snug group-hover:text-primary transition">{p.title}</h3>

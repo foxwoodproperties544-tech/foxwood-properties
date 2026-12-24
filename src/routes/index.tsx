@@ -10,6 +10,7 @@ import { PropertyCard } from "@/components/site/PropertyCard";
 import { RecentlyViewedRail } from "@/components/site/RecentlyViewedRail";
 import { AdSlot } from "@/components/site/AdSlot";
 import { DIRECTORY_COMPANIES } from "@/lib/business-directory";
+import { HomeBlog } from "@/components/site/HomeBlog";
 import { DirectoryPreview } from "@/components/site/DirectoryPreview";
 
 const HERO_IMAGE = p1;
@@ -173,6 +174,8 @@ function Index() {
         initial={7}
         showSponsored
       />
+
+      <HomeBlog />
 
       {/* SPONSORED */}
       <section className="container-page">

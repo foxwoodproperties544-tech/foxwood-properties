@@ -71,8 +71,8 @@ function WriterPosts() {
             {posts.map((p: any) => {
               const meta = STATUS_META[p.status] ?? STATUS_META.draft;
               const Icon = meta.icon;
-              const canEdit = ["draft", "changes_requested", "rejected"].includes(p.status);
-              const needsPayment = ["draft", "changes_requested", "rejected", "expired"].includes(p.status);
+              const canEdit = ["pending_payment", "draft", "changes_requested", "rejected"].includes(p.status);
+              const needsPayment = ["pending_payment", "draft", "changes_requested", "rejected", "expired"].includes(p.status);
               return (
                 <div key={p.id} className="p-4 md:p-5 flex flex-col md:flex-row md:items-center gap-4">
                   <div className="flex-1 min-w-0">
@@ -111,7 +111,7 @@ function WriterPosts() {
                     )}
                     {needsPayment && (
                       <Link to="/dashboard/blog/$id/pay" params={{ id: p.id }} className="btn-primary btn-primary-hover text-sm inline-flex items-center gap-1">
-                        <CreditCard className="h-3.5 w-3.5" /> {p.status === "expired" ? "Renew" : "Choose package & submit"}
+                        <CreditCard className="h-3.5 w-3.5" /> {p.status === "expired" ? "Renew" : p.status === "pending_payment" ? "Finish payment" : "Submit for review"}
                       </Link>
                     )}
                     {["published", "approved"].includes(p.status) && (

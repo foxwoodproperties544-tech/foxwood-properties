@@ -3,8 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, PlusCircle } from "lucide-react";
-import { adminDeleteBlogPost, adminListAllBlogPosts, adminSetBlogStatus } from "@/lib/blog-submission.functions";
+import { Loader2, PlusCircle, Star } from "lucide-react";
+import { adminDeleteBlogPost, adminListAllBlogPosts, adminSetBlogFeatured, adminSetBlogStatus } from "@/lib/blog-submission.functions";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -19,6 +19,7 @@ export function AdminBlogTable() {
   const qc = useQueryClient();
   const list = useServerFn(adminListAllBlogPosts);
   const setStatus = useServerFn(adminSetBlogStatus);
+  const feature = useServerFn(adminSetBlogFeatured);
   const del = useServerFn(adminDeleteBlogPost);
   const [filter, setFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
@@ -71,7 +72,7 @@ export function AdminBlogTable() {
       </div>
 
       <div className="mt-5 overflow-hidden rounded-xl border border-border bg-card">
-        <div className="hidden grid-cols-[minmax(0,1fr)_230px_170px] gap-4 bg-primary-soft px-4 py-3 text-sm font-bold md:grid">
+        <div className="hidden grid-cols-[minmax(0,1fr)_220px_250px] gap-4 bg-primary-soft px-4 py-3 text-sm font-bold md:grid">
           <span>Blog</span><span>Status</span><span>Actions</span>
         </div>
         {isLoading ? <p className="p-6 text-sm text-muted-foreground">Loading…</p>
@@ -83,9 +84,14 @@ export function AdminBlogTable() {
                 const value = picked[p.id] ?? p.status;
                 const expired = p.status === "published" && p.expires_at && new Date(p.expires_at) < new Date();
                 return (
-                  <li key={p.id} className="grid gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_230px_170px] md:items-center md:gap-4">
+                  <li key={p.id} className="grid gap-3 px-4 py-4 md:grid-cols-[minmax(0,1fr)_220px_250px] md:items-center md:gap-4">
                     <div className="min-w-0">
                       <div className="font-semibold">{p.title}</div>
+                      {(p.is_featured || p.is_sponsored || p.blog_packages?.is_featured) && (
+                        <span className="mt-1 mr-2 inline-flex items-center gap-1 rounded-full bg-secondary/10 px-2 py-0.5 text-[11px] font-semibold text-secondary">
+                          <Star className="h-3 w-3 fill-current" /> {p.is_sponsored ? "Sponsored (paid)" : p.is_featured ? "Featured" : "Featured (paid)"}
+                        </span>
+                      )}
                       <div className="mt-0.5 text-xs text-muted-foreground">
                         {nice(p.category)} · {p.published_at
                           ? new Date(p.published_at).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
@@ -112,6 +118,11 @@ export function AdminBlogTable() {
                       {p.status === "published" && !expired && (
                         <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer" className="text-primary underline">View</a>
                       )}
+                      <button type="button" disabled={!!busy} className="text-primary underline"
+                        onClick={() => run(p.id, () => feature({ data: { id: p.id, featured: !p.is_featured } }),
+                          p.is_featured ? "No longer featured" : p.status === "published" ? "The post is now featured" : "It will be featured once it is published")}>
+                        {p.is_featured ? "Unfeature" : "Feature"}
+                      </button>
                       <button type="button" disabled={!!busy} onClick={() => setToDelete(p)} className="text-red-700 underline">Delete</button>
                     </div>
                   </li>

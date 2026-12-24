@@ -729,6 +729,7 @@ export type Database = {
           excerpt: string | null
           expires_at: string | null
           id: string
+          is_featured: boolean
           is_sponsored: boolean
           package_id: string | null
           plagiarism_checked_at: string | null
@@ -760,6 +761,7 @@ export type Database = {
           excerpt?: string | null
           expires_at?: string | null
           id?: string
+          is_featured?: boolean
           is_sponsored?: boolean
           package_id?: string | null
           plagiarism_checked_at?: string | null
@@ -790,6 +792,7 @@ export type Database = {
           excerpt?: string | null
           expires_at?: string | null
           id?: string
+          is_featured?: boolean
           is_sponsored?: boolean
           package_id?: string | null
           plagiarism_checked_at?: string | null
