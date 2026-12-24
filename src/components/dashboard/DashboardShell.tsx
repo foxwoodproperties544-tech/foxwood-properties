@@ -113,6 +113,7 @@ function useNav(): { section: string; items: NavItem[] }[] {
         { to: "/admin/subscriptions", label: "Subscriptions", icon: Star },
         { to: "/admin/notifications", label: "Notifications", icon: Bell },
         { to: "/admin/blog", label: "Blog submissions", icon: FileText },
+        { to: "/admin/comments", label: "Blog comments", icon: MessageCircle },
         { to: "/admin/blog-packages", label: "Blog packages", icon: PlusCircle },
         { to: "/admin/tier-plans", label: "Agent tier plans", icon: PlusCircle },
 

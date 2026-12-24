@@ -220,7 +220,7 @@ export async function postComment(input: {
   if (!user) return { ok: false, error: "Please sign in to comment." };
   const { error } = await supabase.from("blog_comments").insert({
     post_id: input.postId, parent_id: input.parentId,
-    author_id: user.id, author_name: input.authorName || user.email?.split("@")[0] || "Anonymous",
+    author_id: user.id, author_name: input.authorName || String(user.user_metadata?.full_name ?? "").trim().slice(0, 80) || "A reader",
     author_email: user.email ?? null, body: input.body, status: "pending",
   });
   if (error) return { ok: false, error: error.message };

@@ -81,6 +81,7 @@ import { Route as AuthenticatedAdminAuditRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminBlogPackagesRouteImport } from './routes/_authenticated/admin.blog-packages'
 import { Route as AuthenticatedAdminBrandingRouteImport } from './routes/_authenticated/admin.branding'
+import { Route as AuthenticatedAdminCommentsRouteImport } from './routes/_authenticated/admin.comments'
 import { Route as AuthenticatedAdminCompaniesRouteImport } from './routes/_authenticated/admin.companies'
 import { Route as AuthenticatedAdminCompanyClicksRouteImport } from './routes/_authenticated/admin.company-clicks'
 import { Route as AuthenticatedAdminDeletionRequestsRouteImport } from './routes/_authenticated/admin.deletion-requests'
@@ -542,6 +543,12 @@ const AuthenticatedAdminBrandingRoute =
   AuthenticatedAdminBrandingRouteImport.update({
     id: '/branding',
     path: '/branding',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminCommentsRoute =
+  AuthenticatedAdminCommentsRouteImport.update({
+    id: '/comments',
+    path: '/comments',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminCompaniesRoute =
@@ -1175,6 +1182,7 @@ export interface FileRoutesByFullPath {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/comments': typeof AuthenticatedAdminCommentsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
@@ -1342,6 +1350,7 @@ export interface FileRoutesByTo {
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/admin/comments': typeof AuthenticatedAdminCommentsRoute
   '/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
@@ -1507,6 +1516,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/blog-packages': typeof AuthenticatedAdminBlogPackagesRoute
   '/_authenticated/admin/branding': typeof AuthenticatedAdminBrandingRoute
+  '/_authenticated/admin/comments': typeof AuthenticatedAdminCommentsRoute
   '/_authenticated/admin/companies': typeof AuthenticatedAdminCompaniesRoute
   '/_authenticated/admin/company-clicks': typeof AuthenticatedAdminCompanyClicksRoute
   '/_authenticated/admin/deletion-requests': typeof AuthenticatedAdminDeletionRequestsRoute
@@ -1677,6 +1687,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/comments'
     | '/admin/companies'
     | '/admin/company-clicks'
     | '/admin/deletion-requests'
@@ -1844,6 +1855,7 @@ export interface FileRouteTypes {
     | '/admin/blog'
     | '/admin/blog-packages'
     | '/admin/branding'
+    | '/admin/comments'
     | '/admin/companies'
     | '/admin/company-clicks'
     | '/admin/deletion-requests'
@@ -2008,6 +2020,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/blog-packages'
     | '/_authenticated/admin/branding'
+    | '/_authenticated/admin/comments'
     | '/_authenticated/admin/companies'
     | '/_authenticated/admin/company-clicks'
     | '/_authenticated/admin/deletion-requests'
@@ -2682,6 +2695,13 @@ declare module '@tanstack/react-router' {
       path: '/branding'
       fullPath: '/admin/branding'
       preLoaderRoute: typeof AuthenticatedAdminBrandingRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/comments': {
+      id: '/_authenticated/admin/comments'
+      path: '/comments'
+      fullPath: '/admin/comments'
+      preLoaderRoute: typeof AuthenticatedAdminCommentsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/companies': {
@@ -3361,6 +3381,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminBlogPackagesRoute: typeof AuthenticatedAdminBlogPackagesRoute
   AuthenticatedAdminBrandingRoute: typeof AuthenticatedAdminBrandingRoute
+  AuthenticatedAdminCommentsRoute: typeof AuthenticatedAdminCommentsRoute
   AuthenticatedAdminCompaniesRoute: typeof AuthenticatedAdminCompaniesRoute
   AuthenticatedAdminCompanyClicksRoute: typeof AuthenticatedAdminCompanyClicksRoute
   AuthenticatedAdminDeletionRequestsRoute: typeof AuthenticatedAdminDeletionRequestsRoute
@@ -3403,6 +3424,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminBlogPackagesRoute: AuthenticatedAdminBlogPackagesRoute,
   AuthenticatedAdminBrandingRoute: AuthenticatedAdminBrandingRoute,
+  AuthenticatedAdminCommentsRoute: AuthenticatedAdminCommentsRoute,
   AuthenticatedAdminCompaniesRoute: AuthenticatedAdminCompaniesRoute,
   AuthenticatedAdminCompanyClicksRoute: AuthenticatedAdminCompanyClicksRoute,
   AuthenticatedAdminDeletionRequestsRoute:
