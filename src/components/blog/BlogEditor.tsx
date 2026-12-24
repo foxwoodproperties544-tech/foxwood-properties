@@ -1,7 +1,7 @@
-import { useDeferredValue, useMemo, useState, type ClipboardEvent } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useDeferredValue, useMemo, useRef, useState, type ClipboardEvent } from "react";
 import { toast } from "sonner";
 import { renderMarkdown } from "@/lib/markdown";
+import { articlePhotos, changePhoto, insertPhoto, photoCode, removePhoto, uploadBlogPhoto } from "@/lib/blog-photos";
 import { isArticlePaste, readPaste } from "@/lib/blog-paste";
 import { blogSlug, overallLight, readabilityChecks, seoChecks, youtubeId, type Light, type SeoCheck } from "@/lib/blog-seo";
 import { Bold, Italic, List, ListOrdered, Link as LinkIcon, Image as ImageIcon, Heading2, Heading3, Quote, Table, Youtube, Loader2, Eye, PencilLine } from "lucide-react";
@@ -52,6 +52,12 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
   const [uploading, setUploading] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
 
+  const latest = useRef(initial);
+  latest.current = initial;
+  /** Where the writer last was in the article, so a photo lands there. */
+  const cursor = useRef<number | null>(null);
+  const photos = useMemo(() => articlePhotos(initial.content), [initial.content]);
+
   const html = useMemo(() => (tab === "preview" ? renderMarkdown(initial.content || "*Nothing to preview yet.*") : ""), [tab, initial.content]);
 
   function set<K extends keyof BlogValue>(k: K, v: BlogValue[K]) {
@@ -68,6 +74,12 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
 
   /** A finished article pasted in is split into title, headings, paragraphs and lists. */
   function onPaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const picture = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+    if (picture && !e.clipboardData.getData("text/plain").trim()) {
+      e.preventDefault();
+      cursor.current = e.currentTarget.selectionEnd;
+      return void uploadImage(picture, "content");
+    }
     const htmlText = e.clipboardData.getData("text/html");
     const plain = e.clipboardData.getData("text/plain");
     if (!isArticlePaste(htmlText, plain)) return;
@@ -107,19 +119,28 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
   }
 
   async function uploadImage(file: File, into: "content" | "cover") {
-    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5MB");
     const setLoad = into === "cover" ? setUploadingCover : setUploading;
     setLoad(true);
     try {
-      const path = `posts/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      const { error } = await supabase.storage.from("blog-images").upload(path, file);
-      if (error) throw error;
-      const { data: pub } = supabase.storage.from("blog-images").getPublicUrl(path);
-      const url = pub.publicUrl;
-      if (into === "cover") set("cover_image", url);
-      else wrap(`![describe this photo](${url})`, "", "");
-      toast.success("Image uploaded");
-    } catch (e: any) { toast.error(e.message ?? "Upload failed"); }
+      const url = await uploadBlogPhoto(file);
+      // Read the newest text: the writer may have kept typing during the upload.
+      const now = latest.current;
+      if (into === "cover") {
+        onChange({ ...now, cover_image: url });
+        toast.success("Cover photo added");
+      } else {
+        const code = photoCode("", "", url);
+        const box = document.getElementById("blog-content") as HTMLTextAreaElement | null;
+        // Not clicked into the article yet: add the photo at the end.
+        const at = cursor.current === null ? now.content.length : box?.selectionEnd ?? cursor.current;
+        const content = insertPhoto(now.content, at, code);
+        cursor.current = content.indexOf(code) + code.length;
+        onChange({ ...now, content });
+        toast.success("Photo added. Now describe it under the article.");
+        const index = articlePhotos(content).findIndex((p) => p.url === url);
+        setTimeout(() => document.getElementById(`blog-photo-alt-${index}`)?.focus(), 150);
+      }
+    } catch (e: any) { toast.error(e?.message ?? "The photo was not added. Please try again."); }
     finally { setLoad(false); }
   }
 
@@ -229,7 +250,7 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
               <label className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 text-sm font-medium hover:bg-muted cursor-pointer">
                 {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
                 Photo
-                <input type="file" accept="image/*" className="hidden"
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f, "content"); e.currentTarget.value = ""; }} />
               </label>
             </div>
@@ -248,6 +269,7 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
           {tab === "write" ? (
             <textarea
               id="blog-content" value={initial.content} onChange={(e) => set("content", e.target.value)} onPaste={onPaste}
+              onSelect={(e) => { cursor.current = e.currentTarget.selectionEnd; }}
               placeholder="Paste your finished article here, or start writing. Headings, paragraphs and lists are found for you."
               className="block w-full min-h-[65vh] bg-field px-5 py-4 text-base leading-relaxed focus:outline-none resize-y"
             />
@@ -263,6 +285,36 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
         </p>
       </div>
 
+      {photos.length > 0 && (
+        <section className="rounded-xl border border-border bg-card p-5" aria-label="Photos in this article">
+          <h2 className="text-lg font-bold">Photos in this article ({photos.length})</h2>
+          <p className={hint}>Say what each photo shows. Google reads the description, and so do people who cannot see the photo.</p>
+          <ul className="mt-4 space-y-5">
+            {photos.map((p) => (
+              <li key={`${p.index}-${p.url}`} className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <img src={p.url} alt={p.alt} className="h-32 w-full rounded-lg border border-border bg-muted object-cover" />
+                <div className="space-y-3">
+                  <div>
+                    <label className={label} htmlFor={`blog-photo-alt-${p.index}`}>Photo description</label>
+                    <input id={`blog-photo-alt-${p.index}`} value={p.alt} maxLength={200}
+                      onChange={(e) => set("content", changePhoto(initial.content, p.index, e.target.value, p.caption))}
+                      placeholder="e.g. Fenced plot for sale in Katani with a red gate" className={field} />
+                  </div>
+                  <div>
+                    <label className={label} htmlFor={`blog-photo-caption-${p.index}`}>Caption {optional}</label>
+                    <input id={`blog-photo-caption-${p.index}`} value={p.caption} maxLength={200}
+                      onChange={(e) => set("content", changePhoto(initial.content, p.index, p.alt, e.target.value))}
+                      placeholder="Words readers see under the photo" className={field} />
+                  </div>
+                  <button type="button" onClick={() => set("content", removePhoto(initial.content, p.index))}
+                    className="text-sm font-semibold text-red-700 hover:underline">Remove photo</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <CheckPanel title="SEO check" note="These help people find the article on Google. You can publish without all of them." checks={seo} />
       <CheckPanel title="Readability check" note="These help visitors read the article easily." checks={readability} />
 
@@ -270,18 +322,19 @@ export function BlogEditor({ initial, onChange, isAdmin, isLive, otherStatus, to
         <label className={label}>Cover photo</label>
         {initial.cover_image ? (
           <div className="mt-1 relative">
-            <img src={initial.cover_image} alt="Cover" className="w-full h-64 object-cover rounded-xl" />
+            <img src={initial.cover_image} alt="" className="w-full h-64 object-cover rounded-xl" />
             <button type="button" onClick={() => set("cover_image", "")}
               className="absolute top-3 right-3 rounded-full bg-black/60 text-white text-xs font-semibold px-3 py-1">Remove</button>
           </div>
         ) : (
           <label className="mt-1 flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed border-border cursor-pointer hover:bg-muted/50">
             {uploadingCover ? <Loader2 className="h-6 w-6 animate-spin" /> : <ImageIcon className="h-7 w-7 text-muted-foreground" />}
-            <span className="mt-2 text-sm text-muted-foreground">Click to upload a cover photo (wide photos look best)</span>
-            <input type="file" accept="image/*" className="hidden"
+            <span className="mt-2 px-4 text-center text-sm text-muted-foreground">Click to upload a cover photo (wide photos look best)</span>
+            <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
               onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadImage(f, "cover"); e.currentTarget.value = ""; }} />
           </label>
         )}
+        <p className={hint}>JPG, PNG or WebP. The article title is used as its description.</p>
       </div>
 
       <div>

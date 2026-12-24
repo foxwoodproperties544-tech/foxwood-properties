@@ -46,6 +46,7 @@ import { Route as AuthenticatedSavedSearchesRouteImport } from './routes/_authen
 import { Route as AgentsIndexRouteImport } from './routes/agents.index'
 import { Route as AgentsIdRouteImport } from './routes/agents.$id'
 import { Route as AgentsBecomeRouteImport } from './routes/agents.become'
+import { Route as BlogPhotoSplatRouteImport } from './routes/blog-photo.$'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DevButtonsRouteImport } from './routes/dev.buttons'
@@ -361,6 +362,11 @@ const AgentsIdRoute = AgentsIdRouteImport.update({
 const AgentsBecomeRoute = AgentsBecomeRouteImport.update({
   id: '/agents/become',
   path: '/agents/become',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogPhotoSplatRoute = BlogPhotoSplatRouteImport.update({
+  id: '/blog-photo/$',
+  path: '/blog-photo/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -1134,6 +1140,7 @@ export interface FileRoutesByFullPath {
   '/saved-searches': typeof AuthenticatedSavedSearchesRoute
   '/agents/$id': typeof AgentsIdRoute
   '/agents/become': typeof AgentsBecomeRoute
+  '/blog-photo/$': typeof BlogPhotoSplatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
@@ -1300,6 +1307,7 @@ export interface FileRoutesByTo {
   '/saved-searches': typeof AuthenticatedSavedSearchesRoute
   '/agents/$id': typeof AgentsIdRoute
   '/agents/become': typeof AgentsBecomeRoute
+  '/blog-photo/$': typeof BlogPhotoSplatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
@@ -1464,6 +1472,7 @@ export interface FileRoutesById {
   '/_authenticated/saved-searches': typeof AuthenticatedSavedSearchesRoute
   '/agents/$id': typeof AgentsIdRoute
   '/agents/become': typeof AgentsBecomeRoute
+  '/blog-photo/$': typeof BlogPhotoSplatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dev/buttons': typeof DevButtonsRoute
   '/dev/menus': typeof DevMenusRoute
@@ -1633,6 +1642,7 @@ export interface FileRouteTypes {
     | '/saved-searches'
     | '/agents/$id'
     | '/agents/become'
+    | '/blog-photo/$'
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
@@ -1799,6 +1809,7 @@ export interface FileRouteTypes {
     | '/saved-searches'
     | '/agents/$id'
     | '/agents/become'
+    | '/blog-photo/$'
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
@@ -1962,6 +1973,7 @@ export interface FileRouteTypes {
     | '/_authenticated/saved-searches'
     | '/agents/$id'
     | '/agents/become'
+    | '/blog-photo/$'
     | '/blog/$slug'
     | '/dev/buttons'
     | '/dev/menus'
@@ -2127,6 +2139,7 @@ export interface RootRouteChildren {
   TestimonialsRoute: typeof TestimonialsRoute
   AgentsIdRoute: typeof AgentsIdRoute
   AgentsBecomeRoute: typeof AgentsBecomeRoute
+  BlogPhotoSplatRoute: typeof BlogPhotoSplatRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DevButtonsRoute: typeof DevButtonsRoute
   DevMenusRoute: typeof DevMenusRoute
@@ -2424,6 +2437,13 @@ declare module '@tanstack/react-router' {
       path: '/agents/become'
       fullPath: '/agents/become'
       preLoaderRoute: typeof AgentsBecomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog-photo/$': {
+      id: '/blog-photo/$'
+      path: '/blog-photo/$'
+      fullPath: '/blog-photo/$'
+      preLoaderRoute: typeof BlogPhotoSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -3668,6 +3688,7 @@ const rootRouteChildren: RootRouteChildren = {
   TestimonialsRoute: TestimonialsRoute,
   AgentsIdRoute: AgentsIdRoute,
   AgentsBecomeRoute: AgentsBecomeRoute,
+  BlogPhotoSplatRoute: BlogPhotoSplatRoute,
   BlogSlugRoute: BlogSlugRoute,
   DevButtonsRoute: DevButtonsRoute,
   DevMenusRoute: DevMenusRoute,

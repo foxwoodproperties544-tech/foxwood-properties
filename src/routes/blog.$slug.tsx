@@ -46,7 +46,7 @@ export const Route = createFileRoute("/blog/$slug")({
     const { post } = loaderData;
     const title = post.seo_title || `${post.title} — Foxwood Properties`;
     const desc = post.seo_description || post.excerpt || "Read the latest from Foxwood Properties.";
-    const image = post.cover_image || absoluteUrl(heroBlog);
+    const image = absoluteUrl(post.cover_image || heroBlog);
     const url = `${SITE_URL}/blog/${post.slug}`;
     return {
       meta: [
@@ -226,7 +226,7 @@ function PostPage() {
           {date && <span className="flex items-center gap-1.5"><Calendar className="h-4 w-4" />{date}</span>}
           <span className="flex items-center gap-1.5"><Clock className="h-4 w-4" />{post.reading_minutes} min read</span>
         </div>
-        <img src={cover} alt="" width={1600} height={700} fetchPriority="high" decoding="async"
+        <img src={cover} alt={post.cover_image ? post.title : ""} width={1600} height={700} fetchPriority="high" decoding="async"
           className="mt-6 aspect-[16/9] w-full rounded-2xl object-cover md:aspect-[21/9]" />
       </header>
 

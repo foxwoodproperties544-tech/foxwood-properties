@@ -45,7 +45,7 @@ describe("blog seo", () => {
     expect(seo(c, "Internal links")).toBe("good"); expect(seo(c, "Outbound links")).toBe("good");
     expect(seo(c, "Competing links")).toBe("bad"); expect(seo(c, "Keyphrase in photo descriptions")).toBe("good");
     const cover = { keyphrase: "katani", title: "Katani", cover_image: "/c.jpg" };
-    expect(seo(cover, "Photos")).toBe("good"); expect(seo(cover, "Keyphrase in photo descriptions")).toBe("bad");
+    expect(seo(cover, "Photos")).toBe("good"); expect(seo(cover, "Keyphrase in photo descriptions")).toBe("good");
     expect(seo({ content: "![x](/a.png)" }, "Internal links")).toBe("bad");
     expect(seo({ content: "![IMG_1.jpg](/a.jpg)" }, "Photo descriptions")).toBe("ok");
     expect(seo({ content: "[x](https://notfoxwoodproperties.co.ke/)" }, "Internal links")).toBe("bad");

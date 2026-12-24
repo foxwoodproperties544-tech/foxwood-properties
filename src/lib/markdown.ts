@@ -47,8 +47,8 @@ function inline(s: string): string {
   out = out.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, alt, url) => {
     const safe = /^(https?:|\/)/i.test(url) ? url : "#";
     const [rawAlt, caption] = alt.split("|");
-    const cap = caption ? `<figcaption class="mt-2 text-center text-sm text-muted-foreground italic">${esc(caption)}</figcaption>` : "";
-    return `<figure class="my-6"><img src="${safe}" alt="${esc(rawAlt || caption || "")}" loading="lazy" class="w-full rounded-xl border border-border" />${cap}</figure>`;
+    const cap = caption ? `<figcaption class="mt-2 text-center text-sm text-muted-foreground italic">${caption}</figcaption>` : "";
+    return `<figure class="my-6"><img src="${safe}" alt="${rawAlt || caption || ""}" loading="lazy" class="w-full rounded-xl border border-border" />${cap}</figure>`;
   });
   // Links
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, t, u) => {
@@ -109,6 +109,9 @@ export function renderMarkdown(md: string): string {
       out.push(`<aside class="my-6 rounded-xl border-l-4 ${c.cls} border p-4"><div class="flex items-center gap-2 font-semibold mb-1"><span aria-hidden="true">${c.icon}</span> ${c.label}</div><div class="text-foreground/90">${renderMarkdown(buf.join("\n"))}</div></aside>`);
       continue;
     }
+
+    // A photo on its own line stands by itself, not inside a paragraph
+    if (/^!\[[^\]]*\]\([^)]+\)$/.test(line.trim())) { out.push(inline(line.trim())); i++; continue; }
 
     // Headings with id anchors
     const h = /^(#{1,4})\s+(.*)$/.exec(line);

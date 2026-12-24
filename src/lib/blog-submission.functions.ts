@@ -35,7 +35,7 @@ const draftSchema = z.object({
   content: z.string().min(20),
   category: z.string().min(2).max(60).default("guides"),
   tags: z.array(z.string().max(40)).max(20).default([]),
-  cover_image: z.string().url().optional().nullable(),
+  cover_image: z.string().max(1000).regex(/^(https?:\/\/|\/(?!\/))\S+$/, "The cover photo address is not valid").optional().nullable(),
   seo_title: z.string().max(120).optional().nullable(),
   seo_description: z.string().max(300).optional().nullable(),
   reading_minutes: z.coerce.number().int().min(1).max(120).default(5),

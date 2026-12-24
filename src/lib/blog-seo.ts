@@ -203,22 +203,22 @@ export function seoChecks(v: SeoInput): SeoCheck[] {
   else add("bad", "Outbound links", "Link to a useful page on another website, such as a government site.");
 
   // Images
-  // The cover photo counts as a photo, but the website shows it without a description.
-  const allPhotos = photos.length + (v.cover_image ? 1 : 0);
-  if (allPhotos) add("good", "Photos", plural(allPhotos, "photo") + ".");
+  // The website describes the cover photo with the post title.
+  const alts = [...photos, ...(v.cover_image ? [v.title] : [])];
+  if (alts.length) add("good", "Photos", plural(alts.length, "photo") + ".");
   else add("bad", "Photos", "Add a photo.");
-  if (!photos.length) add("bad", "Keyphrase in photo descriptions", "Add a photo inside the article and describe it using the keyphrase.");
+  if (!alts.length) add("bad", "Keyphrase in photo descriptions", "Add a photo and describe it using the keyphrase.");
   else {
-    const am = photos.filter((a) => matches(a, keys) > 0).length;
-    const r = am / photos.length;
+    const am = alts.filter((a) => matches(a, keys) > 0).length;
+    const r = am / alts.length;
     if (!hasKey) add("bad", "Keyphrase in photo descriptions", "Add a keyphrase first.");
-    else if (!am) add("ok", "Keyphrase in photo descriptions", "Use the keyphrase in the words between the [ ] brackets of a photo, where it truly fits.");
-    else if (photos.length >= 5 && r > 0.75) add("ok", "Keyphrase in photo descriptions", "Too many photos use the keyphrase. Describe some in other words.");
-    else if (photos.length > 5 && r < 0.3) add("ok", "Keyphrase in photo descriptions", `Only ${am} of ${photos.length} photos use the keyphrase. Add it to a few more.`);
-    else add("good", "Keyphrase in photo descriptions", `${am} of ${photos.length} photos use the keyphrase.`);
+    else if (!am) add("ok", "Keyphrase in photo descriptions", "Use the keyphrase in a photo description, where it truly fits.");
+    else if (alts.length >= 5 && r > 0.75) add("ok", "Keyphrase in photo descriptions", "Too many photos use the keyphrase. Describe some in other words.");
+    else if (alts.length > 5 && r < 0.3) add("ok", "Keyphrase in photo descriptions", `Only ${am} of ${alts.length} photos use the keyphrase. Add it to a few more.`);
+    else add("good", "Keyphrase in photo descriptions", `${am} of ${alts.length} photos use the keyphrase.`);
   }
   if (photos.some((a) => !a || a === "describe this photo" || /\.(jpe?g|png|webp|gif|avif)$/i.test(a)))
-    add("ok", "Photo descriptions", "A photo still needs a description. Write what it shows between its [ ] brackets.");
+    add("ok", "Photo descriptions", "A photo still needs a description. Write it under Photos in this article.");
 
   // Text length
   if (n >= 300) add("good", "Text length", `${n} words.`);
