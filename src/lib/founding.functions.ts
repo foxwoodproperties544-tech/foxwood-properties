@@ -24,9 +24,8 @@ export const getMyFoundingStatus = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<FoundingStatus> => {
     const { supabase, userId } = context;
     const { data: prof, error: pErr } = await supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select("tier, tier_expires_at, listing_quota, comp_granted_at")
-      .eq("id", userId)
       .maybeSingle();
     if (pErr) throw pErr;
 

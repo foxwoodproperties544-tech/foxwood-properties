@@ -7,9 +7,8 @@ export const getPhoneVerifyStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select("phone, phone_verified, phone_verified_at")
-      .eq("id", context.userId)
       .maybeSingle();
     return data ?? { phone: null, phone_verified: false, phone_verified_at: null };
   });

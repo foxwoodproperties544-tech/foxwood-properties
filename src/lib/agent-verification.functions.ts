@@ -14,9 +14,8 @@ export const requestAgentVerification = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => requestSchema.parse(d ?? {}))
   .handler(async ({ data, context }) => {
     const { data: profile, error } = await context.supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select("id, phone_verified, profile_completed_at, agent_verification_status")
-      .eq("id", context.userId)
       .maybeSingle();
     if (error) throw error;
     if (!profile) throw new Error("Profile not found");

@@ -93,9 +93,8 @@ function NewListing() {
     if (!user) return;
     (async () => {
       const { data: prof } = await supabase
-        .from("profiles")
+        .rpc("my_profile")
         .select(`tier, tier_expires_at, listing_quota, whatsapp, ${PROFILE_COMPLETENESS_COLUMNS}`)
-        .eq("id", user.id)
         .maybeSingle();
       const phone = (prof as any)?.phone ?? "";
       setProfileContact({ phone, whatsapp: (prof as any)?.whatsapp || phone });

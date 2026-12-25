@@ -28,9 +28,8 @@ export const getMySubscription = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<MySubscription> => {
     const { data: prof } = await context.supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select("tier, tier_expires_at, listing_quota, subscription_started_at, pending_tier, subscription_suspended")
-      .eq("id", context.userId)
       .maybeSingle();
 
     const tier = prof?.tier ?? "free";
@@ -92,7 +91,7 @@ export const scheduleDowngrade = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // Verify target plan is cheaper than current
     const { data: prof } = await context.supabase
-      .from("profiles").select("tier").eq("id", context.userId).maybeSingle();
+      .rpc("my_profile").select("tier").maybeSingle();
     if (!prof?.tier || prof.tier === "free") throw new Error("No active paid plan to downgrade");
     const { data: currentPlan } = await context.supabase
       .from("tier_plans").select("price").eq("slug", prof.tier).maybeSingle();
@@ -148,7 +147,7 @@ export const getMyInvoice = createServerFn({ method: "GET" })
     if (error) throw error;
     if (!tx) throw new Error("Invoice not found");
     const { data: profile } = await context.supabase
-      .from("profiles").select("full_name, company_name, phone").eq("id", context.userId).maybeSingle();
+      .rpc("my_profile").select("full_name, company_name, phone").maybeSingle();
     let planName: string | null = null;
     if (tx.tier) {
       const { data: p } = await context.supabase.from("tier_plans").select("name").eq("slug", tx.tier).maybeSingle();
@@ -172,7 +171,8 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
   }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    let query = context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let query = supabaseAdmin
       .from("profiles")
       .select("id, full_name, company_name, phone, tier, tier_expires_at, subscription_started_at, subscription_suspended, pending_tier, listing_quota")
       .neq("tier", "free")
@@ -311,7 +311,8 @@ export const adminListExpiring = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const until = new Date(Date.now() + data.withinDays * 86400_000).toISOString();
-    const { data: rows, error } = await context.supabase
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows, error } = await supabaseAdmin
       .from("profiles")
       .select("id, full_name, company_name, phone, tier, tier_expires_at")
       .neq("tier", "free")

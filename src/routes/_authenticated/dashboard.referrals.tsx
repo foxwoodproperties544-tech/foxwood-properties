@@ -20,11 +20,9 @@ function ReferralsPage() {
       const { data: userData } = await supabase.auth.getUser();
       const uid = userData.user?.id;
       if (!uid) return;
-      const { data: me } = await supabase.from("profiles").select("referral_code").eq("id", uid).maybeSingle();
+      const { data: me } = await supabase.rpc("my_profile").select("referral_code").maybeSingle();
       setCode((me as any)?.referral_code ?? null);
-      const { data: refs } = await supabase
-        .from("profiles").select("id, full_name, created_at")
-        .eq("referred_by", uid).order("created_at", { ascending: false });
+      const { data: refs } = await supabase.rpc("my_referrals");
       setReferred((refs as any) ?? []);
       setLoading(false);
     })();

@@ -26,7 +26,7 @@ function Account() {
     queryKey: ["profile", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      const { data, error } = await supabase.rpc("my_profile").maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -190,7 +190,8 @@ function Account() {
             </div>
           </div>
           <div className="mt-4 flex justify-end">
-            <button disabled={save.isPending} onClick={() => save.mutate()} className="btn-primary btn-primary-hover">
+            {profile.isError && <p className="mr-3 self-center text-sm text-destructive">We could not load your details. Please refresh the page.</p>}
+            <button disabled={save.isPending || !profile.isSuccess} onClick={() => save.mutate()} className="btn-primary btn-primary-hover">
               {save.isPending ? "Saving…" : "Save changes"}
             </button>
           </div>

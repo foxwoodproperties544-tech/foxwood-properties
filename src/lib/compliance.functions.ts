@@ -35,7 +35,7 @@ export const exportMyData = createServerFn({ method: "GET" })
       blogPosts,
       deletionRequests,
     ] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle().then((r) => r.data ?? null),
+      supabase.rpc("my_profile").maybeSingle().then((r) => r.data ?? null),
       pick("properties", "owner_id"),
       pick("favorites", "user_id"),
       pick("saved_searches", "user_id"),

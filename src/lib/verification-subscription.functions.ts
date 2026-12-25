@@ -36,9 +36,8 @@ export const getVerificationSubscription = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<VerificationSubscription> => {
     const { data: prof } = await context.supabase
-      .from("profiles")
+      .rpc("my_profile")
       .select("verification_sub_started_at, verification_sub_expires_at")
-      .eq("id", context.userId)
       .maybeSingle();
 
     const { data: txns } = await context.supabase

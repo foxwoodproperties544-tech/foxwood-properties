@@ -66,7 +66,7 @@ function ProfilePage() {
     queryKey: ["my-profile", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle();
+      const { data, error } = await supabase.rpc("my_profile").maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -208,6 +208,8 @@ function ProfilePage() {
   const verificationStatus = ((data as any)?.agent_verification_status ?? "none") as "none" | "pending" | "approved" | "rejected";
   const isVerified = !!(data as any)?.verified;
 
+  // An empty form here would wipe the saved details as soon as someone pressed Save.
+  if (isError) return <p className="text-sm text-destructive">We could not load your profile. Please refresh the page and try again.</p>;
   if (!profileReady) return <div className="text-sm text-muted-foreground">Loading…</div>;
 
 

@@ -4758,6 +4758,14 @@ export type Database = {
       }
     }
     Functions: {
+      my_profile: {
+        Args: never
+        Returns: Database["public"]["Tables"]["profiles"]["Row"][]
+      }
+      my_referrals: {
+        Args: never
+        Returns: { id: string; full_name: string | null; created_at: string }[]
+      }
       admin_company_pages: {
         Args: Record<PropertyKey, never>
         Returns: {
