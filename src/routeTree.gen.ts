@@ -174,7 +174,6 @@ import { Route as AuthenticatedDashboardVerifyIdRouteImport } from './routes/_au
 import { Route as AuthenticatedDashboardViewingsIndexRouteImport } from './routes/_authenticated/dashboard.viewings.index'
 import { Route as AuthenticatedDashboardViewingsIdRouteImport } from './routes/_authenticated/dashboard.viewings.$id'
 import { Route as ApiPublicFeedsListingsDotxmlRouteImport } from './routes/api/public/feeds/listings[.]xml'
-import { Route as ApiPublicHooksSubscriptionScanRouteImport } from './routes/api/public/hooks/subscription-scan'
 import { Route as AuthenticatedDashboardBlogIdEditRouteImport } from './routes/_authenticated/dashboard.blog.$id.edit'
 import { Route as AuthenticatedDashboardBlogIdPayRouteImport } from './routes/_authenticated/dashboard.blog.$id.pay'
 
@@ -1092,12 +1091,6 @@ const ApiPublicFeedsListingsDotxmlRoute =
     path: '/api/public/feeds/listings.xml',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksSubscriptionScanRoute =
-  ApiPublicHooksSubscriptionScanRouteImport.update({
-    id: '/api/public/hooks/subscription-scan',
-    path: '/api/public/hooks/subscription-scan',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const AuthenticatedDashboardBlogIdEditRoute =
   AuthenticatedDashboardBlogIdEditRouteImport.update({
     id: '/$id/edit',
@@ -1269,7 +1262,6 @@ export interface FileRoutesByFullPath {
   '/dashboard/verify/$id': typeof AuthenticatedDashboardVerifyIdRoute
   '/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
-  '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
   '/admin/packages/': typeof AuthenticatedAdminPackagesIndexRoute
   '/dashboard/blog/': typeof AuthenticatedDashboardBlogIndexRoute
   '/dashboard/leads/': typeof AuthenticatedDashboardLeadsIndexRoute
@@ -1432,7 +1424,6 @@ export interface FileRoutesByTo {
   '/dashboard/verify/$id': typeof AuthenticatedDashboardVerifyIdRoute
   '/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
-  '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
   '/admin/packages': typeof AuthenticatedAdminPackagesIndexRoute
   '/dashboard/blog': typeof AuthenticatedDashboardBlogIndexRoute
   '/dashboard/leads': typeof AuthenticatedDashboardLeadsIndexRoute
@@ -1603,7 +1594,6 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/verify/$id': typeof AuthenticatedDashboardVerifyIdRoute
   '/_authenticated/dashboard/viewings/$id': typeof AuthenticatedDashboardViewingsIdRoute
   '/api/public/feeds/listings.xml': typeof ApiPublicFeedsListingsDotxmlRoute
-  '/api/public/hooks/subscription-scan': typeof ApiPublicHooksSubscriptionScanRoute
   '/_authenticated/admin/packages/': typeof AuthenticatedAdminPackagesIndexRoute
   '/_authenticated/dashboard/blog/': typeof AuthenticatedDashboardBlogIndexRoute
   '/_authenticated/dashboard/leads/': typeof AuthenticatedDashboardLeadsIndexRoute
@@ -1774,7 +1764,6 @@ export interface FileRouteTypes {
     | '/dashboard/verify/$id'
     | '/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
-    | '/api/public/hooks/subscription-scan'
     | '/admin/packages/'
     | '/dashboard/blog/'
     | '/dashboard/leads/'
@@ -1937,7 +1926,6 @@ export interface FileRouteTypes {
     | '/dashboard/verify/$id'
     | '/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
-    | '/api/public/hooks/subscription-scan'
     | '/admin/packages'
     | '/dashboard/blog'
     | '/dashboard/leads'
@@ -2107,7 +2095,6 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/verify/$id'
     | '/_authenticated/dashboard/viewings/$id'
     | '/api/public/feeds/listings.xml'
-    | '/api/public/hooks/subscription-scan'
     | '/_authenticated/admin/packages/'
     | '/_authenticated/dashboard/blog/'
     | '/_authenticated/dashboard/leads/'
@@ -2188,7 +2175,6 @@ export interface RootRouteChildren {
   BlogAuthorsIndexRoute: typeof BlogAuthorsIndexRoute
   LocationsCountyIndexRoute: typeof LocationsCountyIndexRoute
   ApiPublicFeedsListingsDotxmlRoute: typeof ApiPublicFeedsListingsDotxmlRoute
-  ApiPublicHooksSubscriptionScanRoute: typeof ApiPublicHooksSubscriptionScanRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -3348,13 +3334,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFeedsListingsDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/subscription-scan': {
-      id: '/api/public/hooks/subscription-scan'
-      path: '/api/public/hooks/subscription-scan'
-      fullPath: '/api/public/hooks/subscription-scan'
-      preLoaderRoute: typeof ApiPublicHooksSubscriptionScanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/dashboard/blog/$id/edit': {
       id: '/_authenticated/dashboard/blog/$id/edit'
       path: '/$id/edit'
@@ -3746,7 +3725,6 @@ const rootRouteChildren: RootRouteChildren = {
   BlogAuthorsIndexRoute: BlogAuthorsIndexRoute,
   LocationsCountyIndexRoute: LocationsCountyIndexRoute,
   ApiPublicFeedsListingsDotxmlRoute: ApiPublicFeedsListingsDotxmlRoute,
-  ApiPublicHooksSubscriptionScanRoute: ApiPublicHooksSubscriptionScanRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

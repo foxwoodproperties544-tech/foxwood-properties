@@ -344,7 +344,7 @@ function FilterSelect({ label, value, onChange, options }: { label: string; valu
         onChange={(e) => onChange(e.target.value)}
         className="w-full rounded-lg border border-border bg-field px-3 py-2 text-sm"
       >
-        <option value="">All {label.toLowerCase()}s</option>
+        <option value="">All {label === "Specialty" ? "specialties" : `${label.toLowerCase()}s`}</option>
         {options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
     </label>

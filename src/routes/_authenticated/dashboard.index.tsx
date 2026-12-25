@@ -1,3 +1,4 @@
+import { placeName } from "@/lib/place";
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -181,13 +182,13 @@ function Dashboard() {
       {ranked.length > 0 && (
         <div className="mt-8 rounded-2xl border border-border bg-card p-5 shadow-soft">
           <h3 className="font-bold text-sm">Top performing · {RANGE_LABELS[range]}</h3>
-          <div className="mt-3 grid gap-2">
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {ranked.slice(0, 5).map(({ p, views, favs }) => (
-              <div key={p.id} className="flex items-center gap-3 rounded-xl bg-muted/40 p-2 pr-3">
+              <div key={p.id} className="flex min-w-0 items-center gap-3 rounded-xl bg-muted/40 p-2 pr-3">
                 <img src={p.images[0] ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=200"} alt="" className="h-10 w-14 rounded-md object-cover shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium truncate">{p.title}</div>
-                  <div className="text-xs text-muted-foreground truncate">{p.area ? `${p.area}, ` : ""}{p.town}</div>
+                  <div className="text-xs text-muted-foreground truncate">{placeName(p.area, p.town)}</div>
                 </div>
                 <div className="flex items-center gap-3 text-xs shrink-0">
                   <span className="inline-flex items-center gap-1 text-muted-foreground"><Eye className="h-3.5 w-3.5" /> <span className="font-semibold tabular-nums text-foreground">{views}</span></span>
@@ -227,7 +228,7 @@ function Dashboard() {
                       <span className="rounded-full bg-primary-soft text-primary text-xs px-2 py-0.5 font-semibold">{p.category}</span>
                       {p.status !== "published" && <span className={`rounded-full text-xs px-2 py-0.5 font-semibold ${p.status === "pending" ? "bg-secondary/15 text-secondary" : "bg-destructive/10 text-destructive"}`}>{STATUS_LABEL[p.status] ?? p.status}</span>}
                     </div>
-                    <div className="text-xs text-muted-foreground mt-0.5 truncate">{p.area ? `${p.area}, ` : ""}{p.town}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5 truncate">{placeName(p.area, p.town)}</div>
                     <div className="mt-1 flex items-center gap-3 flex-wrap">
                       <span className="text-sm font-bold text-primary">{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</span>
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Eye className="h-3.5 w-3.5" /> {v}</span>

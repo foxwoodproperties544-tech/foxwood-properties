@@ -1,3 +1,4 @@
+import { placeName } from "@/lib/place";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -122,7 +123,7 @@ function Admin() {
                     <span className="rounded-full bg-muted text-xs px-2 py-0.5">{p.category}</span>
                     <span className="rounded-full bg-muted text-xs px-2 py-0.5">{p.property_type}</span>
                   </div>
-                  <div className="text-xs text-muted-foreground mt-1 truncate">{p.area ? `${p.area}, ` : ""}{p.town}, {p.county} · Submitted {new Date(p.created_at).toLocaleDateString()}</div>
+                  <div className="text-xs text-muted-foreground mt-1 truncate">{placeName(p.area, p.town, p.county)} · Submitted {new Date(p.created_at).toLocaleDateString()}</div>
                   <div className="text-sm font-bold text-primary mt-1">{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</div>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                 </div>

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { getListingStats } from "@/lib/listing-stats.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { UUID_RE } from "@/lib/scoring";
 import {
@@ -28,19 +29,17 @@ export function PropertyTimeline({ propertyId, propertyKey }: Props) {
     enabled,
     staleTime: 30_000,
     queryFn: async () => {
-      const [events, views, saves] = await Promise.all([
+      const [events, stats] = await Promise.all([
         supabase
           .from("property_events")
           .select("id, type, title, detail, created_at")
           .eq("property_id", propertyId)
           .order("created_at", { ascending: true }),
-        supabase.from("property_views").select("id", { count: "exact", head: true }).eq("property_key", propertyKey),
-        supabase.from("favorites").select("id", { count: "exact", head: true }).eq("property_key", propertyKey),
+        getListingStats({ data: { key: propertyKey } }),
       ]);
       return {
         events: (events.data ?? []) as any[],
-        views: views.count ?? 0,
-        saves: saves.count ?? 0,
+        ...stats,
       };
     },
   });
@@ -54,12 +53,12 @@ export function PropertyTimeline({ propertyId, propertyKey }: Props) {
           <History className="h-5 w-5 text-primary" /> Property history
         </h2>
         <div className="flex gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-semibold">
-            <Eye className="h-3.5 w-3.5" /> {data.views} views
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-semibold">
-            <Heart className="h-3.5 w-3.5" /> {data.saves} saves
-          </span>
+          {data.views > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-semibold">
+            <Eye className="h-3.5 w-3.5" /> {data.views} view{data.views === 1 ? "" : "s"}
+          </span>}
+          {data.saves > 0 && <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-semibold">
+            <Heart className="h-3.5 w-3.5" /> {data.saves} save{data.saves === 1 ? "" : "s"}
+          </span>}
         </div>
       </div>
 

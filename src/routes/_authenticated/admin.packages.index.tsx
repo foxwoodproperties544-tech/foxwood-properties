@@ -130,7 +130,7 @@ function AdminPackages() {
           <h1 className="text-3xl font-bold mt-2">Listing packages</h1>
           <p className="text-sm text-muted-foreground mt-1">Create, edit, duplicate and activate the packages users buy before publishing.</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link to="/admin/subscriptions" className="btn-ghost text-sm">Subscriptions</Link>
           <Link to="/admin/packages/preview" className="btn-ghost text-sm">Preview pricing page</Link>
           <button onClick={() => setEditing({ ...empty })} className="btn-primary btn-primary-hover text-sm inline-flex items-center gap-2"><Plus className="h-4 w-4" /> New package</button>

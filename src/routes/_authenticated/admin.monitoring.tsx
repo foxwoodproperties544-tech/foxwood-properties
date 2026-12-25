@@ -4,7 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { getSystemMetrics, exportDataBackup } from '@/lib/monitoring.functions';
 import { 
   Activity, 
-  ShieldCheck, 
+   
   AlertTriangle, 
   CheckCircle2, 
   Download, 
@@ -59,14 +59,12 @@ function MonitoringPage() {
     );
   }
 
-  const uptime = data?.stats?.uptime || 0;
-
   return (
     <>
-      <div className="p-8 space-y-6">
+      <div className="space-y-6">
         <h1 className="text-2xl font-bold">System Monitoring</h1>
         
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-3">
           <p className="text-muted-foreground text-sm">
             Real-time infrastructure health and system logs.
           </p>
@@ -118,12 +116,11 @@ function MonitoringPage() {
         </div>
 
         {/* KEY STATS */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-3">
           {[
             { label: 'Live Properties', value: data?.stats?.properties, icon: Database },
             { label: 'Active Users', value: data?.stats?.users, icon: Users },
             { label: 'Total Inquiries', value: data?.stats?.inquiries, icon: MessageSquare },
-            { label: 'System Uptime', value: `${Math.floor(uptime / 3600)}h ${Math.floor((uptime % 3600) / 60)}m`, icon: ShieldCheck },
           ].map((st) => (
             <div key={st.label} className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-center gap-2 text-muted-foreground">

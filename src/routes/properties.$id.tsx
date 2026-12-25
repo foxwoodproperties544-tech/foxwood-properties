@@ -3,6 +3,8 @@ import { formatKsh } from "@/lib/mock-data";
 import { fetchPropertyRowById, toProperty } from "@/lib/properties";
 import { coordsFor, osmEmbedUrl, osmLinkUrl } from "@/lib/kenya-locations";
 import { VerifiedTick } from "@/components/site/VerifiedBadge";
+import { listingStatsQuery } from "@/lib/listing-stats.functions";
+import { placeName } from "@/lib/place";
 import { supabase } from "@/integrations/supabase/client";
 import {
   Bed, Bath, Maximize, MapPin, Phone, MessageCircle, Share2, Check, ArrowLeft, ExternalLink,
@@ -257,20 +259,7 @@ function Detail() {
   const isNew = createdAt ? (Date.now() - new Date(createdAt).getTime()) < 1000 * 60 * 60 * 24 * 14 : false;
 
   // Live stats
-  const viewsQ = useQuery({
-    queryKey: ["prop-views", propertyKey], enabled: !!ownerId,
-    queryFn: async () => {
-      const { count } = await supabase.from("property_views").select("*", { count: "exact", head: true }).eq("property_key", propertyKey);
-      return count ?? 0;
-    },
-  });
-  const savesQ = useQuery({
-    queryKey: ["prop-saves", propertyKey], enabled: !!ownerId,
-    queryFn: async () => {
-      const { count } = await supabase.from("favorites").select("*", { count: "exact", head: true }).eq("property_key", propertyKey);
-      return count ?? 0;
-    },
-  });
+  const stats = useQuery({ ...listingStatsQuery(propertyKey), enabled: !!ownerId }).data;
 
   useEffect(() => {
     trackRecentlyViewed(p.id);
@@ -330,7 +319,7 @@ function Detail() {
           </nav>
           <div className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-white/85">{p.category} · {p.type}</div>
           <h1 className="mt-1 text-xl sm:text-2xl md:text-3xl font-extrabold leading-tight max-w-4xl">{p.title}</h1>
-          <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-white/85"><MapPin className="h-3.5 w-3.5" /> {p.area ? `${p.area}, ` : ""}{p.town}, {p.county}</div>
+          <div className="mt-1 flex items-center gap-1 text-xs sm:text-sm text-white/85"><MapPin className="h-3.5 w-3.5" /> {placeName(p.area, p.town, p.county)}</div>
         </div>
       </div>
 
@@ -384,9 +373,9 @@ function Detail() {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span className="font-mono">Ref: <button onClick={copyId} className="hover:text-primary inline-flex items-center gap-1">{propertyReference(propertyKey)} <Copy className="h-3 w-3" /></button></span>
-              {createdAt && <span>· Listed {new Date(createdAt).toLocaleDateString()}</span>}
-              {viewsQ.data != null && <span>· <Eye className="inline h-3 w-3" /> {viewsQ.data} views</span>}
-              {savesQ.data != null && <span>· <Bookmark className="inline h-3 w-3" /> {savesQ.data} saves</span>}
+              {createdAt && <span>· Listed {new Date(createdAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</span>}
+              {!!stats?.views && <span>· <Eye className="inline h-3 w-3" /> {stats.views} view{stats.views === 1 ? "" : "s"}</span>}
+              {!!stats?.saves && <span>· <Bookmark className="inline h-3 w-3" /> {stats.saves} save{stats.saves === 1 ? "" : "s"}</span>}
             </div>
             <div className="mt-2 flex items-baseline gap-2 flex-wrap">
               <div className="text-3xl md:text-4xl font-extrabold text-primary">
@@ -565,7 +554,7 @@ function Detail() {
               <iframe title={`Map of ${p.town}`} src={osmEmbedUrl(lat, lng)} className="h-full w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              {loaderData.latOverride != null ? "Pin placed by the agent: " : "Approximate location: "}{p.area ? `${p.area}, ` : ""}{p.town}, {p.county}. {loaderData.latOverride != null ? "Confirm the exact spot when you visit." : "Contact the agent for the exact address."}
+              {loaderData.latOverride != null ? "Pin placed by the agent: " : "Approximate location: "}{placeName(p.area, p.town, p.county)}. {loaderData.latOverride != null ? "Confirm the exact spot when you visit." : "Contact the agent for the exact address."}
             </p>
           </div>
 

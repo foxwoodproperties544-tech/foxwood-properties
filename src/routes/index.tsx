@@ -111,7 +111,7 @@ function Index() {
             </p>
             <div className="mt-4 flex flex-wrap gap-2 max-sm:[&>a]:!px-3 max-sm:[&>a]:!text-[13px] max-[379px]:[&_svg]:hidden md:max-lg:[&>a]:!px-4 lg:mt-5 lg:gap-2.5">
               <Link to="/properties" className="btn-primary btn-primary-hover">Find Properties <ArrowRight className="h-4 w-4" /></Link>
-              <Link to="/contact" className="btn-ghost !border-white !bg-white !text-slate-900 hover:!text-primary">List Your Property</Link>
+              <Link to="/services/list" className="btn-ghost !border-white !bg-white !text-slate-900 hover:!text-primary">List Your Property</Link>
             </div>
           </div>
         </div>

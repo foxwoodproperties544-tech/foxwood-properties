@@ -1,3 +1,4 @@
+import { bedroomsInTitle, needsBedrooms } from "@/lib/place";
 import { createFileRoute, useNavigate, Link, Navigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -220,6 +221,10 @@ function NewListing() {
         const town = known ?? typed.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
         if (town !== form.town) { form.town = town; setForm((f) => ({ ...f, town })); }
       }
+      if (needsBedrooms(form.property_type, form.bedrooms)) {
+        const found = bedroomsInTitle(form.title);
+        newErrors.bedrooms = `Enter the number of bedrooms${found ? `. Your title says ${found}` : ""}`;
+      }
       if (images.length === 0) newErrors.images = "Please add at least one photo";
     } else {
       // draft: require only a title
@@ -417,7 +422,8 @@ function NewListing() {
           </div>
           <div>
             <label className={label}>Bedrooms</label>
-            <input type="number" min="0" value={form.bedrooms} onChange={(e) => upd("bedrooms", e.target.value)} className={input} />
+            <input type="number" min="0" value={form.bedrooms} onChange={(e) => upd("bedrooms", e.target.value)} className={`${input} ${errCls("bedrooms")}`} />
+            {errText("bedrooms")}
           </div>
           <div>
             <label className={label}>Bathrooms</label>

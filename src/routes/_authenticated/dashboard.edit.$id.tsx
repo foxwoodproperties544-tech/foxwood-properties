@@ -1,3 +1,4 @@
+import { bedroomsInTitle, needsBedrooms } from "@/lib/place";
 import { createFileRoute, useNavigate, Link, notFound } from "@tanstack/react-router";
 import { PageError } from "@/components/site/PageError";
 import { useState, useEffect } from "react";
@@ -114,6 +115,11 @@ function EditListing() {
 
   async function save(newStatus?: string) {
     if (!user) return;
+    if (needsBedrooms(form.property_type, form.bedrooms)) {
+      const found = bedroomsInTitle(form.title);
+      toast.error(`Enter the number of bedrooms${found ? `. Your title says ${found}` : ""}.`);
+      return;
+    }
     setSaving(true);
     try {
       const payload: any = {

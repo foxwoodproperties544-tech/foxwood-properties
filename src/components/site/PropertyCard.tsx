@@ -1,3 +1,4 @@
+import { placeName } from "@/lib/place";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bed, Bath, Maximize, MapPin, Heart, GitCompare, ShieldCheck, Star, Compass } from "lucide-react";
 import { formatKsh, type Property } from "@/lib/mock-data";
@@ -71,7 +72,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
           <h3 className="font-semibold text-base leading-snug line-clamp-2">{p.title}</h3>
           {excerpt && <p className="mt-1.5 text-sm text-muted-foreground line-clamp-2">{excerpt}</p>}
           <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> {[p.area, p.town, p.county].filter((x, i, all) => x && all.indexOf(x) === i).join(", ")}
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" /> {placeName(p.area, p.town, p.county)}
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-lg font-bold text-primary">

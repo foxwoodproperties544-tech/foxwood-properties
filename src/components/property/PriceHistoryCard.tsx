@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { History, TrendingDown, TrendingUp, Lightbulb, Clock } from "lucide-react";
+import { getListingStats } from "@/lib/listing-stats.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { formatKsh } from "@/lib/mock-data";
 import {
@@ -47,18 +48,16 @@ export function PriceHistoryCard({ propertyId, propertyKey, currentPrice, listed
       if (town) q = q.eq("town", town);
       else if (county) q = q.eq("county", county);
       if (category) q = q.eq("category", category);
-      const [peers, views, saves] = await Promise.all([
+      const [peers, stats] = await Promise.all([
         q,
-        supabase.from("property_views").select("id", { count: "exact", head: true }).eq("property_key", propertyKey ?? propertyId),
-        supabase.from("favorites").select("id", { count: "exact", head: true }).eq("property_key", propertyKey ?? propertyId),
+        getListingStats({ data: { key: propertyKey ?? propertyId } }),
       ]);
       const prices = ((peers.data ?? []) as any[]).map((r) => Number(r.price)).filter((n) => n > 0);
       return {
         min: prices.length ? Math.min(...prices) : null,
         max: prices.length >= 3 ? Math.max(...prices) : null,
         avg: prices.length >= 3 ? prices.reduce((s, n) => s + n, 0) / prices.length : null,
-        views: views.count ?? 0,
-        saves: saves.count ?? 0,
+        ...stats,
       };
     },
   });
