@@ -22,7 +22,7 @@ function DisclaimerPage() {
           
           <section>
             <h2 className="text-2xl font-semibold text-foreground mb-4">1. General Information</h2>
-            <p>The information provided by Foxwood Properties Ltd ("we", "us", or "our") on foxwood.co.ke (the "Site") is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.</p>
+            <p>The information provided by Foxwood Properties Ltd ("we", "us", or "our") on foxwoodproperties.co.ke (the "Site") is for general informational purposes only. All information on the Site is provided in good faith, however we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information on the Site.</p>
           </section>
 
           <section>
