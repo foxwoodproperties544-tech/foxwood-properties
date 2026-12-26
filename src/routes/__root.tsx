@@ -88,9 +88,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: v("/favicon.ico"), sizes: "any" },
       { rel: "icon", type: "image/png", sizes: "16x16", href: v("/favicon-16.png") },
       { rel: "icon", type: "image/png", sizes: "32x32", href: v("/favicon-32.png") },
+      { rel: "icon", type: "image/png", sizes: "96x96", href: v("/favicon-96.png") },
       { rel: "icon", type: "image/png", sizes: "192x192", href: v("/favicon-192.png") },
       { rel: "icon", type: "image/png", sizes: "512x512", href: v("/favicon-512.png") },
-      { rel: "apple-touch-icon", sizes: "180x180", href: v("/apple-touch-icon.png") },
+      // No apple-touch-icon link: Google was showing that icon in search results instead of the logo.
+      // iPhones still find /apple-touch-icon.png by themselves.
       { rel: "manifest", href: v("/manifest.webmanifest") },
     ],
     scripts: [
