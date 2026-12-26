@@ -102,7 +102,7 @@ function AdminViewings() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mt-6 grid gap-2 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
         <label className="relative sm:col-span-2">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search ref, buyer, property, agent" className="input-base pl-9" />
@@ -115,7 +115,7 @@ function AdminViewings() {
           <option value="">All types</option>
           {VIEWING_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
-        <div className="flex gap-2">
+        <div className="flex gap-2 sm:col-span-2 [&>*]:min-w-0 [&>*]:flex-1">
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="input-base" />
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="input-base" />
         </div>

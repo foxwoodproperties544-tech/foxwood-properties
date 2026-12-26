@@ -37,7 +37,7 @@ export function VerificationChecksDialog({ property, onClose }: {
     },
     onSuccess: () => {
       toast.success("Saved");
-      for (const k of ["admin-checks", "admin-properties", "published-properties", "verification-score"]) qc.invalidateQueries({ queryKey: [k] });
+      for (const k of ["admin-checks", "admin-properties", "my-properties", "published-properties", "verification-score"]) qc.invalidateQueries({ queryKey: [k] });
     },
     onError: (e: any) => toast.error(e?.message ?? "Could not save"),
   });

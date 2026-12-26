@@ -9,6 +9,7 @@ import { formatKsh } from "@/lib/mock-data";
 import { PlusCircle, Trash2, ExternalLink, Home, CheckCircle2, Clock, XCircle, Eye, Heart, TrendingUp, Pencil, RefreshCw, Star, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
+import { AdminListingButtons } from "@/components/admin/AdminListingButtons";
 import { PageHero } from "@/components/site/PageHero";
 import { RenewPackageDialog } from "@/components/site/RenewPackageDialog";
 import { listMyActiveListingPurchases } from "@/lib/renewals.functions";
@@ -236,6 +237,7 @@ function Dashboard() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end w-full sm:w-auto">
+                    {isAdmin ? <AdminListingButtons listing={p as any} /> : <>
                     {p.status === "published" && !p.is_featured && (
                       <Link to="/dashboard/feature/$id" params={{ id: p.id }} className="btn-ghost !px-3 !py-2 text-secondary" title="Feature this listing"><Star className="h-4 w-4" /></Link>
                     )}
@@ -251,6 +253,7 @@ function Dashboard() {
                     {p.verified && (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary bg-primary-soft rounded-full px-2 py-1"><ShieldCheck className="h-3 w-3" /> Verified</span>
                     )}
+                    </>}
                     <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} className="btn-ghost !px-3 !py-2" title="View"><ExternalLink className="h-4 w-4" /></Link>
                     <Link to="/dashboard/edit/$id" params={{ id: p.id }} className="btn-ghost !px-3 !py-2" title="Edit"><Pencil className="h-4 w-4" /></Link>
                     {p.status === "pending_payment" && (

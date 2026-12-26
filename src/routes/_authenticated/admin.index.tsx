@@ -6,8 +6,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useRoles } from "@/hooks/use-role";
 import type { DbPropertyRow } from "@/lib/properties";
 import { formatKsh } from "@/lib/mock-data";
-import { CheckCircle2, XCircle, Trash2, ExternalLink, ShieldCheck, Clock, EyeOff, Eye, Star } from "lucide-react";
-import { VerificationChecksDialog } from "@/components/admin/VerificationChecksDialog";
+import { CheckCircle2, XCircle, Trash2, ExternalLink, ShieldCheck, Clock, EyeOff, Eye } from "lucide-react";
+import { AdminListingButtons } from "@/components/admin/AdminListingButtons";
 import { toast } from "sonner";
 import { useState, useEffect } from "react";
 
@@ -49,19 +49,6 @@ function Admin() {
     onError: (e: any) => toast.error(e.message),
   });
 
-  const toggleFeatured = useMutation({
-    mutationFn: async ({ id, on }: { id: string; on: boolean }) => {
-      // Featured by an admin, free of charge: it stays until an admin removes it.
-      const patch: any = { is_featured: on, featured: on, featured_until: null };
-      const { error } = await supabase.from("properties").update(patch).eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => { toast.success("Featured status updated"); qc.invalidateQueries({ queryKey: ["admin-properties"] }); qc.invalidateQueries({ queryKey: ["published-properties"] }); },
-    onError: (e: any) => toast.error(e.message),
-  });
-
-  const [checking, setChecking] = useState<{ id: string; title: string; property_type: string } | null>(null);
-
   const del = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("properties").delete().eq("id", id);
@@ -85,16 +72,15 @@ function Admin() {
         <div>
           <div className="inline-flex items-center gap-2 text-xs font-semibold text-primary bg-primary-soft rounded-full px-3 py-1"><ShieldCheck className="h-3.5 w-3.5" /> Admin</div>
           <h1 className="text-3xl font-bold mt-2">Moderation dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-1">Approve, reject, or remove listings across the platform.</p>
+          <p className="text-sm text-muted-foreground mt-1">Approve, verify, feature or remove any listing on the website.</p>
         </div>
         <Link to="/admin/verifications" className="btn-ghost text-sm"><ShieldCheck className="h-4 w-4" /> Verifications queue</Link>
       </div>
 
       <AdminMfaNudge />
-      <VerificationChecksDialog property={checking} onClose={() => setChecking(null)} />
 
 
-      <div className="mt-6 flex gap-2 border-b border-border">
+      <div className="mt-6 flex gap-2 overflow-x-auto border-b border-border">
         {STATUSES.map((s) => (
           <button key={s} onClick={() => setTab(s)}
             className={`px-4 py-2 text-sm font-medium border-b-2 -mb-px capitalize transition-colors ${tab === s ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
@@ -112,7 +98,7 @@ function Admin() {
             <p className="text-sm text-muted-foreground mt-1">No listings in this queue.</p>
           </div>
         ) : (
-          <div className="grid gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
             {data.map((p) => (
               <div key={p.id} className="rounded-xl border border-border bg-card p-4 flex items-start gap-4 flex-wrap md:flex-nowrap">
                 <img src={p.images[0] ?? "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=200"} alt="" className="h-20 w-28 rounded-lg object-cover" />
@@ -127,7 +113,7 @@ function Admin() {
                   <div className="text-sm font-bold text-primary mt-1">{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</div>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                 </div>
-                <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                <div className="flex w-full items-center gap-1 flex-wrap md:w-auto md:max-w-[22rem] md:shrink-0 md:justify-end">
                   <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} className="btn-ghost !px-3 !py-2" title="Preview"><ExternalLink className="h-4 w-4" /></Link>
                   {p.status !== "published" && (
                     <button onClick={() => setStatus.mutate({ id: p.id, status: "published" })}
@@ -141,14 +127,7 @@ function Admin() {
                     <button onClick={() => setStatus.mutate({ id: p.id, status: "pending" })}
                       className="btn-ghost !px-3 !py-2" title="Unpublish"><EyeOff className="h-4 w-4" /></button>
                   )}
-                  {p.status === "published" && (
-                    <button onClick={() => toggleFeatured.mutate({ id: p.id, on: !(p as any).is_featured })}
-                      className={`btn-ghost !px-3 !py-2 ${(p as any).is_featured ? "text-secondary" : ""}`}
-                      title={(p as any).is_featured ? "Unfeature" : "Feature"}><Star className={`h-4 w-4 ${(p as any).is_featured ? "fill-current" : ""}`} /></button>
-                  )}
-                  <button onClick={() => setChecking({ id: p.id, title: p.title, property_type: p.property_type })}
-                    className={`btn-ghost !px-3 !py-2 ${(p as any).verified ? "text-primary" : ""}`}
-                    title="Verification checks"><ShieldCheck className="h-4 w-4" /> {(p as any).verified ? "Verified" : "Checks"}</button>
+                  <AdminListingButtons listing={p as any} />
                   <button onClick={() => confirm("Delete this listing permanently?") && del.mutate(p.id)}
                     className="btn-ghost !px-3 !py-2 text-destructive" title="Delete"><Trash2 className="h-4 w-4" /></button>
                 </div>
