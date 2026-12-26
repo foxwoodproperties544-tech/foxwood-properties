@@ -1,3 +1,4 @@
+import { Logo } from "@/components/site/Logo";
 import { PushInvite } from "@/components/site/PushNotifications";
 import { isInstalledApp, unlinkPush } from "@/lib/push";
 import { foxwoodWhatsappLink } from "@/lib/whatsapp";
@@ -179,7 +180,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           className={`${open ? "translate-x-0" : "-translate-x-full"} fixed inset-y-0 left-0 z-40 w-72 transform bg-primary text-primary-foreground transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0`}
         >
           <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
-            <Link to="/" className="font-bold text-lg tracking-tight">Foxwood</Link>
+            <Link to="/" aria-label="Foxwood Properties — go to homepage"><Logo white size="h-11" /></Link>
             <button className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button>
           </div>
 

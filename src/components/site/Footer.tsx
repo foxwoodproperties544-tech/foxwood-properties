@@ -36,9 +36,9 @@ export function Footer() {
       />
       <div className="container-page py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
         <div className="lg:col-span-2">
-          <div className="rounded-xl bg-background/95 backdrop-blur inline-flex px-3 py-2">
-            <Logo />
-          </div>
+          <Link to="/" aria-label="Foxwood Properties — go to homepage" className="inline-flex">
+            <Logo white size="h-16 sm:h-[4.5rem]" />
+          </Link>
           <p className="mt-4 text-sm text-primary-foreground/85 max-w-xs">
             Your gateway to prime deals. Trusted properties for sale, rent and lease across Kenya.
           </p>
