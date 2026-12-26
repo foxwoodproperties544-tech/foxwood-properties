@@ -20,7 +20,7 @@ export const Route = createFileRoute("/privacy")({
 });
 
 const md = `
-Last updated: 19 July 2026.
+Last updated: 26 December 2026.
 
 This page describes how **Foxwood Properties** ("we", "us") collects, uses and protects information about you when you use our website and services. Foxwood Properties is committed to complying with Kenya's Data Protection Act, 2019 and applicable regulations issued by the Office of the Data Protection Commissioner.
 
@@ -31,7 +31,7 @@ Foxwood Properties is a real-estate marketplace based in Nairobi, Kenya. Contact
 - **Account information** — name, email, phone, WhatsApp number and profile photo you provide when you register.
 - **Listing information** — property details, photos, documents and location data you submit when you list a property.
 - **Communications** — enquiry messages, viewing requests and reviews you send through the platform.
-- **Usage data** — pages visited, searches performed and property views, collected via cookies and analytics.
+- **Usage data** — pages visited, searches performed and property views, collected as daily totals and, only if you accept it, through Google Analytics.
 - **Payment data** — for M-Pesa and card transactions, we receive confirmation identifiers only; we do not store your PIN or card number.
 
 ## How we use your information
@@ -44,6 +44,7 @@ Foxwood Properties is a real-estate marketplace based in Nairobi, Kenya. Contact
 ## Sharing your information
 - **Agents and property owners** receive your name, contact details and message when you enquire or book a viewing.
 - **Service providers** (hosting, email, SMS, payments) process data on our behalf under confidentiality agreements.
+- **Google Analytics**, only if you accept it in our cookie notice. Google may process this information outside Kenya.
 - **Legal authorities** where required by law.
 
 We do **not** sell your personal data.

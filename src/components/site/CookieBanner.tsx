@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Cookie, X } from "lucide-react";
-
-const KEY = "foxwood_cookie_consent";
+import { cookieChoice, REOPEN_COOKIES, saveCookieChoice, startGoogleTag, type CookieChoice } from "@/lib/google-tag";
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      const v = window.localStorage.getItem(KEY);
-      if (!v) setVisible(true);
-    } catch { /* SSR / disabled storage */ }
+    if (cookieChoice() === null) setVisible(true);
+    startGoogleTag();
+    const reopen = () => setVisible(true);
+    window.addEventListener(REOPEN_COOKIES, reopen);
+    return () => window.removeEventListener(REOPEN_COOKIES, reopen);
   }, []);
 
-  const decide = () => {
-    try { window.localStorage.setItem(KEY, "essential"); } catch { /* ignore */ }
+  const decide = (choice: CookieChoice) => {
+    saveCookieChoice(choice);
     setVisible(false);
   };
 
@@ -31,14 +31,15 @@ export function CookieBanner() {
           <div className="flex-1 text-sm">
             <p className="font-semibold text-foreground">Cookies on Foxwood</p>
             <p className="mt-1 text-muted-foreground">
-              We only store what the site needs to work, such as your sign-in and saved properties. No advertising cookies. Read our{" "}
+              We store what the site needs to work, such as your sign-in. May we also use Google Analytics to count visits and improve the site? No advertising cookies. Read our{" "}
               <Link to="/cookies" className="text-primary underline hover:no-underline">Cookie Policy</Link>.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={decide} className="btn-primary btn-primary-hover !py-2 !px-4 text-xs">OK</button>
+              <button onClick={() => decide("all")} className="btn-primary btn-primary-hover !py-2 !px-4 text-xs">Accept</button>
+              <button onClick={() => decide("essential")} className="btn-ghost !py-2 !px-4 text-xs">No thanks</button>
             </div>
           </div>
-          <button aria-label="Close" onClick={decide} className="text-muted-foreground hover:text-foreground shrink-0">
+          <button aria-label="Close" onClick={() => decide("essential")} className="text-muted-foreground hover:text-foreground shrink-0">
             <X className="h-4 w-4" />
           </button>
         </div>
