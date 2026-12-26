@@ -103,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "@type": "Organization",
           name: SITE_NAME,
           url: SITE_URL,
-          logo: `${SITE_URL}/favicon-512.png`,
+          logo: `${SITE_URL}/logo-round-512.png`,
           description: SITE_DESC,
           areaServed: "KE",
           email: "info@foxwoodproperties.co.ke",

@@ -87,7 +87,7 @@ export const Route = createFileRoute("/blog/$slug")({
             publisher: {
               "@type": "Organization",
               name: "Foxwood Properties",
-              logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon-512.png` },
+              logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-round-512.png` },
             },
             mainEntityOfPage: url,
             articleSection: post.category,
