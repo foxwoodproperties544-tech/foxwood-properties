@@ -247,7 +247,7 @@ function BuyerDashboard() {
       {/* Alerts */}
       <section className="rounded-2xl border border-border bg-card p-5">
         <h2 className="text-xl font-bold flex items-center gap-2"><Bell className="h-5 w-5 text-primary" /> Smart alerts</h2>
-        <p className="text-sm text-muted-foreground mt-1">Choose what you want to hear about for each saved search.</p>
+        <p className="text-sm text-muted-foreground mt-1">Choose what you want to hear about. Alerts come to your Foxwood notifications.</p>
         <div className="mt-4 grid gap-3">
           {!alerts || alerts.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -274,11 +274,7 @@ function BuyerDashboard() {
                 {[
                   ["on_new_match", "New matches"],
                   ["on_price_drop", "Price drops"],
-                  ["on_status_change", "Status changes"],
-                  ["on_relisted", "Relisted"],
-                  ["on_agent_new_listing", "New listings from this agent"],
-                  ["notify_in_app", "In-app"],
-                  ["notify_email", "Email"],
+                  ["on_relisted", "Available again"],
                   ["active", "Alert active"],
                 ].map(([key, label]) => (
                   <label key={key} className="inline-flex items-center gap-1.5">
