@@ -32,7 +32,9 @@ export const requestAgentVerification = createServerFn({ method: "POST" })
       throw new Error("You are already verified.");
     }
 
-    const { error: uErr } = await context.supabase
+    // The database never lets people change their own verification status, so the site sends the request after the checks above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: uErr } = await supabaseAdmin
       .from("profiles")
       .update({
         agent_verification_status: "pending",
