@@ -20,6 +20,7 @@ export type WhatsAppContext =
   | "lease"             // Lease listings
   | "land"              // Land & plot listings
   | "airbnb"            // Airbnb / short-stay listings
+  | "hotel"             // Hotel rooms
   | "request_response"  // Property request marketplace response
   | "request_owner"     // Reaching the buyer who posted a request
   | "company"           // Company profile page
@@ -73,6 +74,10 @@ const OPENING: Record<WhatsAppContext, string[]> = {
   airbnb: [
     `Hello, I saw this Airbnb listing on ${FOXWOOD_BRAND}.`,
     "I would like to know if it is available for my preferred dates.",
+  ],
+  hotel: [
+    `Hello, I saw this hotel on ${FOXWOOD_BRAND}.`,
+    "I would like to know if a room is available for my preferred dates.",
   ],
   request_response: [
     `Hello, I saw your response on ${FOXWOOD_BRAND} regarding my property request.`,
@@ -131,6 +136,7 @@ const CLOSING: Partial<Record<WhatsAppContext, string>> = {
   rental: "Please provide more information.",
   land: "",
   airbnb: "Please provide more information.",
+  hotel: "Please provide more information.",
   request_response: "",
   offer: "I would like to discuss the next steps.",
 };
@@ -232,7 +238,8 @@ export function listingContext(input: {
   const type = (input.propertyType ?? "").toLowerCase();
   const cat = `${input.category ?? ""} ${input.purpose ?? ""} ${input.listingType ?? ""}`.toLowerCase();
 
-  if (type.includes("airbnb") || type.includes("holiday") || type.includes("short")) return "airbnb";
+  if (type.includes("hotel") && !cat.includes("sale")) return "hotel";
+  if ((type.includes("airbnb") || type.includes("holiday") || type.includes("short")) && !cat.includes("sale")) return "airbnb";
   if (type.includes("land") || type.includes("plot") || type.includes("farm")) return "land";
   if (cat.includes("lease")) return "lease";
   if (cat.includes("rent")) return "rental";

@@ -1,4 +1,4 @@
-import { fromPrice, unitLabel, type Unit } from "@/lib/units";
+import { fromPrice, unitLabel, usesUnits, type Unit } from "@/lib/units";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { formatKsh } from "@/lib/mock-data";
 import { fetchPropertyRowById, toProperty } from "@/lib/properties";
@@ -250,6 +250,10 @@ function Detail() {
     agentName: ownerProfile?.full_name ?? null,
     companyName: ownerProfile?.company_name ?? null,
   };
+  // Airbnbs, hotels and holiday homes are booked by the night, so nothing about buying or long leases belongs here.
+  const stay = usesUnits(p.type, p.category);
+  const forSale = p.category === "For Sale";
+  const hostPhone = normalizePhone(contactWhatsapp) ?? normalizePhone(ownerProfile?.whatsapp ?? null) ?? normalizePhone(contactPhone) ?? normalizePhone(ownerProfile?.phone ?? null);
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const { isFavorite, toggle: toggleFav } = useFavorites();
@@ -397,7 +401,8 @@ function Detail() {
                 className="btn-primary"
               />
             )}
-            {ownerId && (
+            {stay && <CheckAvailability phone={hostPhone} waContext={waContext} waDetails={waDetails} className="btn-secondary" />}
+            {ownerId && !stay && (
               <ApplyToRentButton
                 propertyId={propertyKey}
                 propertyTitle={p.title}
@@ -423,7 +428,7 @@ function Detail() {
         <div className="space-y-8 min-w-0">
           {(p.units?.length ?? 0) > 0 && (
             <UnitList units={p.units!} suffix={p.priceSuffix} waContext={waContext} waDetails={waDetails}
-              phone={normalizePhone(contactWhatsapp) ?? normalizePhone(ownerProfile?.whatsapp ?? null) ?? normalizePhone(contactPhone) ?? normalizePhone(ownerProfile?.phone ?? null)} />
+              phone={hostPhone} />
           )}
 
           {/* Quick overview */}
@@ -461,7 +466,7 @@ function Detail() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-2 text-xs text-muted-foreground">Given by the seller or agent. Check the title at the land registry before you pay.</p>
+              <p className="mt-2 text-xs text-muted-foreground">{forSale ? "Given by the seller or agent. Check the title at the land registry before you pay." : stay ? "Given by the host. Confirm the details with the host before you pay." : "Given by the owner or agent. Confirm the details when you visit, before you pay."}</p>
             </div>
           )}
 
@@ -567,15 +572,15 @@ function Detail() {
             </p>
           </div>
 
-          <PhoneFold title="More about this property" hint="Checks, price history, value estimate and agent record">
+          <PhoneFold title="More about this property" hint={stay ? "Checks and host record" : "Checks, price history, value estimate and agent record"}>
           {/* Foxwood Verification Score */}
-          <VerificationScoreCard propertyId={propertyKey} propertyType={p.type} />
+          <VerificationScoreCard propertyId={propertyKey} propertyType={p.type} stay={stay} />
 
           {/* Investment Score */}
-          <InvestmentScoreCard propertyId={propertyKey} />
+          {!stay && <InvestmentScoreCard propertyId={propertyKey} />}
 
           {/* Price history */}
-          <PriceHistoryCard
+          {!stay && <PriceHistoryCard
             propertyId={propertyKey}
             propertyKey={propertyKey}
             currentPrice={p.price}
@@ -583,10 +588,10 @@ function Detail() {
             county={p.county}
             town={p.town}
             category={p.category}
-          />
+          />}
 
           {/* Comparable-based value estimate */}
-          {/^[0-9a-fA-F-]{36}$/.test(propertyKey) && <ValuationEstimateCard propertyId={propertyKey} />}
+          {!stay && /^[0-9a-fA-F-]{36}$/.test(propertyKey) && <ValuationEstimateCard propertyId={propertyKey} />}
 
 
           {/* Property history timeline */}
@@ -604,13 +609,13 @@ function Detail() {
           {/* Final CTA */}
           <div className="rounded-2xl overflow-hidden relative p-6 md:p-8 text-white"
             style={{ background: `linear-gradient(120deg, color-mix(in oklab, var(--primary) 92%, black), color-mix(in oklab, var(--secondary) 60%, black))` }}>
-            <h3 className="text-2xl md:text-3xl font-extrabold">Ready to own or rent this property?</h3>
-            <p className="mt-1 text-white/90 text-sm md:text-base">Talk to a Foxwood agent today — quick answers, honest advice, no obligation.</p>
+            <h3 className="text-2xl md:text-3xl font-extrabold">{stay ? "Ready to book your stay?" : "Ready to own or rent this property?"}</h3>
+            <p className="mt-1 text-white/90 text-sm md:text-base">{stay ? "Ask the host about your dates and what is included in the price." : "Talk to a Foxwood agent today — quick answers, honest advice, no obligation."}</p>
             <div className="mt-5 flex flex-wrap gap-2">
-              <a href="#inquiry-form" className="btn-primary btn-primary-hover bg-white !text-primary hover:!opacity-90"><MessageCircle className="h-4 w-4" /> Contact agent</a>
-              <a href="#inquiry-form" className="btn-secondary"><Calendar className="h-4 w-4" /> Book a viewing</a>
-              <WhatsAppLink phone={normalizePhone(contactWhatsapp) ?? normalizePhone(contactPhone) ?? normalizePhone(ownerProfile?.whatsapp ?? null) ?? normalizePhone(ownerProfile?.phone ?? null)} waContext={waContext} waDetails={waDetails} className="btn-ghost bg-white/10 text-white border border-white/30 hover:bg-white/20" />
-              <Link to="/properties" className="btn-ghost bg-white/10 text-white border border-white/30 hover:bg-white/20"><HomeIcon className="h-4 w-4" /> Browse similar</Link>
+              <a href="#inquiry-form" className="btn-primary btn-primary-hover bg-white !text-primary hover:!opacity-90"><MessageCircle className="h-4 w-4" /> {stay ? "Send a message" : "Contact agent"}</a>
+              {stay ? <CheckAvailability phone={hostPhone} waContext={waContext} waDetails={waDetails} className="btn-secondary" /> : <a href="#inquiry-form" className="btn-secondary"><Calendar className="h-4 w-4" /> Book a viewing</a>}
+              {!stay && <WhatsAppLink phone={normalizePhone(contactWhatsapp) ?? normalizePhone(contactPhone) ?? normalizePhone(ownerProfile?.whatsapp ?? null) ?? normalizePhone(ownerProfile?.phone ?? null)} waContext={waContext} waDetails={waDetails} className="btn-ghost bg-white/10 text-white border border-white/30 hover:bg-white/20" />}
+              <Link to="/properties" search={stay ? { type: p.type } as any : undefined} className="btn-ghost bg-white/10 text-white border border-white/30 hover:bg-white/20"><HomeIcon className="h-4 w-4" /> Browse similar</Link>
             </div>
           </div>
         </div>
@@ -618,8 +623,8 @@ function Detail() {
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-24 h-fit space-y-4">
           <AgentCard ownerId={ownerId} profile={ownerProfile} title={p.title} waContext={waContext} waDetails={waDetails} contactPhone={contactPhone ?? null} contactWhatsapp={contactWhatsapp ?? null} />
-          <PhoneFold title="Mortgage calculator" hint="Estimate the monthly payment"><MortgageMini price={p.price} /></PhoneFold>
-          {ownerId && (
+          {forSale && <PhoneFold title="Mortgage calculator" hint="Estimate the monthly payment"><MortgageMini price={p.price} /></PhoneFold>}
+          {ownerId && forSale && (
             <div className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-bold">Negotiate directly</h3>
               <p className="mt-1 text-xs text-muted-foreground">Send a private offer to the seller and keep the whole negotiation on Foxwood.</p>
@@ -634,25 +639,25 @@ function Detail() {
           )}
           {ownerId && (
             <div className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="font-bold">Ask the agent</h3>
+              <h3 className="font-bold">{stay ? "Ask the host" : "Ask the agent"}</h3>
               <p className="mt-1 text-xs text-muted-foreground">Keep every question and answer in one secure Foxwood inbox.</p>
               <MessageAgentButton
                 propertyId={propertyKey}
                 propertyTitle={p.title}
                 className="btn-ghost mt-3 w-full justify-center"
               />
-              <ApplyToRentButton
+              {!stay && <ApplyToRentButton
                 propertyId={propertyKey}
                 propertyTitle={p.title}
                 category={p.category}
                 className="btn-primary mt-2 w-full justify-center"
-              />
+              />}
             </div>
           )}
 
           <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="font-bold">See it in person</h3>
-            <p className="mt-1 text-xs text-muted-foreground">Pick a slot that suits you — in person, virtual or at the next open house.</p>
+            <h3 className="font-bold">{stay ? "See it before you book" : "See it in person"}</h3>
+            <p className="mt-1 text-xs text-muted-foreground">{stay ? "Visit in person or ask for a video viewing, so you know what you are paying for." : "Pick a slot that suits you — in person, virtual or at the next open house."}</p>
             <BookViewingButton
               propertyId={propertyKey}
               ownerId={ownerId}
@@ -660,7 +665,7 @@ function Detail() {
               className="btn-secondary mt-3 w-full justify-center"
             />
           </div>
-          <InquiryForm propertyKey={propertyKey} ownerId={ownerId} propertyTitle={p.title} place={[p.town, p.county].filter(Boolean).join(", ")} />
+          <InquiryForm stay={stay} propertyKey={propertyKey} ownerId={ownerId} propertyTitle={p.title} place={[p.town, p.county].filter(Boolean).join(", ")} />
           <ReportListingButton propertyId={p.id} />
         </aside>
       </section>
@@ -738,6 +743,14 @@ function WhatsAppLink({ phone, waContext, waDetails, className }: { phone: strin
   if (!phone) return null;
   const href = whatsappLink(phone, waContext, waDetails);
   return <a href={href} target="_blank" rel="noreferrer" className={className ?? "btn-secondary"}><MessageCircle className="h-4 w-4" /> WhatsApp agent</a>;
+}
+
+/** The main button for places to stay: WhatsApp with the listing's details, or the enquiry form when there is no number. */
+function CheckAvailability({ phone, waContext, waDetails, className }: { phone: string | null; waContext: WhatsAppContext; waDetails: WhatsAppDetails; className: string }) {
+  const inner = <><Calendar className="h-4 w-4" /> Check availability</>;
+  return phone
+    ? <a href={whatsappLink(phone, waContext, waDetails)} target="_blank" rel="noreferrer" className={className}>{inner}</a>
+    : <a href="#inquiry-form" className={className}>{inner}</a>;
 }
 
 function MortgageMini({ price }: { price: number }) {
@@ -954,12 +967,12 @@ function AgentCard({ ownerId, profile, title, waContext, waDetails, contactPhone
   );
 }
 
-function InquiryForm({ propertyKey, ownerId, propertyTitle, place }: { propertyKey: string; ownerId: string | null; propertyTitle: string; place: string }) {
+function InquiryForm({ stay, propertyKey, ownerId, propertyTitle, place }: { stay: boolean; propertyKey: string; ownerId: string | null; propertyTitle: string; place: string }) {
   const reference = propertyReference(propertyKey);
   const { user } = useAuth();
   const [form, setForm] = useState({
     name: "", email: user?.email ?? "", phone: "", preferred_date: "",
-    message: `I'd like to request a viewing for "${propertyTitle}"${place ? ` in ${place}` : ""}${reference ? ` (Ref: ${reference})` : ""}.`,
+    message: `${stay ? "Is this place free on my dates? I am asking about" : "I'd like to request a viewing for"} "${propertyTitle}"${place ? ` in ${place}` : ""}${reference ? ` (Ref: ${reference})` : ""}.`,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -993,7 +1006,7 @@ function InquiryForm({ propertyKey, ownerId, propertyTitle, place }: { propertyK
     <form id="inquiry-form" onSubmit={onSubmit} className="rounded-2xl border border-border bg-card p-6 shadow-soft space-y-3">
       <div>
         <h3 className="font-bold text-sm flex items-center gap-2"><Calendar className="h-4 w-4 text-primary" /> Quick enquiry</h3>
-        <p className="text-xs text-muted-foreground mt-1">Send the agent an inquiry or request a callback.</p>
+        <p className="text-xs text-muted-foreground mt-1">{stay ? "Tell the host your dates and how many guests." : "Send the agent an inquiry or request a callback."}</p>
       </div>
       <div>
         <input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Your name" className={inputCls("name")} />
@@ -1005,7 +1018,7 @@ function InquiryForm({ propertyKey, ownerId, propertyTitle, place }: { propertyK
       </div>
       <input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="Phone (optional)" className={inputCls("phone")} />
       <div>
-        <label className="text-xs text-muted-foreground">Preferred viewing date</label>
+        <label className="text-xs text-muted-foreground">{stay ? "Arrival date" : "Preferred viewing date"}</label>
         <input type="date" value={form.preferred_date} onChange={e => setForm({ ...form, preferred_date: e.target.value })} className={"mt-1 " + inputCls("preferred_date")} />
       </div>
       <div>

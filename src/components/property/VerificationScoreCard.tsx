@@ -11,10 +11,12 @@ interface Props {
   propertyId: string;
   propertyType?: string | null;
   compact?: boolean;
+  /** A place to stay, booked by the night. */
+  stay?: boolean;
 }
 
 /** Foxwood Verification Score — reusable, works on any property id. */
-export function VerificationScoreCard({ propertyId, propertyType, compact }: Props) {
+export function VerificationScoreCard({ propertyId, propertyType, compact, stay }: Props) {
   const enabled = UUID_RE.test(propertyId);
   const { data } = useQuery({
     queryKey: ["verification-score", propertyId],
@@ -44,7 +46,9 @@ export function VerificationScoreCard({ propertyId, propertyType, compact }: Pro
     return (
       <p className="flex items-start gap-2 rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        Foxwood has not yet checked the documents for this property. View it in person and confirm ownership before paying any money.
+        {stay
+          ? "Foxwood has not yet checked this place. Visit it or ask the host for a video call before you pay any money."
+          : "Foxwood has not yet checked the documents for this property. View it in person and confirm ownership before paying any money."}
       </p>
     );
   }
