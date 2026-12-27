@@ -26,7 +26,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
   const { has, toggle: toggleCompare } = useCompare();
   const fav = isFavorite(p.id);
   const cmp = has(p.id);
-  const perUnit = normalizedPrice(p.price, p.size, p.priceSuffix);
+  const perUnit = normalizedPrice(p.price, p.size, p.priceSuffix, p.type);
   const { data: owner } = useListingOwner(p.ownerId);
   const units = p.units ?? [];
   const several = units.length > 1;
@@ -83,7 +83,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
             </span>
             <LatestPriceChangeBadge propertyId={p.id} compact />
             {perUnit && (
-              <span className="rounded-full bg-muted text-[11px] font-semibold px-2 py-0.5 text-muted-foreground" title="Normalized price for like-for-like comparison">
+              <span className="rounded-full bg-muted text-[11px] font-semibold px-2 py-0.5 text-muted-foreground" title="Worked out from the price and size, to help you compare">
                 {perUnit.label}
               </span>
             )}

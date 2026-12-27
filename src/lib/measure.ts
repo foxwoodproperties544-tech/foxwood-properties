@@ -2,20 +2,67 @@
 
 const SQFT_PER_ACRE = 43560;
 
-/** Parse a free-text listing size ("0.125 acre", "1,200 sqft", "500 m²") into square feet. */
+const SQFT_PER_HECTARE = 107639;
+const SQFT_PER_SQM = 10.7639;
+
+/** "1 1/2", "1/8", "2.5" or "100". */
+const NUM = String.raw`(\d+\s+\d+\s*\/\s*\d+|\d+\s*\/\s*\d+|\d*\.?\d+)`;
+const ACRES = new RegExp(NUM + String.raw`\s*-?\s*(?:of\s+)?(?:an?\s+)?acres?\b`);
+const HECTARES = new RegExp(NUM + String.raw`\s*-?\s*(?:hectares?|ha)\b`);
+const LENGTH = String.raw`\s*(ft|feet|foot|m|metres?|meters?|')?\s*`;
+const PLOT = new RegExp(String.raw`(\d*\.?\d+)` + LENGTH + String.raw`(?:x|×|\*|by)\s*(\d*\.?\d+)` + LENGTH);
+const SQM = new RegExp(NUM + String.raw`\s*(?:sq\.?\s*m|square\s*met|m²|m2)`);
+const SQFT = new RegExp(NUM + String.raw`\s*(?:sq\.?\s*f|square\s*f|ft²|ft2)`);
+
+function tidy(size: string): string {
+  return size
+    .toLowerCase()
+    .replace(/(\d),(?=\d{3})/g, "$1")
+    .replace(/½/g, " 1/2")
+    .replace(/¼/g, " 1/4")
+    .replace(/¾/g, " 3/4")
+    .replace(/⅛/g, " 1/8")
+    .replace(/\bhalf\b/g, "1/2")
+    .replace(/\bquarter\b/g, "1/4")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function toNumber(text: string): number {
+  const m = text.match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+  return m ? Number(m[1] ?? 0) + Number(m[2]) / Number(m[3]) : parseFloat(text);
+}
+
+/**
+ * Parse a free-text listing size ("1/8 acre", "50 × 100 ft (1/8 acre)", "1,200 sqft", "500 m²")
+ * into square feet. A size in acres is used first, because plots are sold by the acre in Kenya.
+ */
 export function parseSizeToSqft(size?: string | null): number | null {
   if (!size) return null;
-  const s = size.toLowerCase().replace(/,/g, "");
-  const numMatch = s.match(/([\d.]+)(?:\s*\/\s*([\d.]+))?/);
-  if (!numMatch) return null;
-  let n = parseFloat(numMatch[1]);
-  if (numMatch[2]) n = n / parseFloat(numMatch[2]);
-  if (!isFinite(n) || n <= 0) return null;
-  if (s.includes("acre")) return Math.round(n * SQFT_PER_ACRE);
-  if (s.includes("hectare") || /\bha\b/.test(s)) return Math.round(n * 107639);
-  if (s.includes("sqm") || s.includes("sq m") || s.includes("m²") || s.includes("m2")) return Math.round(n * 10.7639);
-  return Math.round(n);
+  const s = tidy(size);
+  const found = (re: RegExp, times: number) => {
+    const m = s.match(re);
+    return m ? toNumber(m[1]) * times : null;
+  };
+  const plot = s.match(PLOT);
+  const metres = plot ? (plot[4] ?? plot[2] ?? "").startsWith("m") : false;
+  const sqft =
+    found(ACRES, SQFT_PER_ACRE) ??
+    found(HECTARES, SQFT_PER_HECTARE) ??
+    found(SQM, SQFT_PER_SQM) ??
+    found(SQFT, 1) ??
+    (plot ? Number(plot[1]) * Number(plot[3]) * (metres ? SQFT_PER_SQM : 1) : null) ??
+    // A number on its own is taken as square feet, unless it is too small to be a real size.
+    (/^\d+(\.\d+)?$/.test(s) && Number(s) >= 100 ? Number(s) : null);
+  return sqft && isFinite(sqft) && sqft >= 1 ? Math.round(sqft) : null;
 }
+
+/** "1/8 and 1/4 acre" or "500 - 900 sqft": one price cannot be shared out over several sizes. */
+function severalSizes(size: string): boolean {
+  return /\d[^\d(]*?(?:\s-\s|–|\bto\b|\band\b|\bor\b|&|,|\d-)\s*\d/.test(tidy(size).replace(/\(.*?\)/g, "")) || /\d-\d/.test(size);
+}
+
+const isLand = (type?: string | null) => /land|plot|farm|ranch/i.test(type ?? "");
 
 export interface NormalizedPrice {
   /** Price per square foot. */
@@ -33,18 +80,18 @@ function compact(n: number): string {
 }
 
 /**
- * Normalized price so listings of different sizes can be compared like-for-like.
- * Land-scale plots are quoted per acre; buildings per square foot.
+ * Price per unit so listings of different sizes can be compared like-for-like.
+ * Land and plots are quoted per acre and buildings per square foot of floor. A building whose
+ * size is its plot ("1/4 acre") gets none, because the price is mostly for the house.
  */
-export function normalizedPrice(price?: number | null, size?: string | null, suffix?: string | null): NormalizedPrice | null {
+export function normalizedPrice(price?: number | null, size?: string | null, suffix?: string | null, type?: string | null): NormalizedPrice | null {
   const sqft = parseSizeToSqft(size);
-  if (!price || !sqft || price <= 0) return null;
+  if (!size || !price || !sqft || price <= 0 || severalSizes(size)) return null;
+  const land = isLand(type);
+  if (!land && (ACRES.test(tidy(size)) || HECTARES.test(tidy(size)) || PLOT.test(tidy(size)))) return null;
   const perSqft = price / sqft;
   const perAcre = perSqft * SQFT_PER_ACRE;
   const per = suffix?.trim() ? ` ${suffix.trim()}` : "";
-  const label =
-    sqft >= SQFT_PER_ACRE / 4
-      ? `KSh ${compact(perAcre)}/acre${per}`
-      : `KSh ${compact(perSqft)}/sqft${per}`;
+  const label = land ? `KSh ${compact(perAcre)}/acre${per}` : `KSh ${compact(perSqft)}/sqft${per}`;
   return { perSqft, perAcre, label };
 }
