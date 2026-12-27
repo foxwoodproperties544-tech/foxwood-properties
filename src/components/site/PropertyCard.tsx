@@ -1,4 +1,5 @@
 import { placeName } from "@/lib/place";
+import { fromPrice, unitLabel } from "@/lib/units";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Bed, Bath, Maximize, MapPin, Heart, GitCompare, ShieldCheck, Star, Compass } from "lucide-react";
 import { formatKsh, type Property } from "@/lib/mock-data";
@@ -27,6 +28,8 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
   const cmp = has(p.id);
   const perUnit = normalizedPrice(p.price, p.size, p.priceSuffix);
   const { data: owner } = useListingOwner(p.ownerId);
+  const units = p.units ?? [];
+  const several = units.length > 1;
   const excerpt = firstSentence(p.description);
   return (
     <div className="group relative h-full rounded-2xl overflow-hidden bg-card border border-border shadow-soft hover:shadow-glow hover:-translate-y-0.5 transition-all">
@@ -76,7 +79,7 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
           </div>
           <div className="mt-3 flex items-baseline gap-2 flex-wrap">
             <span className="text-lg font-bold text-primary">
-              {formatKsh(p.price)}<span className="text-xs font-medium text-muted-foreground">{p.priceSuffix ?? ""}</span>
+              {several && <span className="text-xs font-medium text-muted-foreground">{fromPrice(units)}</span>}{formatKsh(p.price)}<span className="text-xs font-medium text-muted-foreground">{p.priceSuffix ?? ""}</span>
             </span>
             <LatestPriceChangeBadge propertyId={p.id} compact />
             {perUnit && (
@@ -85,8 +88,20 @@ export function PropertyCard({ p, distanceKm }: { p: Property; distanceKm?: numb
               </span>
             )}
           </div>
+          {several && (
+            <ul className="mt-2 space-y-1 text-xs" aria-label="Sizes and prices">
+              {units.slice(0, units.length > 4 ? 3 : 4).map((u) => (
+                <li key={u.size} className="flex items-baseline justify-between gap-3">
+                  <span className="text-muted-foreground">{unitLabel(u.size)}</span>
+                  <span className="font-semibold">{formatKsh(u.price)}</span>
+                </li>
+              ))}
+              {units.length > 4 && <li className="font-medium text-primary">+ {units.length - 3} more sizes</li>}
+            </ul>
+          )}
           <div className="mt-3 pt-3 border-t border-border/70 flex items-center gap-4 text-xs text-muted-foreground flex-wrap">
-            {p.bedrooms > 0 && <span className="flex items-center gap-1"><Bed className="h-4 w-4" /> {p.bedrooms}</span>}
+            {units.length === 1 && p.bedrooms === 0 && <span className="flex items-center gap-1"><Bed className="h-4 w-4" /> {unitLabel(units[0].size)}</span>}
+            {!several && p.bedrooms > 0 && <span className="flex items-center gap-1"><Bed className="h-4 w-4" /> {p.bedrooms}</span>}
             {p.bathrooms > 0 && <span className="flex items-center gap-1"><Bath className="h-4 w-4" /> {p.bathrooms}</span>}
             {p.size && <span className="flex items-center gap-1"><Maximize className="h-4 w-4" /> {p.size}</span>}
             {typeof distanceKm === "number" && (

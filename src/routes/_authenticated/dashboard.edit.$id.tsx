@@ -1,3 +1,6 @@
+import { lowestPrice, mostBeds, readUnits, usesUnits } from "@/lib/units";
+import { draftFromUnits, UnitPrices, unitError, unitsFromDraft, type UnitDraft } from "@/components/listings/UnitPrices";
+import { formatKsh } from "@/lib/mock-data";
 import { bedroomsInTitle, needsBedrooms } from "@/lib/place";
 import { createFileRoute, useNavigate, Link, notFound } from "@tanstack/react-router";
 import { PageError } from "@/components/site/PageError";
@@ -21,6 +24,9 @@ const TYPES = ALL_TYPES;
 const COUNTIES = KENYA_COUNTIES;
 
 export const Route = createFileRoute("/_authenticated/dashboard/edit/$id")({
+  // Always load the listing fresh: a remembered copy would show old details, and saving it would undo the last change.
+  gcTime: 0,
+  staleTime: 0,
   loader: async ({ params }) => {
     const row = await fetchPropertyRowById(params.id);
     if (!row) throw notFound();
@@ -49,6 +55,8 @@ function EditListing() {
     ? (row.documents as any[]).filter(d => d && typeof d === "object" && typeof d.url === "string").map(d => ({ name: String(d.name ?? "Document"), url: String(d.url) }))
     : [];
   const [details, setDetails] = useState<ListingDetails>(cleanDetails((row as any).details));
+  const savedUnits = readUnits((row as any).details);
+  const [unitDraft, setUnitDraft] = useState<UnitDraft>(draftFromUnits(savedUnits));
   const [docs, setDocs] = useState<{ name: string; url: string }[]>(initialDocs);
   const [form, setForm] = useState({
     title: row.title,
@@ -78,6 +86,11 @@ function EditListing() {
   }, [user, row.owner_id]);
 
   function upd<K extends keyof typeof form>(k: K, v: string) { setForm(f => ({ ...f, [k]: v })); }
+
+  const withUnits = usesUnits(form.property_type, form.category);
+  const units = withUnits ? unitsFromDraft(unitDraft, form.property_type) : [];
+  // Listings from before sizes existed keep their single price until a size is ticked.
+  const keepOldPrice = withUnits && !units.length && !savedUnits.length && Number(row.price) > 0;
 
   async function uploadFiles(files: File[]) {
     if (!user) return;
@@ -120,19 +133,21 @@ function EditListing() {
       toast.error(`Enter the number of bedrooms${found ? `. Your title says ${found}` : ""}.`);
       return;
     }
+    const badUnits = withUnits && !keepOldPrice ? unitError(units) : undefined;
+    if (badUnits) { toast.error(`${badUnits}.`); return; }
     setSaving(true);
     try {
       const payload: any = {
         title: form.title,
         description: form.description,
-        price: Number(form.price) || 0,
-        price_suffix: form.price_suffix || null,
+        price: units.length ? lowestPrice(units) : Number(form.price) || 0,
+        price_suffix: form.price_suffix || (units.length ? "/night" : null),
         category: form.category,
         property_type: form.property_type,
         county: form.county,
         town: form.town,
         area: form.area || null,
-        bedrooms: Number(form.bedrooms) || 0,
+        bedrooms: units.length ? mostBeds(units) : Number(form.bedrooms) || 0,
         bathrooms: Number(form.bathrooms) || 0,
         size: form.size || null,
         images,
@@ -142,7 +157,7 @@ function EditListing() {
         contact_whatsapp: form.contact_whatsapp || null,
         video_url: form.video_url || null,
         documents: docs,
-        details: cleanDetails(details),
+        details: { ...cleanDetails(details), ...(units.length ? { units } : {}) },
         lat: form.lat ? Number(form.lat) : null,
         lng: form.lng ? Number(form.lng) : null,
       };
@@ -180,6 +195,7 @@ function EditListing() {
           propertyKey={row.id}
           currentPrice={Number(row.price)}
           listedAt={(row as any).published_at ?? row.created_at}
+          canEdit={!savedUnits.length}
         />
       </div>
 
@@ -199,10 +215,18 @@ function EditListing() {
           <div><label className={label}>Size</label><input value={form.size} onChange={e => upd("size", e.target.value)} className={input} /></div>
         </div>
 
+        {withUnits && (
+          <UnitPrices type={form.property_type} value={unitDraft} onChange={setUnitDraft}
+            note={keepOldPrice ? `This listing has one price now: ${formatKsh(Number(row.price))}${row.price_suffix ?? ""}. Tick the sizes to give each its own price.` : undefined}
+            period={form.price_suffix || "/night"} onPeriod={v => upd("price_suffix", v)} />
+        )}
+
         <div className="grid md:grid-cols-4 gap-4">
+          {!withUnits && <>
           <div><label className={label}>Price (KSh)</label><input type="number" value={form.price} onChange={e => upd("price", e.target.value)} className={input} /></div>
           <div><label className={label}>Price suffix</label><input value={form.price_suffix} onChange={e => upd("price_suffix", e.target.value)} className={input} /></div>
           <div><label className={label}>Bedrooms</label><input type="number" value={form.bedrooms} onChange={e => upd("bedrooms", e.target.value)} className={input} /></div>
+          </>}
           <div><label className={label}>Bathrooms</label><input type="number" value={form.bathrooms} onChange={e => upd("bathrooms", e.target.value)} className={input} /></div>
         </div>
 

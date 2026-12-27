@@ -1,3 +1,4 @@
+import { fromPrice, unitLabel } from "@/lib/units";
 import { useEffect, useRef } from "react";
 import type { Property } from "@/lib/mock-data";
 import { LOCATION_COORDS } from "@/lib/kenya-locations";
@@ -115,10 +116,10 @@ export function PropertyMap({ properties, height = 520 }: Props) {
             <a href="${detailHref}" style="display:block;text-decoration:none;color:inherit">
               ${img ? `<img src="${img}" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:8px 8px 0 0"/>` : ""}
               <div style="padding:8px 4px 2px">
-                <div style="font-weight:700;color:#0F766E;font-size:14px;margin-bottom:2px">${fmtPrice(p.price)}${p.priceSuffix ? `<span style="color:#666;font-weight:500;font-size:11px"> ${p.priceSuffix}</span>` : ""}</div>
+                <div style="font-weight:700;color:#0F766E;font-size:14px;margin-bottom:2px">${fromPrice(p.units)}${fmtPrice(p.price)}${p.priceSuffix ? `<span style="color:#666;font-weight:500;font-size:11px"> ${p.priceSuffix}</span>` : ""}</div>
                 <div style="font-weight:600;font-size:13px;line-height:1.25;margin-bottom:4px">${p.title.replace(/</g, "&lt;")}</div>
                 <div style="color:#666;font-size:11px">${[p.town, p.county].filter(Boolean).join(", ")}</div>
-                <div style="color:#666;font-size:11px;margin-top:2px">${p.bedrooms ? `${p.bedrooms} bd · ` : ""}${p.bathrooms ? `${p.bathrooms} ba` : ""}</div>
+                <div style="color:#666;font-size:11px;margin-top:2px">${p.units?.length ? p.units.map((u) => unitLabel(u.size)).join(", ") + (p.bathrooms ? " · " : "") : p.bedrooms ? `${p.bedrooms} bd · ` : ""}${p.bathrooms ? `${p.bathrooms} ba` : ""}</div>
               </div>
             </a>
           </div>`;

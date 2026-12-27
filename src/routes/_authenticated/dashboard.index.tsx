@@ -1,3 +1,4 @@
+import { fromPrice, readUnits } from "@/lib/units";
 import { placeName } from "@/lib/place";
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -231,7 +232,7 @@ function Dashboard() {
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5 truncate">{placeName(p.area, p.town)}</div>
                     <div className="mt-1 flex items-center gap-3 flex-wrap">
-                      <span className="text-sm font-bold text-primary">{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</span>
+                      <span className="text-sm font-bold text-primary">{fromPrice(readUnits((p as any).details))}{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</span>
                       <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Eye className="h-3.5 w-3.5" /> {v}</span>
                       <span className="inline-flex items-center gap-1 text-xs text-secondary"><Heart className="h-3.5 w-3.5" /> {f}</span>
                     </div>

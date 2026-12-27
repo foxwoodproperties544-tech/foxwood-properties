@@ -91,7 +91,7 @@ export const listPendingAgentListings = createServerFn({ method: "GET" })
     let q = supabaseAdmin
       .from("properties")
       .select(
-        "id, slug, title, category, property_type, county, town, area, price, price_suffix, images, owner_id, status, created_at, description",
+        "id, slug, title, category, property_type, county, town, area, price, price_suffix, details, images, owner_id, status, created_at, description",
       )
       .order("created_at", { ascending: false })
       .limit(200);

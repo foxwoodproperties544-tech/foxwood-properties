@@ -42,6 +42,8 @@ export interface WhatsAppDetails {
   county?: string | null;
   town?: string | null;
   propertyType?: string | null;
+  /** The size a guest is asking about, with its price. */
+  unit?: string | null;
   viewingDate?: string | null;
   viewingTime?: string | null;
   offerAmount?: string | number | null;
@@ -139,6 +141,7 @@ const LABELS: Array<[keyof WhatsAppDetails, string]> = [
   ["reference", "Reference Number"],
   ["bookingId", "Booking ID"],
   ["propertyType", "Property Type"],
+  ["unit", "Size"],
   ["town", "Town"],
   ["county", "County"],
   ["viewingDate", "Viewing Date"],

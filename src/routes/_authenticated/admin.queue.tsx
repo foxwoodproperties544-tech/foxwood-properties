@@ -1,3 +1,4 @@
+import { RowPrice } from "@/components/listings/RowPrice";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -114,7 +115,7 @@ function ModerationQueue() {
                     {p.area ? `${p.area}, ` : ""}{p.town}, {p.county} · Submitted {new Date(p.created_at).toLocaleDateString()}
                   </div>
                   <div className="text-sm font-bold text-primary mt-1">
-                    {formatKsh(Number(p.price))}{p.price_suffix ?? ""}
+                    <RowPrice row={p} />
                   </div>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
 

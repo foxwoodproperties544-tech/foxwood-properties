@@ -1,3 +1,4 @@
+import { fromPrice } from "@/lib/units";
 import { foxwoodWhatsappLink } from "@/lib/whatsapp";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -86,7 +87,7 @@ export function BlogSidebar({ currentPost, categories, popularPosts, recentPosts
                   <img src={p.image} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
                   <div className="min-w-0">
                     <div className="text-sm font-semibold leading-snug line-clamp-2 group-hover:text-primary">{p.title}</div>
-                    <div className="mt-0.5 text-xs text-primary font-bold">{formatKsh(p.price)}{p.priceSuffix ?? ""}</div>
+                    <div className="mt-0.5 text-xs text-primary font-bold">{fromPrice(p.units)}{formatKsh(p.price)}{p.priceSuffix ?? ""}</div>
                     <div className="text-[11px] text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{p.town}</div>
                   </div>
                 </Link>

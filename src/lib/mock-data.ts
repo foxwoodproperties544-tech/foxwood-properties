@@ -1,3 +1,4 @@
+import type { Unit } from "./units";
 import p1 from "@/assets/p1.jpg";
 import p2 from "@/assets/p2.jpg";
 import p3 from "@/assets/p3.jpg";
@@ -19,6 +20,8 @@ export interface Property {
   title: string;
   price: number;
   priceSuffix?: string;
+  /** Sizes with their own prices (Airbnbs, hotels, holiday homes). */
+  units?: Unit[];
   category: Category;
   type: PropertyType;
   county: string;

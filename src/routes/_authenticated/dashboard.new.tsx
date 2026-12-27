@@ -1,4 +1,6 @@
 import { bedroomsInTitle, needsBedrooms } from "@/lib/place";
+import { isStay, lowestPrice, mostBeds, usesUnits } from "@/lib/units";
+import { UnitPrices, unitError, unitsFromDraft, type UnitDraft } from "@/components/listings/UnitPrices";
 import { createFileRoute, useNavigate, Link, Navigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -55,7 +57,7 @@ const schema = z.object({
   lng: z.string().trim().optional(),
 });
 
-type Errors = Partial<Record<keyof z.infer<typeof schema> | "images", string>>;
+type Errors = Partial<Record<keyof z.infer<typeof schema> | "images" | "units", string>>;
 type DocEntry = { name: string; url: string };
 
 function NewListing() {
@@ -74,6 +76,7 @@ function NewListing() {
   const [errors, setErrors] = useState<Errors>({});
   const [details, setDetails] = useState<ListingDetails>({});
   const [missingDetails, setMissingDetails] = useState<DetailKey[]>([]);
+  const [unitDraft, setUnitDraft] = useState<UnitDraft>({});
   const dropRef = useRef<HTMLLabelElement>(null);
   const [form, setForm] = useState({
     title: "", description: "", price: "", price_suffix: "",
@@ -107,6 +110,19 @@ function NewListing() {
   }, [user]);
 
 
+
+  // Airbnbs, hotels and holiday homes are priced by size instead of with one price.
+  const withUnits = usesUnits(form.property_type, form.category);
+  const units = withUnits ? unitsFromDraft(unitDraft, form.property_type) : [];
+
+  function changeType(type: string) {
+    // Places to stay are nearly always for rent by the night. Both can still be changed.
+    setForm((f) => ({
+      ...f, property_type: type,
+      ...(isStay(type) && !isStay(f.property_type) ? { category: "For Rent", price_suffix: f.price_suffix || "/night" } : {}),
+      ...(!isStay(type) && isStay(f.property_type) && f.price_suffix === "/night" ? { price_suffix: "" } : {}),
+    }));
+  }
 
   function upd<K extends keyof typeof form>(k: K, v: string) {
     setForm((f) => ({ ...f, [k]: v }));
@@ -204,7 +220,11 @@ function NewListing() {
   async function save(mode: "draft" | "submit", e?: React.FormEvent) {
     e?.preventDefault();
     if (!user) return;
-    const parsed = schema.safeParse(form);
+    const badUnits = withUnits ? unitError(units) : undefined;
+    const priced = units.filter((u) => u.price > 0);
+    const parsed = schema.safeParse(withUnits
+      ? { ...form, price: priced.length ? lowestPrice(priced) : 1, bedrooms: mostBeds(units), price_suffix: form.price_suffix || "/night" }
+      : form);
     const newErrors: Errors = {};
     if (mode === "submit") {
       if (!parsed.success) {
@@ -224,6 +244,7 @@ function NewListing() {
         const found = bedroomsInTitle(form.title);
         newErrors.bedrooms = `Enter the number of bedrooms${found ? `. Your title says ${found}` : ""}`;
       }
+      if (badUnits) newErrors.units = badUnits;
       if (images.length === 0) newErrors.images = "Please add at least one photo";
     } else {
       // draft: require only a title
@@ -241,20 +262,21 @@ function NewListing() {
     setSaving(mode);
     try {
       const v = (parsed.success ? parsed.data : (form as any));
+      const price = withUnits ? (priced.length ? lowestPrice(priced) : 0) : Number(v.price) || 0;
       const latNum = form.lat ? Number(form.lat) : null;
       const lngNum = form.lng ? Number(form.lng) : null;
       const { data: inserted, error } = await supabase.from("properties").insert({
         owner_id: user.id,
         title: v.title,
         description: v.description || "",
-        price: Number(v.price) || 0,
+        price,
         price_suffix: v.price_suffix || null,
         category: v.category,
         property_type: v.property_type,
         county: v.county,
         town: v.town || "",
         area: v.area || null,
-        bedrooms: Number(v.bedrooms) || 0,
+        bedrooms: withUnits ? mostBeds(units) : Number(v.bedrooms) || 0,
         bathrooms: Number(v.bathrooms) || 0,
         size: v.size || null,
         images,
@@ -265,7 +287,7 @@ function NewListing() {
         video_url: form.video_url || null,
         tour_url: form.tour_url || null,
         documents: docs,
-        details: cleanDetails(details),
+        details: { ...cleanDetails(details), ...(priced.length ? { units: priced } : {}) } as any,
         lat: latNum,
         lng: lngNum,
         status: mode === "draft" ? "draft" : isAdmin ? "pending" : "pending_payment",
@@ -371,7 +393,7 @@ function NewListing() {
           </div>
           <div>
             <label className={label}>Type *</label>
-            <select value={form.property_type} onChange={(e) => upd("property_type", e.target.value)} className={input}>
+            <select value={form.property_type} onChange={(e) => changeType(e.target.value)} className={input}>
               {TYPE_GROUPS.map((g) => (
                 <optgroup key={g.label} label={g.label}>
                   {g.items.map((t) => <option key={t}>{t}</option>)}
@@ -409,7 +431,14 @@ function NewListing() {
           </div>
         </div>
 
+        {withUnits && (
+          <UnitPrices type={form.property_type} value={unitDraft} error={errors.units}
+            onChange={(v) => { setUnitDraft(v); setErrors((e) => ({ ...e, units: undefined })); }}
+            period={form.price_suffix || "/night"} onPeriod={(v) => upd("price_suffix", v)} />
+        )}
+
         <div className="grid md:grid-cols-4 gap-4">
+          {!withUnits && <>
           <div>
             <label className={label}>Price (KSh) *</label>
             <input type="number" min="0" value={form.price} onChange={(e) => upd("price", e.target.value)} className={`${input} ${errCls("price")}`} />
@@ -424,6 +453,7 @@ function NewListing() {
             <input type="number" min="0" value={form.bedrooms} onChange={(e) => upd("bedrooms", e.target.value)} className={`${input} ${errCls("bedrooms")}`} />
             {errText("bedrooms")}
           </div>
+          </>}
           <div>
             <label className={label}>Bathrooms</label>
             <input type="number" min="0" value={form.bathrooms} onChange={(e) => upd("bathrooms", e.target.value)} className={input} />
@@ -533,11 +563,11 @@ function NewListing() {
           input={{
             title: form.title,
             description: form.description,
-            price: form.price,
+            price: withUnits ? (units[0]?.price ?? 0) : form.price,
             images,
             amenities: form.amenities,
             features: form.features,
-            bedrooms: form.bedrooms,
+            bedrooms: withUnits ? units.length : form.bedrooms,
             bathrooms: form.bathrooms,
             size: form.size,
             county: form.county,

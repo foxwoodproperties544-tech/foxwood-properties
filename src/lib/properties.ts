@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Property } from "./mock-data";
+import { readUnits, usesUnits } from "./units";
 
 export interface DbPropertyRow {
   id: string;
@@ -30,6 +31,7 @@ export interface DbPropertyRow {
   created_at: string;
   video_url?: string | null;
   documents?: unknown;
+  details?: unknown;
   lat?: number | null;
   lng?: number | null;
   expires_at?: string | null;
@@ -48,6 +50,7 @@ export function toProperty(r: DbPropertyRow): Property {
     title: r.title,
     price: Number(r.price),
     priceSuffix: r.price_suffix ?? undefined,
+    units: usesUnits(r.property_type, r.category) ? readUnits(r.details) : [],
     category: r.category as Property["category"],
     type: r.property_type as Property["type"],
     county: r.county,

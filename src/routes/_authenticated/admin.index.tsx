@@ -1,3 +1,4 @@
+import { RowPrice } from "@/components/listings/RowPrice";
 import { placeName } from "@/lib/place";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -110,7 +111,7 @@ function Admin() {
                     <span className="rounded-full bg-muted text-xs px-2 py-0.5">{p.property_type}</span>
                   </div>
                   <div className="text-xs text-muted-foreground mt-1 truncate">{placeName(p.area, p.town, p.county)} · Submitted {new Date(p.created_at).toLocaleDateString()}</div>
-                  <div className="text-sm font-bold text-primary mt-1">{formatKsh(Number(p.price))}{p.price_suffix ?? ""}</div>
+                  <div className="text-sm font-bold text-primary mt-1"><RowPrice row={p} /></div>
                   <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{p.description}</p>
                 </div>
                 <div className="flex w-full items-center gap-1 flex-wrap md:w-auto md:max-w-[22rem] md:shrink-0 md:justify-end">

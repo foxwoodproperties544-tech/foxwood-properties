@@ -1,3 +1,4 @@
+import { fitsPriceAndBeds } from "@/lib/units";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
@@ -194,9 +195,7 @@ function List() {
     if (state.type && !typeMatches(state.type, p.type)) return false;
     if (state.county && p.county !== state.county) return false;
     if (state.town && p.town !== state.town) return false;
-    if (state.minPrice && p.price < Number(state.minPrice)) return false;
-    if (state.maxPrice && p.price > Number(state.maxPrice)) return false;
-    if (state.minBeds && p.bedrooms < Number(state.minBeds)) return false;
+    if (!fitsPriceAndBeds(p, Number(state.minPrice), Number(state.maxPrice), Number(state.minBeds))) return false;
     if (state.minBaths && p.bathrooms < Number(state.minBaths)) return false;
     if (state.minSize || state.maxSize) {
       const sqft = parseSizeToSqft(p.size);

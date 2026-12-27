@@ -1,3 +1,4 @@
+import { fromPrice, unitLabel } from "@/lib/units";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useCompare } from "@/hooks/use-compare";
@@ -139,7 +140,7 @@ function Compare() {
                         <div className="p-4">
                           <Link to="/properties/$id" params={{ id: p.slug ?? p.id }} className="font-semibold text-sm line-clamp-1 hover:text-primary">{p.title}</Link>
                           <div className="mt-1 text-xs text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" /> {p.area ? `${p.area}, ` : ""}{p.town}</div>
-                          <div className="mt-2 text-lg font-bold text-primary">{formatKsh(p.price)}<span className="text-xs font-medium text-muted-foreground">{p.priceSuffix ?? ""}</span></div>
+                          <div className="mt-2 text-lg font-bold text-primary">{fromPrice(p.units)}{formatKsh(p.price)}<span className="text-xs font-medium text-muted-foreground">{p.priceSuffix ?? ""}</span></div>
                         </div>
                       </div>
                     </th>
@@ -149,7 +150,7 @@ function Compare() {
               <tbody className="text-sm">
                 <Row label="Type" items={items} render={(p) => p.type} />
                 <Row label="County" items={items} render={(p) => p.county} />
-                <Row label={<span className="flex items-center gap-1"><Bed className="h-4 w-4" /> Bedrooms</span>} items={items} render={(p) => p.bedrooms || "—"} />
+                <Row label={<span className="flex items-center gap-1"><Bed className="h-4 w-4" /> Bedrooms</span>} items={items} render={(p) => p.units?.length ? p.units.map((u) => `${unitLabel(u.size)}: ${formatKsh(u.price)}`).join(", ") : p.bedrooms || "—"} />
                 <Row label={<span className="flex items-center gap-1"><Bath className="h-4 w-4" /> Bathrooms</span>} items={items} render={(p) => p.bathrooms || "—"} />
                 <Row label={<span className="flex items-center gap-1"><Maximize className="h-4 w-4" /> Size</span>} items={items} render={(p) => p.size || "—"} />
 

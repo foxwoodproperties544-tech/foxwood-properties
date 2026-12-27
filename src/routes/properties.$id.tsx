@@ -1,3 +1,4 @@
+import { fromPrice, unitLabel, type Unit } from "@/lib/units";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { formatKsh } from "@/lib/mock-data";
 import { fetchPropertyRowById, toProperty } from "@/lib/properties";
@@ -114,8 +115,9 @@ export const Route = createFileRoute("/properties/$id")({
           numberOfBathroomsTotal: p.bathrooms || undefined,
           floorSize: p.size ? { "@type": "QuantitativeValue", name: p.size } : undefined,
           offers: {
-            "@type": "Offer",
-            price: p.price,
+            ...((p.units?.length ?? 0) > 1
+              ? { "@type": "AggregateOffer", lowPrice: p.price, highPrice: Math.max(...p.units!.map((u) => u.price)), offerCount: p.units!.length }
+              : { "@type": "Offer", price: p.price }),
             priceCurrency: "KES",
             availability: "https://schema.org/InStock",
             url,
@@ -379,7 +381,7 @@ function Detail() {
             </div>
             <div className="mt-2 flex items-baseline gap-2 flex-wrap">
               <div className="text-3xl md:text-4xl font-extrabold text-primary">
-                {formatKsh(p.price)}<span className="text-base text-muted-foreground font-semibold">{p.priceSuffix ?? ""}</span>
+                {fromPrice(p.units) && <span className="text-base font-semibold text-muted-foreground">{fromPrice(p.units)}</span>}{formatKsh(p.price)}<span className="text-base text-muted-foreground font-semibold">{p.priceSuffix ?? ""}</span>
               </div>
               <div className="text-xs text-muted-foreground">{p.category}</div>
               <LatestPriceChangeBadge propertyId={propertyKey} />
@@ -419,11 +421,18 @@ function Detail() {
       {/* Main + Sidebar */}
       <section className="container-page py-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-8 min-w-0">
+          {(p.units?.length ?? 0) > 0 && (
+            <UnitList units={p.units!} suffix={p.priceSuffix} waContext={waContext} waDetails={waDetails}
+              phone={normalizePhone(contactWhatsapp) ?? normalizePhone(ownerProfile?.whatsapp ?? null) ?? normalizePhone(contactPhone) ?? normalizePhone(ownerProfile?.phone ?? null)} />
+          )}
+
           {/* Quick overview */}
           <div>
             <h2 className="text-xl font-bold mb-3">Overview</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {p.bedrooms > 0 && <Stat icon={Bed} label="Bedrooms" value={p.bedrooms} />}
+              {(p.units?.length ?? 0) > 0
+                ? <Stat icon={Bed} label={p.units!.length > 1 ? "Sizes" : "Size of stay"} value={p.units!.length > 1 ? `${p.units!.length} to choose from` : unitLabel(p.units![0].size)} />
+                : p.bedrooms > 0 && <Stat icon={Bed} label="Bedrooms" value={p.bedrooms} />}
               {p.bathrooms > 0 && <Stat icon={Bath} label="Bathrooms" value={p.bathrooms} />}
               <Stat icon={Maximize} label="Size" value={p.size || "—"} />
               <Stat icon={HomeIcon} label="Type" value={p.type} />
@@ -669,7 +678,7 @@ function Detail() {
       <RecentlyViewedRail excludeId={p.id} />
 
       {/* Mobile sticky CTA */}
-      <MobileCta price={p.price} priceSuffix={p.priceSuffix} town={p.town} area={p.area} waContext={waContext} waDetails={waDetails} contactPhone={contactPhone ?? null} contactWhatsapp={contactWhatsapp ?? null} profilePhone={ownerProfile?.phone ?? null} profileWhatsapp={ownerProfile?.whatsapp ?? null} />
+      <MobileCta units={p.units} price={p.price} priceSuffix={p.priceSuffix} town={p.town} area={p.area} waContext={waContext} waDetails={waDetails} contactPhone={contactPhone ?? null} contactWhatsapp={contactWhatsapp ?? null} profilePhone={ownerProfile?.phone ?? null} profileWhatsapp={ownerProfile?.whatsapp ?? null} />
 
       {/* Lightbox */}
       {lightbox && (
@@ -804,8 +813,30 @@ function ReviewsSection({ propertyKey }: { propertyKey: string }) {
   );
 }
 
-function MobileCta({ price, priceSuffix, town, area, waContext, waDetails, contactPhone, contactWhatsapp, profilePhone, profileWhatsapp }:
-  { price: number; priceSuffix?: string; town: string; area: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null; profilePhone: string | null; profileWhatsapp?: string | null }) {
+/** Every size with its own price, and a way to ask about that exact size. */
+function UnitList({ units, suffix, phone, waContext, waDetails }: { units: Unit[]; suffix?: string; phone: string | null; waContext: WhatsAppContext; waDetails: WhatsAppDetails }) {
+  return (
+    <div>
+      <h2 className="text-xl font-bold">Sizes and prices</h2>
+      <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {units.map((u) => (
+          <li key={u.size} className="flex items-center gap-3 px-4 py-3">
+            <Bed className="h-5 w-5 shrink-0 text-primary" />
+            <span className="flex-1 font-semibold">{unitLabel(u.size)}</span>
+            <span className="text-right font-extrabold text-primary">{formatKsh(u.price)}<span className="text-xs font-semibold text-muted-foreground">{suffix ?? ""}</span></span>
+            {phone && (
+              <a href={whatsappLink(phone, waContext, { ...waDetails, unit: `${unitLabel(u.size)}, ${formatKsh(u.price)}${suffix ?? ""}` })} target="_blank" rel="noreferrer"
+                aria-label={`Ask about the ${unitLabel(u.size)} on WhatsApp`} className="btn-ghost shrink-0 !px-3 !py-2 text-xs print:hidden"><MessageCircle className="h-4 w-4" /> Ask</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MobileCta({ units, price, priceSuffix, town, area, waContext, waDetails, contactPhone, contactWhatsapp, profilePhone, profileWhatsapp }:
+  { units?: Unit[]; price: number; priceSuffix?: string; town: string; area: string; waContext: WhatsAppContext; waDetails: WhatsAppDetails; contactPhone: string | null; contactWhatsapp: string | null; profilePhone: string | null; profileWhatsapp?: string | null }) {
   const phone = normalizePhone(contactPhone) ?? normalizePhone(profilePhone);
   const wa = normalizePhone(contactWhatsapp) ?? normalizePhone(profileWhatsapp ?? null) ?? phone;
 
@@ -815,7 +846,7 @@ function MobileCta({ price, priceSuffix, town, area, waContext, waDetails, conta
       <div className="flex items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className="text-xs text-muted-foreground truncate">{area}, {town}</div>
-          <div className="text-base font-extrabold text-primary truncate">{formatKsh(price)}<span className="text-xs text-muted-foreground">{priceSuffix ?? ""}</span></div>
+          <div className="text-base font-extrabold text-primary truncate">{fromPrice(units) && <span className="text-xs text-muted-foreground">{fromPrice(units)}</span>}{formatKsh(price)}<span className="text-xs text-muted-foreground">{priceSuffix ?? ""}</span></div>
         </div>
         {phone ? (
           <a href={`tel:${phone}`} aria-label="Call agent" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft"><Phone className="h-4 w-4" /></a>
