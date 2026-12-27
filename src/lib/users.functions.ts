@@ -51,7 +51,7 @@ export const listTopAgents = createServerFn({ method: "GET" }).handler(async () 
       .in("id", ids)
       .not("profile_completed_at", "is", null),
     supabaseAdmin.from("properties").select("owner_id").eq("status", "published").in("owner_id", ids),
-    supabaseAdmin.from("reviews").select("target_id, rating").in("target_id", ids),
+    supabaseAdmin.from("reviews").select("target_id, rating").eq("target_type", "agent").eq("status", "approved").in("target_id", ids),
   ]);
 
   const listingCount = new Map<string, number>();

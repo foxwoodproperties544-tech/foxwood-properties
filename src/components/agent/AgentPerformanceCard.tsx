@@ -1,3 +1,4 @@
+import { earnedBadges, responseRate, RULES, type BadgeKey } from "@/lib/agent-badges";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Award, Clock, Home, Handshake, Star, ShieldCheck, Zap, CalendarDays, Activity } from "lucide-react";
@@ -29,18 +30,13 @@ export function useAgentPerformance(agentId?: string | null) {
   });
 }
 
-export function agentBadges(p: AgentPerf) {
-  const badges: { label: string; icon: any; tone: string }[] = [];
-  const responseRate = p.total_leads > 0 ? p.responded_leads / p.total_leads : 0;
-  if (p.verified) badges.push({ label: "Foxwood Verified", icon: ShieldCheck, tone: "bg-primary-soft text-primary" });
-  if (p.avg_response_hours != null && p.avg_response_hours <= 4)
-    badges.push({ label: "Fast Responder", icon: Zap, tone: "bg-secondary/10 text-secondary" });
-  if ((p.rating ?? 0) >= 4.5 && p.reviews_count >= 3)
-    badges.push({ label: "Trusted Agent", icon: Award, tone: "bg-primary-soft text-primary" });
-  if (p.completed_transactions >= 5 || (p.active_listings >= 10 && responseRate >= 0.8))
-    badges.push({ label: "Top Performer", icon: Star, tone: "bg-secondary/10 text-secondary" });
-  return badges;
-}
+const BADGES: Record<BadgeKey, { label: string; icon: any; tone: string; why: string }> = {
+  verified: { label: "Foxwood Verified", icon: ShieldCheck, tone: "bg-primary-soft text-primary", why: "Foxwood checked this agent's identity and papers" },
+  fast: { label: "Fast Responder", icon: Zap, tone: "bg-secondary/10 text-secondary", why: `Usually answers customers within ${RULES.fastHours} hours` },
+  trusted: { label: "Trusted Agent", icon: Award, tone: "bg-primary-soft text-primary", why: `Rated ${RULES.trustedRating} or more by at least ${RULES.reviews} customers` },
+  top: { label: "Top Performer", icon: Star, tone: "bg-secondary/10 text-secondary", why: `Completed at least ${RULES.deals} deals with customers from Foxwood` },
+};
+export const agentBadges = (p: AgentPerf) => earnedBadges(p).map((k) => BADGES[k]);
 
 function years(since?: string | null) {
   if (!since) return null;
@@ -119,14 +115,14 @@ export function AgentActivityBadges({ agentId, className = "" }: { agentId: stri
 export function AgentPerformanceCard({ agentId }: { agentId: string }) {
   const { data } = useAgentPerformance(agentId);
   if (!data) return null;
-  const responseRate = data.total_leads > 0 ? Math.round((data.responded_leads / data.total_leads) * 100) : null;
+  const rate = responseRate(data);
   const badges = agentBadges(data);
 
   const stats = [
     { label: "Active listings", value: String(data.active_listings), icon: Home },
     { label: "Deals completed", value: String(data.completed_transactions), icon: Handshake },
     { label: "Avg. response", value: data.avg_response_hours != null ? `${data.avg_response_hours}h` : "—", icon: Clock },
-    { label: "Response rate", value: responseRate != null ? `${responseRate}%` : "—", icon: Zap },
+    { label: "Response rate", value: rate != null ? `${rate}%` : "—", icon: Zap },
     { label: "Customer rating", value: data.rating != null ? `${data.rating}/5` : "—", icon: Star },
     { label: "Years on Foxwood", value: years(data.member_since) ?? "—", icon: CalendarDays },
   ];
@@ -144,7 +140,7 @@ export function AgentPerformanceCard({ agentId }: { agentId: string }) {
       {badges.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">
           {badges.map((b) => (
-            <span key={b.label} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${b.tone}`}>
+            <span key={b.label} title={b.why} className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${b.tone}`}>
               <b.icon className="h-3.5 w-3.5" /> {b.label}
             </span>
           ))}
